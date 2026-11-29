@@ -10,7 +10,7 @@
    - La elección dura 6 meses; luego se vuelve a preguntar. Textos en inglés si la página está en inglés.
    - GA4: hueco preparado (vacío = sin Google Analytics). Al rellenarlo sale la casilla «Analítica» y va con Consent Mode v2.
    - 29-nov-2026 (Aitor, MOM-41): GA4 en Consent Mode avanzado (pings sin cookies de quien no acepta), Aceptar como
-     botón principal y texto corto, y eventID en el píxel + hueco CAPI (apagado) para la API de conversiones.
+     botón principal y texto corto, aviso que bloquea la página la primera vez hasta elegir, y eventID en el píxel + hueco CAPI (apagado) para la API de conversiones.
    Sustituye al consent.js del commit b4e96b7 (mismo nombre, estaba apagado sin ID).
    - Klaviyo (11-nov-2026): KLAVIYO = clave pública (Site ID, 6 caracteres) y KLAVIYO_LISTA = id de la lista de novedades.
      Vacío = apagado. Su script (cookie __kla_id) va con el permiso de publicidad, igual que el píxel, y recibe
@@ -278,7 +278,11 @@
     '.mmck .row{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:6px 0}.mmck .row span{font-size:13px;color:#555}' +
     '.mmck .row b{display:block;font-size:14px;color:#1a1a1a}.mmck .sw{flex:0 0 auto;width:42px;height:24px;margin-top:2px;accent-color:#c2613a}' +
     '.mmck .fij{flex:0 0 auto;font-size:12px;color:#2e7d32;font-weight:600;margin-top:3px}' +
-    '@media(max-width:520px){.mmck{left:10px;right:10px;bottom:10px;max-width:none;padding:18px 16px 14px}}';
+    '@media(max-width:520px){.mmck{left:10px;right:10px;bottom:10px;max-width:none;padding:18px 16px 14px}}' +
+    /* 29-nov (Aitor): la primera vez el aviso BLOQUEA la página (fondo oscuro, sin scroll) hasta que elija. No obliga a
+       aceptar: Aceptar y Rechazar están en la misma capa y con el mismo tamaño (guía de cookies de la AEPD). */
+    '.mmck-fondo{position:fixed;inset:0;z-index:2147482999;background:rgba(20,16,12,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}' +
+    '@media(min-width:521px){.mmck.modal{left:50%;bottom:auto;top:50%;transform:translate(-50%,-50%);width:430px}}';
   var en = (document.documentElement.getAttribute('data-lang') || document.documentElement.lang || 'es').slice(0, 2) === 'en';
   var T = en ? {
     t: 'Privacy settings', mas: 'Cookie policy', cfg: 'Settings', guardar: 'Save', si: 'Accept', no: 'Reject', fij: 'Always on',
@@ -297,7 +301,7 @@
     return '<div class="row"><div><b>' + d[0] + '</b><span>' + d[1] + '</span></div>' +
       (id ? '<input class="sw" type="checkbox" id="' + id + '" aria-label="' + d[0] + '">' : '<i class="fij">' + T.fij + '</i>') + '</div>';
   }
-  var caja = null;
+  var caja = null, fondo = null;
   function abrir(conOpciones) {
     if (!document.body) return;
     if (!caja) {
@@ -332,12 +336,19 @@
     caja.classList.toggle('cfg', !!conOpciones);
     caja.querySelector('[data-a="cfg"]').textContent = conOpciones ? T.guardar : T.cfg;
     caja.style.display = '';
+    if (!c) {   // primera vez (sin elección guardada): modal que bloquea
+      if (!fondo) { fondo = document.createElement('div'); fondo.className = 'mmck-fondo'; document.body.appendChild(fondo); }
+      fondo.style.display = ''; caja.classList.add('modal');
+      document.documentElement.style.overflow = 'hidden';
+    }
   }
   function elegir(ads, ana) {
     var antes = leer();
     ga('cookies_eleccion', { eleccion: ads && ana ? 'aceptar' : !ads && !ana ? 'rechazar' : 'parcial', publicidad: ads ? 'si' : 'no', analitica: ana ? 'si' : 'no' });   // 29-nov: % que acepta
     aShopify(guardar(ads, ana));
-    if (caja) caja.style.display = 'none';
+    if (caja) { caja.style.display = 'none'; caja.classList.remove('modal'); }
+    if (fondo) fondo.style.display = 'none';
+    document.documentElement.style.overflow = '';
     if (ads) { cargarPixel(); cargarKlaviyo(); }
     if (ana) { cargarGA(); cargarClarity(); seguimiento(true); }
     // si retira un permiso con su script ya cargado, se recarga la página para quitarlo
