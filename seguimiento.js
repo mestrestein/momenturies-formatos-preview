@@ -11,7 +11,7 @@
   if (/[?&]noseguir=0/.test(location.search)) { try { localStorage.removeItem('mm_noseguir'); } catch (e) {} }
   if (ls('mm_noseguir')) activo = false;
   var uid = function () { return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); };
-  var cola = [], ok = false, v = null, s = null, origen = null, paginaYa = false, anonYa = null;
+  var cola = [], ok = false, v = null, s = null, origen = null, anuncio = null, paginaYa = false, anonYa = null;
   var path = location.pathname.replace(/\.html$/, '') || '/';
   var envia = function (cuerpo, url) {
     var t = JSON.stringify(cuerpo);
@@ -21,7 +21,7 @@
   /* 29-nov: zona horaria del navegador; detrás de la puerta de Fly el servidor ve París y saca el país de aquí */
   var zona = null; try { zona = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
   /* 29-nov: si esta página ya se contó como anónima (se acepta después de cargar), el primer lote lo dice para descontarla */
-  function vuelca() { if (!ok || !cola.length) return; var c = { v: v, s: s, o: origen, z: zona, ev: cola.splice(0, 60) }; if (anonYa) { c.ya = anonYa; anonYa = null; } envia(c); }
+  function vuelca() { if (!ok || !cola.length) return; var c = { v: v, s: s, o: origen, c: anuncio, z: zona, ev: cola.splice(0, 60) }; if (anonYa) { c.ya = anonYa; anonYa = null; } envia(c); }
   function ev(t, d) { if (!ok) return; cola.push({ t: t, n: Date.now(), p: path, d: d }); if (cola.length >= 40) vuelca(); }
 
   function deDonde() {
@@ -32,6 +32,10 @@
     try { var r = document.referrer && new URL(document.referrer).hostname; if (r && !/momenturies\.com$/.test(r)) return r.replace(/^www\./, ''); } catch (e) {}
     return null;
   }
+  /* 29-nov: qué anuncio la trajo (utm_content = nombre del anuncio en Meta), solo si viene con utm */
+  function anuncioDe() {
+    try { var q = new URLSearchParams(location.search); return q.get('utm_source') && q.get('utm_content') ? q.get('utm_content').slice(0, 120) : null; } catch (e) { return null; }
+  }
   function etiqueta(el) {
     var t = (el.getAttribute('aria-label') || el.innerText || el.title || '').replace(/\s+/g, ' ').trim().slice(0, 50);
     return (el.id ? '#' + el.id + ' ' : '') + (t || el.className || el.tagName);
@@ -40,9 +44,9 @@
     if (ok || !activo) return;
     v = ls('mm_v'); if (!v) { v = uid(); ls('mm_v', v); }
     try {
-      s = sessionStorage.getItem('mm_s'); origen = sessionStorage.getItem('mm_o');
-      if (!s) { s = uid(); sessionStorage.setItem('mm_s', s); origen = deDonde(); if (origen) sessionStorage.setItem('mm_o', origen); }
-    } catch (e) { s = s || uid(); }
+      s = sessionStorage.getItem('mm_s'); origen = sessionStorage.getItem('mm_o'); anuncio = sessionStorage.getItem('mm_c');
+      if (!s) { s = uid(); sessionStorage.setItem('mm_s', s); origen = deDonde(); if (origen) sessionStorage.setItem('mm_o', origen); anuncio = anuncioDe(); if (anuncio) sessionStorage.setItem('mm_c', anuncio); }
+    } catch (e) { s = s || uid(); anuncio = anuncio || anuncioDe(); }
     ok = true;
     if (!paginaYa) { paginaYa = true; ev('pagina', document.title.slice(0, 60)); }
     if (/\/(cuadro|sobremesa|iman)$/.test(path)) ev('editor');
@@ -137,9 +141,9 @@
       if (!activo || ok) return;
       var interno = false;
       try { interno = !!document.referrer && /(^|\.)momenturies\.com$/.test(new URL(document.referrer).hostname); } catch (e) {}
-      var cuenta = { a: 1, p: path, o: interno ? null : deDonde(), i: interno ? 1 : 0, z: zona };
+      var cuenta = { a: 1, p: path, o: interno ? null : deDonde(), c: interno ? null : anuncioDe(), i: interno ? 1 : 0, z: zona };
       envia(cuenta);
-      anonYa = { p: cuenta.p, o: cuenta.o, i: cuenta.i, n: Date.now() };
+      anonYa = { p: cuenta.p, o: cuenta.o, c: cuenta.c, i: cuenta.i, n: Date.now() };
       estadisticas(interno);
     }
   };
