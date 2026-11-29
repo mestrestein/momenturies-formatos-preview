@@ -17,7 +17,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='8' width='26' height='34' rx='2.5' fill='%231a1a1a'/%3E%3Crect x='36' y='8' width='22' height='18' rx='2.5' fill='%23c2613a'/%3E%3Crect x='36' y='30' width='22' height='26' rx='2.5' fill='%231a1a1a'/%3E%3Crect x='6' y='46' width='26' height='10' rx='2.5' fill='%23c2613a'/%3E%3C/svg%3E"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" media="print" onload="this.media='all'"/><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"/></noscript>
 <!--
   FICHA DEL IMÁN (28-oct-2026), hecha con el mismo patrón que ficha-cuadro.html.
   - Página independiente: CSS y JS aquí dentro. Fotos en fotos/pdp-iman/ (sacadas del editor real, iman.html?conjunto=…).
@@ -298,7 +298,7 @@ footer{background:#1d120a;color:rgba(255,255,255,.6);font-size:13px;padding:30px
 footer .c{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 footer a{color:rgba(255,255,255,.8);text-decoration:none;margin-right:16px}
 </style>
-<script src="consent.js?v=a703a702" defer></script>
+<script src="consent.js?v=e07419d3" defer></script>
 <!-- SEO:LD (generado por _seo.py) -->
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://momenturies.com/"},{"@type":"ListItem","position":2,"name":"Imán para la nevera","item":"https://momenturies.com/ficha-iman.html"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Imán de aluminio para la nevera con tu foto","description":"Imán de aluminio HD con tu foto para la nevera, de 7×10 o 10×15 cm.","image":["https://momenturies.com/fotos/pdp-iman/n10.jpg"],"url":"https://momenturies.com/ficha-iman.html","brand":{"@type":"Brand","name":"Momenturies"},"offers":{"@type":"AggregateOffer","priceCurrency":"EUR","lowPrice":"9.99","highPrice":"14.99","offerCount":2,"availability":"https://schema.org/InStock","url":"https://momenturies.com/ficha-iman.html","seller":{"@type":"Organization","name":"Momenturies"}}}</script>
@@ -492,6 +492,8 @@ const GAL = [
   {img:'fotos/pdp-iman/n01.jpg', cap:'Un trío en fila'},
   {img:'fotos/pdp-iman/suelto.jpg', cap:'O uno solo, donde quieras'},
 ];
+/* 29-nov: miniatura de 240 px en vez de la foto grande entera (carpeta mini/ junto a cada foto) */
+const MINI = p => p.replace(/([^/]+)\.(jpe?g|png|webp)$/i, 'mini/$1.webp');
 const slides = $('#slides'), thumbs = $('#thumbs');
 GAL.forEach((g,i) => {
   const s = document.createElement('div');
@@ -500,21 +502,24 @@ GAL.forEach((g,i) => {
     s.className = 'slide v3d'; s.id = 'v3d';
     s.innerHTML = `<iframe id="vis3d" data-src="visor.html?p=nevera&img=fotos/stock/1491013516836-620x877.webp" title="Vista 3D del producto"></iframe><span class="hint">↔ Arrastra para girarlo</span><button type="button" class="flip" id="flip">Ver la parte de atrás</button>`;
   } else {
-    s.className = 'slide'; s.style.backgroundImage = `url(${g.img})`;
+    s.className = 'slide'; if(i === 0) s.style.backgroundImage = `url(${g.img})`; else s.dataset.foto = g.img;   // 29-nov: las demás, al terminar de cargar o al acercarse
     s.innerHTML = `<span class="cap">${g.cap}</span>`;
   }
   slides.appendChild(s);
   const b = document.createElement('button'); b.type = 'button';
-  b.style.backgroundImage = `url(${g.thumb || g.img})`; b.setAttribute('aria-label', g.cap);
+  b.style.backgroundImage = `url(${g.thumb || MINI(g.img)})`; b.setAttribute('aria-label', g.cap);
   if(g.t === '3d' || g.t === 'esc') b.innerHTML = `<span class="t3d">${g.t === '3d' ? '3D' : 'ESCENA'}</span>`;
   b.onclick = () => goSlide(i);
   thumbs.appendChild(b);
 });
 let cur = 0;
+const ponFoto = j => { const s = slides.children[j]; if(s && s.dataset.foto){ s.style.backgroundImage = `url(${s.dataset.foto})`; delete s.dataset.foto; } };
+if(document.readyState === 'complete') setTimeout(() => [...slides.children].forEach((s, j) => ponFoto(j)), 0); else addEventListener('load', () => [...slides.children].forEach((s, j) => ponFoto(j)), { once:true });
 function goSlide(i){ i = (i + GAL.length) % GAL.length; slides.scrollTo({left: i * slides.clientWidth}); }
 function markSlide(){
   if(Math.round(slides.scrollLeft / slides.clientWidth) === 1){ const e = document.querySelector('.esc-f'); if(e && !e.src) e.src = e.dataset.src; }
   cur = Math.round(slides.scrollLeft / slides.clientWidth);
+  ponFoto(cur); ponFoto(cur + 1);
   [...thumbs.children].forEach((b,j) => b.classList.toggle('on', j === cur));
   $('#count').textContent = (cur + 1) + ' / ' + GAL.length;
   const on = thumbs.children[cur];
@@ -599,9 +604,9 @@ $('#cjGrid').innerHTML = CONJ.map(c => `
 $('#fillOpts').innerHTML = LLENA.map(l => `<a href="iman.html?conjunto=${l.id}"><div>Llena de ${l.k === 'XS' ? 'pequeños' : 'grandes'}<br><span>${l.n} imanes de ${MEDIDA[l.k].join('×')} cm · ${eur(l.price)} con el -${l.pct} %</span></div><em>Probar →</em></a>`).join('');
 
 </script>
-<script src="preguntas.js?v=0d363e14"></script>
+<script src="preguntas.js?v=af48c539"></script>
 <script>/* 10-nov: FAQ comunes */ mmPintaFaq({ chips: document.getElementById('faqCats'), lista: document.getElementById('faqList'), grupos: false, ficha: 'iman' });</script>
-<script src="carrito.js?v=0de0bab0"></script><script src="app.js?v=c1eb62d9" defer></script>
+<script src="carrito.js?v=d8164956"></script><script src="app.js?v=c1eb62d9" defer></script>
 <script src="lazy-bg.js?v=c4bf2642" defer></script>
 </body>
 </html>
