@@ -143,6 +143,7 @@
   function cargarPixel() {
     if (cargado || !activo) return;
     cargado = true;
+    galletasMeta();
     !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
       if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0;
       t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s); }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
@@ -163,6 +164,19 @@
   var CAPI = 'https://staff.momenturies.com/t/capi';   // 29-nov (Marc, MOM-42): ruta /t/capi del Vestuario, con la IP real que pasa la puerta de Fly
   function idEvento() { return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); }
   function galleta(n) { var m = document.cookie.match('(?:^|;\\s*)' + n + '=([^;]*)'); return m ? decodeURIComponent(m[1]) : null; }
+  /* 29-nov (Marc): con el permiso de publicidad, _fbc y _fbp se guardan aquí mismo (formato de Meta, en .momenturies.com)
+     antes de cargar el píxel: el clic del anuncio (fbclid) no se pierde si cambia de página antes de que cargue fbevents.js,
+     la API de conversiones lleva siempre fbp desde el primer evento y el pago (checkout.momenturies.com) las ve también.
+     fbevents.js reutiliza las que encuentra. */
+  function galletasMeta() {
+    try {
+      var dom = /(^|\.)momenturies\.com$/.test(location.hostname) ? '; domain=.momenturies.com' : '';
+      var pon = function (n, v) { document.cookie = n + '=' + v + '; path=/; max-age=' + (90 * 86400) + dom + '; SameSite=Lax; Secure'; };
+      var q = /[?&]fbclid=([^&#]+)/.exec(location.search), ya = galleta('_fbc');
+      if (q && (!ya || ya.split('.').slice(3).join('.') !== q[1])) pon('_fbc', 'fb.1.' + Date.now() + '.' + q[1]);
+      if (!galleta('_fbp')) pon('_fbp', 'fb.1.' + Date.now() + '.' + Math.floor(1e9 + Math.random() * 9e9));
+    } catch (e) {}
+  }
   function fbc() {
     var c = galleta('_fbc'); if (c) return c;
     var q = /[?&]fbclid=([^&#]+)/.exec(location.search);

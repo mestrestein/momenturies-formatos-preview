@@ -17,7 +17,10 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='8' width='26' height='34' rx='2.5' fill='%231a1a1a'/%3E%3Crect x='36' y='8' width='22' height='18' rx='2.5' fill='%23c2613a'/%3E%3Crect x='36' y='30' width='22' height='26' rx='2.5' fill='%231a1a1a'/%3E%3Crect x='6' y='46' width='26' height='10' rx='2.5' fill='%23c2613a'/%3E%3C/svg%3E"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Caveat:wght@600&display=swap"/>
+<!-- 29-nov: las letras de Google ya no paran el pintado (salen con la del sistema y cambian al llegar) y la primera foto de la galería se pide la primera -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Caveat:wght@600&display=swap" media="print" onload="this.media='all'"/>
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Caveat:wght@600&display=swap"/></noscript>
+<link rel="preload" as="image" href="fotos/pdp/gen-colgado-segundos-v2.webp" fetchpriority="high"/>
 <!--
   FICHA DEL CUADRO · propuesta de Aitor (20-oct-2026)
   - Página independiente: todo el CSS y el JS van aquí dentro. Fotos nuevas en fotos/pdp/.
@@ -563,7 +566,7 @@ footer a{color:rgba(255,255,255,.8);text-decoration:none;margin-right:16px}
 }
 @media(max-width:520px){.combo-grid{grid-template-columns:repeat(11,66vw)}}
 </style>
-<script src="consent.js?v=a703a702" defer></script>
+<script src="consent.js?v=186e7518" defer></script>
 <!-- SEO:LD (generado por _seo.py) -->
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://momenturies.com/"},{"@type":"ListItem","position":2,"name":"Cuadro metálico","item":"https://momenturies.com/ficha-cuadro.html"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Cuadro metálico con tu foto","description":"Tu foto impresa en aluminio HD que se cuelga con imán, sin agujeros. Formatos cuadrado, clásico y retrato.","image":["https://momenturies.com/fotos/pdp/pack-W85-casa.jpg"],"url":"https://momenturies.com/ficha-cuadro.html","brand":{"@type":"Brand","name":"Momenturies"},"offers":{"@type":"AggregateOffer","priceCurrency":"EUR","lowPrice":"19.99","highPrice":"59.99","offerCount":11,"availability":"https://schema.org/InStock","url":"https://momenturies.com/ficha-cuadro.html","seller":{"@type":"Organization","name":"Momenturies"}}}</script>
@@ -841,7 +844,8 @@ GAL.forEach((g,i) => {
        (antes el móvil bajaba las 10, ~1,6 MB, a la vez que lo que se ve) */
     /* 22-nov: data-foto y no data-bg: lazy-bg.js también vigila data-bg y, cuando ponFoto ya lo había quitado,
        pintaba url(null) y la foto grande salía en gris al pulsar la miniatura */
-    s.className = 'slide'; if(i <= 3) s.style.backgroundImage = `url(${g.img})`; else s.dataset.foto = g.img;
+    /* 29-nov: al entrar solo la primera (precargada arriba); la 4.ª, que también se pedía, va con las demás al terminar */
+    s.className = 'slide'; if(i === 0) s.style.backgroundImage = `url(${g.img})`; else s.dataset.foto = g.img;
     if(g.pos) s.style.backgroundPosition = g.pos;
     s.setAttribute('role','img'); s.setAttribute('aria-label', g.cap);
     if(!g.txt) s.innerHTML = `<span class="cap">${g.cap}</span>`;
@@ -849,14 +853,14 @@ GAL.forEach((g,i) => {
   slides.appendChild(s);
   const b = document.createElement('button'); b.type = 'button';
   /* miniatura de 240 px (fotos/pdp/mini/, misma foto recortada igual que el botón): antes era la foto grande entera */
-  b.style.backgroundImage = `url(${g.thumb || g.img.replace('fotos/pdp/', 'fotos/pdp/mini/')})`; b.setAttribute('aria-label', g.cap);
+  const mini = `url(${g.thumb || g.img.replace('fotos/pdp/', 'fotos/pdp/mini/')})`; if(i < 6) b.style.backgroundImage = mini; else b.dataset.mini = mini; b.setAttribute('aria-label', g.cap);   // 29-nov: las que no se ven, al terminar
   if(g.t === '3d' || g.t === 'esc') b.innerHTML = `<span class="t3d">${g.t === '3d' ? '3D' : 'ESCENA'}</span>`;
   b.onclick = () => goSlide(i);
   thumbs.appendChild(b);
 });
 let cur = 0;
 const ponFoto = j => { const s = slides.children[j]; if(s && s.dataset.foto){ s.style.backgroundImage = `url(${s.dataset.foto})`; delete s.dataset.foto; } };
-const ponTodas = () => [...slides.children].forEach((s, j) => ponFoto(j));
+const ponTodas = () => { [...slides.children].forEach((s, j) => ponFoto(j)); [...thumbs.children].forEach(b => { if(b.dataset.mini){ b.style.backgroundImage = b.dataset.mini; delete b.dataset.mini; } }); };
 if(document.readyState === 'complete') setTimeout(ponTodas, 0); else addEventListener('load', ponTodas, { once:true });
 function goSlide(i){ ponFoto((i + GAL.length) % GAL.length); i = (i + GAL.length) % GAL.length; slides.scrollTo({left: i * slides.clientWidth}); }
 function markSlide(){
@@ -1116,9 +1120,9 @@ $('#comboGrid').innerHTML = COMBOS.map(([w,n,name],i) => `
 })();
 
 </script>
-<script src="preguntas.js?v=0d363e14"></script>
+<script src="preguntas.js?v=af48c539"></script>
 <script>/* 10-nov: FAQ comunes */ mmPintaFaq({ chips: document.getElementById('faqCats'), lista: document.getElementById('faqList'), grupos: false });</script>
-<script src="carrito.js?v=0de0bab0"></script><script src="app.js?v=c1eb62d9" defer></script>
+<script src="carrito.js?v=d8164956"></script><script src="app.js?v=c1eb62d9" defer></script>
 <script src="lazy-bg.js?v=c4bf2642" defer></script>
 </body>
 </html>
