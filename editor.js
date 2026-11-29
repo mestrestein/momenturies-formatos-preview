@@ -639,7 +639,13 @@ const PHOTO_VIEW = {
 const canvas   = document.getElementById('pvCanvas');
 const stage    = document.getElementById('pvStage');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true, powerPreference:'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+/* 29-nov · si el 3D va «por software» (sin tarjeta gráfica: móviles con la GPU bloqueada por Chrome, algunos portátiles
+   viejos, máquinas virtuales) se dibuja a 1x: a 2x cada fotograma le costaba al procesador 3-4 veces más y bloqueaba la
+   página. Con tarjeta gráfica (lo normal) no cambia nada. */
+const GL_SOFT = (() => { try { const g = renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info');
+  return /swiftshader|llvmpipe|software|basic render/i.test(e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''); } catch(_) { return false; } })();
+const DPR_MAX = GL_SOFT ? 1 : 2;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, DPR_MAX));
 renderer.setClearColor(0x000000, 0);            // transparente → se ve el fondo claro del editor
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NoToneMapping;     
@@ -1899,7 +1905,7 @@ window.addEventListener('resize', ()=>{ if(editorOpen) needResize=true; });
 function resize3D(){
   const w = Math.max(stage.clientWidth||1,1), h = Math.max(stage.clientHeight||1,1);
   camera.aspect = w/h; camera.updateProjectionMatrix();
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,DPR_MAX));
   renderer.setSize(w,h,false);
   layout();
 }
@@ -4052,8 +4058,8 @@ const editorEl = document.getElementById('editor');
 function openEditor(){
   editorEl.classList.add('open');
   document.body.style.overflow = 'hidden';
-  editorOpen = true; needResize = true; dirty3D = true;
-  resize3D();                      // encuadre correcto ya en el primer fotograma
+  editorOpen = true; dirty3D = true;
+  resize3D(); needResize = false;  // encuadre correcto ya en el primer fotograma (y sin repetirlo en el primer animate: 29-nov, cada setSize rehace el lienzo)
   /* 22-nov · velocidad: la primera vez, los shaders se compilan en segundo plano (KHR_parallel_shader_compile)
      antes del primer render; antes el primer render esperaba a la tarjeta gráfica y bloqueaba la página ~0,5-1 s
      en un móvil. Si tarda más de 2,5 s o falla, se dibuja igual (como antes) */
