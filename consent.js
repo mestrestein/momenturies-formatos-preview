@@ -281,7 +281,7 @@
     '@media(max-width:520px){.mmck{left:10px;right:10px;bottom:10px;max-width:none;padding:18px 16px 14px}}' +
     /* 29-nov (Aitor): la primera vez el aviso BLOQUEA la página (fondo oscuro, sin scroll) hasta que elija. No obliga a
        aceptar: Aceptar y Rechazar están en la misma capa y con el mismo tamaño (guía de cookies de la AEPD). */
-    '.mmck-fondo{position:fixed;inset:0;z-index:2147482999;background:rgba(20,16,12,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}' +
+    '.mmck-fondo{position:fixed;inset:0;z-index:2147482999;background:rgba(20,16,12,.38)}' +   /* 29-nov: sin difuminar, para que se vea el producto detrás */
     '@media(min-width:521px){.mmck.modal{left:50%;bottom:auto;top:50%;transform:translate(-50%,-50%);width:430px}}';
   var en = (document.documentElement.getAttribute('data-lang') || document.documentElement.lang || 'es').slice(0, 2) === 'en';
   var T = en ? {
