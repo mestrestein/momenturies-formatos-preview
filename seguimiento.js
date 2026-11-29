@@ -8,6 +8,7 @@
   var activo = /(^|\.)momenturies\.com$/.test(location.hostname) && location.pathname.indexOf('/vista-cambios') !== 0;
   var ls = function (k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
   if (/[?&]noseguir=1/.test(location.search)) ls('mm_noseguir', '1');
+  if (/[?&]noseguir=0/.test(location.search)) { try { localStorage.removeItem('mm_noseguir'); } catch (e) {} }
   if (ls('mm_noseguir')) activo = false;
   var uid = function () { return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); };
   var cola = [], ok = false, v = null, s = null, origen = null, paginaYa = false;

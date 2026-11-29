@@ -27,6 +27,13 @@
     prueba = prueba || sessionStorage.getItem('mm_fbtest') === '1';
   } catch (e) {}
   var activo = prueba || (/(^|\.)momenturies\.com$/.test(location.hostname) && path.indexOf('/vista-cambios') !== 0);
+  /* 29-nov (Marc): el equipo no cuenta. Abrir una vez momenturies.com/?noseguir=1 en cada navegador (o ?noseguir=0 para volver):
+     sin píxel de Meta, GA4, Klaviyo ni analítica propia, para que Meta no aprenda de nuestras visitas de prueba. */
+  try {
+    var ns = /[?&]noseguir=([01])/.exec(location.search);
+    if (ns) ns[1] === '1' ? localStorage.setItem('mm_noseguir', '1') : localStorage.removeItem('mm_noseguir');
+    if (localStorage.getItem('mm_noseguir') && !prueba) activo = false;
+  } catch (e) {}
 
   function leer() {
     try { var c = JSON.parse(localStorage.getItem(KEY) || 'null'); return c && c.v === VERSION && Date.now() - c.t < DURA ? c : null; } catch (e) { return null; }
