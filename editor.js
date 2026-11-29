@@ -555,10 +555,14 @@ function ensureFont(id, done){
   link.href = 'https://fonts.googleapis.com/css2?' + fams + '&display=swap';
   document.head.appendChild(link);
   // solo las favoritas se piden ya (son las que casi seguro se usan); el resto, al elegirlas
-  link.onload = () => {
+  // 29-nov: «ya» = cuando la página ha terminado de cargar y el móvil está libre. Antes bajaban ~290 KB de letras a la
+  // vez que editor.js, three.js y la foto. Si el cliente usa una antes, ensureFont la pide en ese momento.
+  const despues = fn => { const go = () => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 600));
+    document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true }); };
+  link.onload = () => despues(() => {
     Promise.all(FONTS.filter(f => f.google && f.fav).map(f => document.fonts.load(fontCss(f.id, 40)).catch(()=>{}).then(() => { f._ok = true; })))
       .then(() => { dirty3D = true; if(typeof applyFrontTexture === 'function' && POSTERS[selected]){ applyFrontTexture(selected); applyBackText(selected); } });
-  };
+  });
 })();
 const PHOTO_ROOMS = (window.MOMENTURIES_ROOMS || []).filter(r => !/^terraza/.test(r.id));   // 3-nov: sin terrazas (no se vende para exterior)
 /* Cada entorno real puede tener dos fotos (`group` las junta): una horizontal, pensada para
@@ -7495,7 +7499,7 @@ function openWallModal(){ renderWallModal(); wallModalEl.classList.add('open'); 
 const FRIDGE_SAMPLES = ['1472719674214-480x640', '1474552226712-300x420', '1491013516836-300x420', '1548858806-480x640',
   '1557495235-480x640', '1586498024141-480x640', '1603367563698-480x640', '1624272864537-480x640', '1655141011386-480x640',
   '1606983340126-480x640', '1738956952892-480x640', '1752652011858-480x640', '1758686254601-480x640', '1770831208268-480x640']
-  .map(n => 'fotos/stock/' + n + '.webp');
+  .map(n => 'fotos/stock/mini/' + n + '.webp');   // 29-nov: miniaturas de 180 px (en la nevera se ven a ~40 px; antes 1,3 MB de fotos de 960 px)
 function fridgeSVG(w, opts){
   opts = opts || {};
   const DW = 57.8, DH = 139, col = FRIDGE_COLORS[ROOM_CFG.scene] || '#a9d8c4';
