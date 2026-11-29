@@ -153,7 +153,7 @@
      CAPI vacío = apagado: el worker de staff.momenturies.com tiene que tener antes la ruta y el token de Meta (Marc).
      Lo que manda: { event_name, event_id, event_time, event_source_url, fbp, fbc, custom_data }. La IP y el
      navegador los pone el worker con la petición. */
-  var CAPI = '';
+  var CAPI = 'https://staff.momenturies.com/t/capi';   // 29-nov (Marc, MOM-42): ruta /t/capi del Vestuario, con la IP real que pasa la puerta de Fly
   function idEvento() { return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); }
   function galleta(n) { var m = document.cookie.match('(?:^|;\\s*)' + n + '=([^;]*)'); return m ? decodeURIComponent(m[1]) : null; }
   function fbc() {

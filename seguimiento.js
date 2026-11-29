@@ -17,7 +17,9 @@
     try { if (navigator.sendBeacon && navigator.sendBeacon(API + (url || '/e'), new Blob([t], { type: 'text/plain' }))) return; } catch (e) {}
     try { fetch(API + (url || '/e'), { method: 'POST', body: t, keepalive: true, headers: { 'content-type': 'text/plain' }, mode: 'cors' }); } catch (e) {}
   };
-  function vuelca() { if (!ok || !cola.length) return; envia({ v: v, s: s, o: origen, ev: cola.splice(0, 60) }); }
+  /* 29-nov: zona horaria del navegador; detrás de la puerta de Fly el servidor ve París y saca el país de aquí */
+  var zona = null; try { zona = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+  function vuelca() { if (!ok || !cola.length) return; envia({ v: v, s: s, o: origen, z: zona, ev: cola.splice(0, 60) }); }
   function ev(t, d) { if (!ok) return; cola.push({ t: t, n: Date.now(), p: path, d: d }); if (cola.length >= 40) vuelca(); }
 
   function deDonde() {
@@ -110,7 +112,7 @@
       if (!activo || ok) return;
       var interno = false;
       try { interno = !!document.referrer && /(^|\.)momenturies\.com$/.test(new URL(document.referrer).hostname); } catch (e) {}
-      envia({ a: 1, p: path, o: interno ? null : deDonde(), i: interno ? 1 : 0 });
+      envia({ a: 1, p: path, o: interno ? null : deDonde(), i: interno ? 1 : 0, z: zona });
     }
   };
 })();
