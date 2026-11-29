@@ -61,6 +61,29 @@
     addEventListener('pagehide', vuelca);
   }
 
+  /* 29-nov · Medición exenta de consentimiento (guía de la AEPD sobre medición de audiencia, enero de 2024): de quien no
+     acepta, solo estadísticas anónimas por página que el Vestuario suma por día: tiempo en la página, hasta dónde baja,
+     qué botones pulsa, cuánto tarda en cargar y tipo de pantalla. Sin identificador. Para el rebote se guarda en la pestaña
+     (sessionStorage, se borra al cerrarla) solo la página de entrada, y se avisa una vez si ve una segunda página. */
+  function estadisticas(interno) {
+    var ini = Date.now(), max = 0, clics = [], hecho = false;
+    try {
+      if (!interno) { sessionStorage.setItem('mm_ae', path); sessionStorage.removeItem('mm_a2'); }
+      else { var e = sessionStorage.getItem('mm_ae'); if (e && !sessionStorage.getItem('mm_a2')) { sessionStorage.setItem('mm_a2', '1'); envia({ a: 3, p: e }); } }
+    } catch (x) {}
+    var mide = function () { var h = document.documentElement.scrollHeight - innerHeight; max = Math.max(max, h <= 0 ? 100 : Math.min(100, Math.round((scrollY / h) * 100))); };
+    addEventListener('scroll', mide, { passive: true }); addEventListener('load', mide);
+    document.addEventListener('click', function (e) { var el = e.target.closest && e.target.closest('a,button,[role=button],summary'); if (el && clics.length < 15) clics.push(etiqueta(el)); }, true);
+    var fin = function () {
+      if (hecho || ok) return; hecho = true;   // si ha aceptado la analítica entretanto, ya lo cuenta el seguimiento normal
+      var n = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+      envia({ a: 2, p: path, t: Math.round((Date.now() - ini) / 1000), s: max, c: clics, l: n ? Math.round(n.loadEventEnd || n.domContentLoadedEventEnd || 0) : 0,
+        w: innerWidth < 600 ? 'móvil' : innerWidth < 1024 ? 'tablet' : 'ordenador' });
+    };
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') fin(); });
+    addEventListener('pagehide', fin);
+  }
+
   /* ── notificaciones ── */
   var estadoActual = null;
   var soporta = function () { return activo && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; };
@@ -113,6 +136,7 @@
       var interno = false;
       try { interno = !!document.referrer && /(^|\.)momenturies\.com$/.test(new URL(document.referrer).hostname); } catch (e) {}
       envia({ a: 1, p: path, o: interno ? null : deDonde(), i: interno ? 1 : 0, z: zona });
+      estadisticas(interno);
     }
   };
 })();

@@ -161,12 +161,20 @@
     var q = /[?&]fbclid=([^&#]+)/.exec(location.search);
     return q ? 'fb.1.' + Date.now() + '.' + q[1] : null;
   }
+  /* 29-nov (Marc, MOM-42): emparejamiento avanzado en la API de conversiones, solo con permiso de publicidad: correo (si lo
+     escribe en el pago del editor) e identificador de visitante, siempre cifrados con SHA-256 en el navegador. */
+  var emCifrado = null, idCifrado = null;
+  function cifrar(t) {
+    try { return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }); }
+    catch (e) { return Promise.resolve(null); }
+  }
+  try { var vis = localStorage.getItem('mm_v'); if (vis) cifrar(vis).then(function (h) { idCifrado = h; }); } catch (e) {}
   function meta(evento, datos) {
     var id = idEvento();
     fbq('track', evento, datos || {}, { eventID: id });
     if (!CAPI || prueba) return;
     var cuerpo = JSON.stringify({ event_name: evento, event_id: id, event_time: Math.floor(Date.now() / 1000),
-      event_source_url: location.href, fbp: galleta('_fbp'), fbc: fbc(), custom_data: datos || {} });
+      event_source_url: location.href, fbp: galleta('_fbp'), fbc: fbc(), em: emCifrado, external_id: idCifrado, custom_data: datos || {} });
     try { if (navigator.sendBeacon && navigator.sendBeacon(CAPI, new Blob([cuerpo], { type: 'text/plain' }))) return; } catch (e) {}
     try { fetch(CAPI, { method: 'POST', body: cuerpo, keepalive: true, mode: 'cors', headers: { 'content-type': 'text/plain' } }).catch(function () {}); } catch (e) {}
   }
@@ -209,6 +217,7 @@
     if (!activo || !c || !c.ads || !email) return;
     cargarKlaviyo();
     kl('identify', { $email: email });
+    cifrar(String(email).trim().toLowerCase()).then(function (h) { emCifrado = h; });
   };
 
   /* Meta y Klaviyo con el permiso de publicidad; GA4 con el de analítica. true si alguno lo ha recibido */
