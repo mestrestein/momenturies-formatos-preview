@@ -9,6 +9,8 @@
    - VERSION 2 (16-nov-2026): entra Google Analytics en «Analítica», así que se vuelve a preguntar a todos.
    - La elección dura 6 meses; luego se vuelve a preguntar. Textos en inglés si la página está en inglés.
    - GA4: hueco preparado (vacío = sin Google Analytics). Al rellenarlo sale la casilla «Analítica» y va con Consent Mode v2.
+   - 29-nov-2026 (Aitor, MOM-41): GA4 en Consent Mode avanzado (pings sin cookies de quien no acepta), Aceptar como
+     botón principal y texto corto, y eventID en el píxel + hueco CAPI (apagado) para la API de conversiones.
    Sustituye al consent.js del commit b4e96b7 (mismo nombre, estaba apagado sin ID).
    - Klaviyo (11-nov-2026): KLAVIYO = clave pública (Site ID, 6 caracteres) y KLAVIYO_LISTA = id de la lista de novedades.
      Vacío = apagado. Su script (cookie __kla_id) va con el permiso de publicidad, igual que el píxel, y recibe
@@ -47,24 +49,41 @@
      Solo con la analítica aceptada. add_shipping_info, add_payment_info y purchase los manda el píxel de GA4 del
      checkout de Shopify (Ajustes → Eventos de clientes), no esta web: así no se cuentan dos veces.
      La cookie _ga va en .momenturies.com para que checkout.momenturies.com siga la misma visita. */
-  var gaCola = [], ultimoCarrito = null;
-  function cargarGA() {
-    if (gaCargado || !GA4 || !activo) return;
-    gaCargado = true;
-    gtag('consent', 'update', { analytics_storage: 'granted' });
+  /* 29-nov (Aitor) · CONSENT MODE AVANZADO: el ~95 % no acepta ni rechaza, y sin elegir GA4 no veía a nadie.
+     Ahora gtag.js se carga SIEMPRE con todo denegado: a quien no ha aceptado la analítica GA4 lo cuenta con pings
+     sin cookies (sin _ga, sin identificador, sin datos de publicidad) y lo modela; al aceptar pasa a «granted» con cookies.
+     Si rechaza la analítica, se queda en pings sin cookies, igual que quien no ha elegido. */
+  var gaCola = [], ultimoCarrito = null, gaBaseOk = false;
+  function gaBase() {
+    if (gaBaseOk || !GA4 || !activo) return;
+    gaBaseOk = true;
+    gtag('set', 'ads_data_redaction', true);
     var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA4; document.head.appendChild(s);
     gtag('js', new Date());
     gtag('config', GA4, { cookie_domain: 'momenturies.com', linker: { domains: ['momenturies.com', 'checkout.momenturies.com'] } });
     var vc = verContenido();
     if (vc) gtag('event', 'view_item', { currency: 'EUR', value: vc.value || 0, items: [{ item_id: vc.content_ids[0], item_name: vc.content_name, item_category: vc.content_category, price: vc.value || undefined }] });
     gaCola.splice(0).forEach(function (a) { gtag('event', a[0], a[1]); });
+    /* 29-nov: cuánto tarda en cargar la página (para ver si se van antes de verla) y si el aviso sigue sin contestar */
+    var cargaOk = function () { setTimeout(function () {
+      var n = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+      gtag('event', 'carga_pagina', { ms: Math.round(n ? n.loadEventEnd || n.domContentLoadedEventEnd : performance.now()), con_aviso: leer() ? 'no' : 'si' });
+    }, 0); };
+    if (document.readyState === 'complete') cargaOk(); else window.addEventListener('load', cargaOk);
   }
-  /* manda un evento a GA4 si hay permiso de analítica (si GA aún no ha cargado, espera en la cola) */
+  /* con la analítica aceptada: cookies de GA4 (misma visita al pasar al pago) */
+  function cargarGA() {
+    if (gaCargado || !GA4 || !activo) return;
+    gaCargado = true;
+    gtag('consent', 'update', { analytics_storage: 'granted' });
+    gaBase();
+  }
+  /* manda un evento a GA4: con permiso, con cookies; sin él, como ping sin cookies (Consent Mode lo decide) */
   function ga(evento, params) {
+    if (!GA4 || !activo) return false;
+    if (gaBaseOk) gtag('event', evento, params || {}); else gaCola.push([evento, params || {}]);
     var c = leer();
-    if (!GA4 || !activo || !c || !c.ana) return false;
-    if (gaCargado) gtag('event', evento, params || {}); else gaCola.push([evento, params || {}]);
-    return true;
+    return !!(c && c.ana);
   }
   /* los eventos de Meta, con nombre y forma de GA4 */
   function aGA(evento, d) {
@@ -121,10 +140,35 @@
       if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0;
       t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s); }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
     fbq('init', PIXEL);
-    fbq('track', 'PageView');
+    meta('PageView', {});
     var vc = verContenido();
-    if (vc) fbq('track', 'ViewContent', vc);
-    cola.splice(0).forEach(function (a) { fbq('track', a[0], a[1]); });
+    if (vc) meta('ViewContent', vc);
+    cola.splice(0).forEach(function (a) { meta(a[0], a[1]); });
+  }
+
+  /* 29-nov (Aitor) · API DE CONVERSIONES: Meta avisa de que solo ve en el servidor los PageView del pago de Shopify
+     («Tu servidor está enviando 124 eventos menos que el píxel»). Cada evento del píxel lleva ahora un eventID y, si CAPI
+     tiene dirección, se manda también al worker para que lo reenvíe a Meta con el mismo event_id (Meta los junta, no
+     cuenta dos veces). Solo con el permiso de publicidad, igual que el píxel.
+     CAPI vacío = apagado: el worker de staff.momenturies.com tiene que tener antes la ruta y el token de Meta (Marc).
+     Lo que manda: { event_name, event_id, event_time, event_source_url, fbp, fbc, custom_data }. La IP y el
+     navegador los pone el worker con la petición. */
+  var CAPI = '';
+  function idEvento() { return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); }
+  function galleta(n) { var m = document.cookie.match('(?:^|;\\s*)' + n + '=([^;]*)'); return m ? decodeURIComponent(m[1]) : null; }
+  function fbc() {
+    var c = galleta('_fbc'); if (c) return c;
+    var q = /[?&]fbclid=([^&#]+)/.exec(location.search);
+    return q ? 'fb.1.' + Date.now() + '.' + q[1] : null;
+  }
+  function meta(evento, datos) {
+    var id = idEvento();
+    fbq('track', evento, datos || {}, { eventID: id });
+    if (!CAPI || prueba) return;
+    var cuerpo = JSON.stringify({ event_name: evento, event_id: id, event_time: Math.floor(Date.now() / 1000),
+      event_source_url: location.href, fbp: galleta('_fbp'), fbc: fbc(), custom_data: datos || {} });
+    try { if (navigator.sendBeacon && navigator.sendBeacon(CAPI, new Blob([cuerpo], { type: 'text/plain' }))) return; } catch (e) {}
+    try { fetch(CAPI, { method: 'POST', body: cuerpo, keepalive: true, mode: 'cors', headers: { 'content-type': 'text/plain' } }).catch(function () {}); } catch (e) {}
   }
 
   /* ═════ KLAVIYO (apagado mientras KLAVIYO esté vacío) ═════ */
@@ -169,11 +213,11 @@
 
   /* Meta y Klaviyo con el permiso de publicidad; GA4 con el de analítica. true si alguno lo ha recibido */
   window.mmTrack = function (evento, datos) {
+    if (!activo) return false;
+    var enGA = aGA(evento, datos || {});   // 29-nov: GA4 recibe el evento aunque no haya elegido (sin cookies)
     var c = leer();
-    if (!activo || !c) return false;
-    var enGA = aGA(evento, datos || {});
-    if (!c.ads) return enGA;
-    if (cargado && window.fbq) fbq('track', evento, datos || {}); else cola.push([evento, datos || {}]);
+    if (!c || !c.ads) return enGA;
+    if (cargado && window.fbq) meta(evento, datos || {}); else cola.push([evento, datos || {}]);
     aKlaviyo(evento, datos || {});
     return true;
   };
@@ -227,7 +271,8 @@
   var CSS = '.mmck{position:fixed;z-index:2147483000;left:16px;bottom:16px;max-width:430px;background:#fff;color:#1a1a1a;border-radius:16px;' +
     'box-shadow:0 18px 50px rgba(0,0,0,.22);padding:20px 20px 16px;font:14px/1.5 Inter,system-ui,-apple-system,sans-serif}' +
     '.mmck b.t{display:block;font-size:16px;margin-bottom:6px}.mmck p{margin:0 0 14px;color:#444}.mmck a{color:#c2613a}' +
-    '.mmck .bs{display:flex;gap:8px}.mmck button{font:600 14px/1 Inter,system-ui,sans-serif;border-radius:999px;cursor:pointer;padding:12px 16px;flex:1;border:1.5px solid #1a1a1a;background:#1a1a1a;color:#fff}' +
+    '.mmck .bs{display:flex;gap:8px}.mmck button{font:600 14px/1 Inter,system-ui,sans-serif;border-radius:999px;cursor:pointer;padding:12px 16px;flex:1;border:1.5px solid #1a1a1a;background:#fff;color:#1a1a1a}' +
+    '.mmck button[data-a="si"]{background:#1a1a1a;color:#fff}' +   /* 29-nov: Aceptar es el principal; Rechazar, mismo tamaño y en la misma capa */
     '.mmck button.cf{flex:0 0 auto;background:none;border-color:transparent;color:#1a1a1a;text-decoration:underline;padding:12px 6px}' +
     '.mmck .op{border-top:1px solid #eee;margin:0 0 14px;padding-top:12px;display:none}.mmck.cfg .op{display:block}' +
     '.mmck .row{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:6px 0}.mmck .row span{font-size:13px;color:#555}' +
@@ -237,13 +282,13 @@
   var en = (document.documentElement.getAttribute('data-lang') || document.documentElement.lang || 'es').slice(0, 2) === 'en';
   var T = en ? {
     t: 'Privacy settings', mas: 'Cookie policy', cfg: 'Settings', guardar: 'Save', si: 'Accept', no: 'Reject', fij: 'Always on',
-    p: 'We use our own and third-party cookies. The necessary ones make the site and the editor work. With your consent, we also use analytics cookies (our own and Google Analytics) to improve the site, and advertising cookies (Meta and Klaviyo) to measure our ads. You can accept them, reject them or choose which ones under “Settings”, and change your decision at any time. More information in our',
+    p: 'We use our own and third-party cookies to measure the site and our ads (Google Analytics, Meta and Klaviyo). Accept, reject or choose under “Settings”; you can change it any time. More in our',
     nec: ['Necessary', 'They make the site, the editor and the cart work.'],
     ana: ['Analytics (our own and Google Analytics)', 'They measure how many people visit the site and how they use it, so we can improve it. They don’t collect what you write or your photos.'],
     ads: ['Advertising (Meta and Klaviyo)', 'They measure how well our ads work and, if you gave us your email, let us remind you of what you left in the cart.'], link: 'Cookie settings'
   } : {
     t: 'Configuración de privacidad', mas: 'Política de cookies', cfg: 'Configurar', guardar: 'Guardar', si: 'Aceptar', no: 'Rechazar', fij: 'Siempre activas',
-    p: 'Usamos cookies propias y de terceros. Las necesarias hacen funcionar la web y el editor. Con tu consentimiento, usamos también cookies de analítica (propia y Google Analytics) para mejorar la web, y de publicidad (Meta y Klaviyo) para medir nuestros anuncios. Puedes aceptarlas, rechazarlas o elegir cuáles en «Configurar», y cambiar tu decisión en cualquier momento. Más información en nuestra',
+    p: 'Usamos cookies propias y de terceros para medir la web y nuestros anuncios (Google Analytics, Meta y Klaviyo). Acéptalas, recházalas o elige en «Configurar»; puedes cambiarlo cuando quieras. Más en nuestra',
     nec: ['Necesarias', 'Permiten el funcionamiento de la web, el editor y el carrito.'],
     ana: ['Analítica (propia y Google Analytics)', 'Miden cuántas personas visitan la web y cómo la usan, para mejorarla. No recogen lo que escribes ni tus fotos.'],
     ads: ['Publicidad (Meta y Klaviyo)', 'Miden la eficacia de nuestros anuncios y, si nos has dado tu correo, permiten recordarte lo que dejaste en el carrito.'], link: 'Configurar cookies'
@@ -290,6 +335,7 @@
   }
   function elegir(ads, ana) {
     var antes = leer();
+    ga('cookies_eleccion', { eleccion: ads && ana ? 'aceptar' : !ads && !ana ? 'rechazar' : 'parcial', publicidad: ads ? 'si' : 'no', analitica: ana ? 'si' : 'no' });   // 29-nov: % que acepta
     aShopify(guardar(ads, ana));
     if (caja) caja.style.display = 'none';
     if (ads) { cargarPixel(); cargarKlaviyo(); }
@@ -346,6 +392,7 @@
   function inicio() {
     enlaces();
     var c = leer();
+    if (c && c.ana) cargarGA(); else gaBase();   // 29-nov: GA4 siempre (sin cookies hasta que acepte la analítica)
     seguimiento(!!(c && c.ana));
     if (!c) return window.top === window ? abrir(false) : undefined;   // 13-nov: dentro de un iframe (3D de la cuenta) el aviso ya sale en la página de fuera
     aShopify(c); // quien eligió antes de esto (o en otra pestaña) también llega al checkout con su elección
