@@ -20,8 +20,7 @@
 <!-- 29-nov: las letras de Google ya no paran el pintado (salen con la del sistema y cambian al llegar) y la primera foto de la galería se pide la primera -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Caveat:wght@600&display=swap" media="print" onload="this.media='all'"/>
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Caveat:wght@600&display=swap"/></noscript>
-<link rel="preload" as="image" href="fotos/pdp/gen-colgado-segundos-v2-800.webp" media="(max-width:720px)" fetchpriority="high"/>
-<link rel="preload" as="image" href="fotos/pdp/gen-colgado-segundos-v2.webp" media="(min-width:721px)" fetchpriority="high"/>
+<link rel="preload" as="image" href="fotos/pdp/gen-colgado-segundos-v2.webp" fetchpriority="high"/>
 <!--
   FICHA DEL CUADRO · propuesta de Aitor (20-oct-2026)
   - Página independiente: todo el CSS y el JS van aquí dentro. Fotos nuevas en fotos/pdp/.
@@ -845,8 +844,8 @@ GAL.forEach((g,i) => {
        (antes el móvil bajaba las 10, ~1,6 MB, a la vez que lo que se ve) */
     /* 22-nov: data-foto y no data-bg: lazy-bg.js también vigila data-bg y, cuando ponFoto ya lo había quitado,
        pintaba url(null) y la foto grande salía en gris al pulsar la miniatura */
-    /* 29-nov: al entrar solo la primera (en el móvil, la de 800 px); la 4.ª, que también se pedía, va con las demás al terminar */
-    s.className = 'slide'; if(i === 0) s.style.backgroundImage = `url(${innerWidth <= 720 && g.img === 'fotos/pdp/gen-colgado-segundos-v2.webp' ? 'fotos/pdp/gen-colgado-segundos-v2-800.webp' : g.img})`; else s.dataset.foto = g.img;
+    /* 29-nov: al entrar solo la primera (precargada arriba); la 4.ª, que también se pedía, va con las demás al terminar */
+    s.className = 'slide'; if(i === 0) s.style.backgroundImage = `url(${g.img})`; else s.dataset.foto = g.img;
     if(g.pos) s.style.backgroundPosition = g.pos;
     s.setAttribute('role','img'); s.setAttribute('aria-label', g.cap);
     if(!g.txt) s.innerHTML = `<span class="cap">${g.cap}</span>`;
