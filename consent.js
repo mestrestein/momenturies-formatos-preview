@@ -27,6 +27,13 @@
     prueba = prueba || sessionStorage.getItem('mm_fbtest') === '1';
   } catch (e) {}
   var activo = prueba || (/(^|\.)momenturies\.com$/.test(location.hostname) && path.indexOf('/vista-cambios') !== 0);
+  /* 29-nov (Marc): el equipo no cuenta. Abrir una vez momenturies.com/?noseguir=1 en cada navegador (o ?noseguir=0 para volver):
+     sin píxel de Meta, GA4, Klaviyo ni analítica propia, para que Meta no aprenda de nuestras visitas de prueba. */
+  try {
+    var ns = /[?&]noseguir=([01])/.exec(location.search);
+    if (ns) ns[1] === '1' ? localStorage.setItem('mm_noseguir', '1') : localStorage.removeItem('mm_noseguir');
+    if (localStorage.getItem('mm_noseguir') && !prueba) activo = false;
+  } catch (e) {}
 
   function leer() {
     try { var c = JSON.parse(localStorage.getItem(KEY) || 'null'); return c && c.v === VERSION && Date.now() - c.t < DURA ? c : null; } catch (e) { return null; }
@@ -161,12 +168,20 @@
     var q = /[?&]fbclid=([^&#]+)/.exec(location.search);
     return q ? 'fb.1.' + Date.now() + '.' + q[1] : null;
   }
+  /* 29-nov (Marc, MOM-42): emparejamiento avanzado en la API de conversiones, solo con permiso de publicidad: correo (si lo
+     escribe en el pago del editor) e identificador de visitante, siempre cifrados con SHA-256 en el navegador. */
+  var emCifrado = null, idCifrado = null;
+  function cifrar(t) {
+    try { return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }); }
+    catch (e) { return Promise.resolve(null); }
+  }
+  try { var vis = localStorage.getItem('mm_v'); if (vis) cifrar(vis).then(function (h) { idCifrado = h; }); } catch (e) {}
   function meta(evento, datos) {
     var id = idEvento();
     fbq('track', evento, datos || {}, { eventID: id });
     if (!CAPI || prueba) return;
     var cuerpo = JSON.stringify({ event_name: evento, event_id: id, event_time: Math.floor(Date.now() / 1000),
-      event_source_url: location.href, fbp: galleta('_fbp'), fbc: fbc(), custom_data: datos || {} });
+      event_source_url: location.href, fbp: galleta('_fbp'), fbc: fbc(), em: emCifrado, external_id: idCifrado, custom_data: datos || {} });
     try { if (navigator.sendBeacon && navigator.sendBeacon(CAPI, new Blob([cuerpo], { type: 'text/plain' }))) return; } catch (e) {}
     try { fetch(CAPI, { method: 'POST', body: cuerpo, keepalive: true, mode: 'cors', headers: { 'content-type': 'text/plain' } }).catch(function () {}); } catch (e) {}
   }
@@ -209,6 +224,7 @@
     if (!activo || !c || !c.ads || !email) return;
     cargarKlaviyo();
     kl('identify', { $email: email });
+    cifrar(String(email).trim().toLowerCase()).then(function (h) { emCifrado = h; });
   };
 
   /* Meta y Klaviyo con el permiso de publicidad; GA4 con el de analítica. true si alguno lo ha recibido */
@@ -281,7 +297,7 @@
     '@media(max-width:520px){.mmck{left:10px;right:10px;bottom:10px;max-width:none;padding:18px 16px 14px}}' +
     /* 29-nov (Aitor): la primera vez el aviso BLOQUEA la página (fondo oscuro, sin scroll) hasta que elija. No obliga a
        aceptar: Aceptar y Rechazar están en la misma capa y con el mismo tamaño (guía de cookies de la AEPD). */
-    '.mmck-fondo{position:fixed;inset:0;z-index:2147482999;background:rgba(20,16,12,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}' +
+    '.mmck-fondo{position:fixed;inset:0;z-index:2147482999;background:rgba(20,16,12,.38)}' +   /* 29-nov: sin difuminar, para que se vea el producto detrás */
     '@media(min-width:521px){.mmck.modal{left:50%;bottom:auto;top:50%;transform:translate(-50%,-50%);width:430px}}';
   var en = (document.documentElement.getAttribute('data-lang') || document.documentElement.lang || 'es').slice(0, 2) === 'en';
   var T = en ? {
