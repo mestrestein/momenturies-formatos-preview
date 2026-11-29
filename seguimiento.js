@@ -11,7 +11,7 @@
   if (/[?&]noseguir=0/.test(location.search)) { try { localStorage.removeItem('mm_noseguir'); } catch (e) {} }
   if (ls('mm_noseguir')) activo = false;
   var uid = function () { return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); };
-  var cola = [], ok = false, v = null, s = null, origen = null, paginaYa = false;
+  var cola = [], ok = false, v = null, s = null, origen = null, paginaYa = false, anonYa = null;
   var path = location.pathname.replace(/\.html$/, '') || '/';
   var envia = function (cuerpo, url) {
     var t = JSON.stringify(cuerpo);
@@ -20,7 +20,8 @@
   };
   /* 29-nov: zona horaria del navegador; detrás de la puerta de Fly el servidor ve París y saca el país de aquí */
   var zona = null; try { zona = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
-  function vuelca() { if (!ok || !cola.length) return; envia({ v: v, s: s, o: origen, z: zona, ev: cola.splice(0, 60) }); }
+  /* 29-nov: si esta página ya se contó como anónima (se acepta después de cargar), el primer lote lo dice para descontarla */
+  function vuelca() { if (!ok || !cola.length) return; var c = { v: v, s: s, o: origen, z: zona, ev: cola.splice(0, 60) }; if (anonYa) { c.ya = anonYa; anonYa = null; } envia(c); }
   function ev(t, d) { if (!ok) return; cola.push({ t: t, n: Date.now(), p: path, d: d }); if (cola.length >= 40) vuelca(); }
 
   function deDonde() {
@@ -136,7 +137,9 @@
       if (!activo || ok) return;
       var interno = false;
       try { interno = !!document.referrer && /(^|\.)momenturies\.com$/.test(new URL(document.referrer).hostname); } catch (e) {}
-      envia({ a: 1, p: path, o: interno ? null : deDonde(), i: interno ? 1 : 0, z: zona });
+      var cuenta = { a: 1, p: path, o: interno ? null : deDonde(), i: interno ? 1 : 0, z: zona };
+      envia(cuenta);
+      anonYa = { p: cuenta.p, o: cuenta.o, i: cuenta.i, n: Date.now() };
       estadisticas(interno);
     }
   };
