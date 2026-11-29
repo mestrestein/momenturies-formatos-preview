@@ -105,6 +105,12 @@
 
   window.mmSeguimiento = {
     activar: arranca,
-    anonimo: function () { if (activo && !ok) envia({ a: 1, p: path }); }
+    /* 29-nov: sin cookies ni almacenamiento: de dónde viene (utm, fbclid, referente) y si llega de fuera, para contar visitas reales */
+    anonimo: function () {
+      if (!activo || ok) return;
+      var interno = false;
+      try { interno = !!document.referrer && /(^|\.)momenturies\.com$/.test(new URL(document.referrer).hostname); } catch (e) {}
+      envia({ a: 1, p: path, o: interno ? null : deDonde(), i: interno ? 1 : 0 });
+    }
   };
 })();
