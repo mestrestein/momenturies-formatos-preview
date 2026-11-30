@@ -62,9 +62,14 @@
 document.getElementById('edPosterFile').addEventListener('change', function(e){
   var f = e.target.files && e.target.files[0]; if(!f) return;
   window.MM_FOTO_TEMPRANA = e.target.files;
-  var img = document.querySelector('#edPoster .cuadro img'); try{ img.src = URL.createObjectURL(f); }catch(_){}
-  document.getElementById('edPoster').classList.add('con-foto');
-  document.getElementById('edPosterNota').textContent = 'Preparando tu cuadro…';
+  /* 30-nov · si el 3D ya llegó mientras elegía en la galería, la imagen fija ya no está: la foto va directa al editor */
+  var poster = document.getElementById('edPoster');
+  if(poster){
+    var img = poster.querySelector('.cuadro img'); try{ img.src = URL.createObjectURL(f); }catch(_){}
+    poster.classList.add('con-foto');
+    var nota = document.getElementById('edPosterNota'); if(nota) nota.textContent = 'Preparando tu cuadro…';
+  }
+  if(window.MM_ARRANCAR_3D) window.MM_ARRANCAR_3D();
   if(window.MM_ABRIR_FOTO) window.MM_ABRIR_FOTO();
 });
 window.MOMENTURIES_EDITOR = { product: 'metal', lock: true };
@@ -91,15 +96,28 @@ document.addEventListener('DOMContentLoaded', function(){
   document.addEventListener('mouseout', function(e){ if(!e.relatedTarget && e.clientY <= 0) abrir(); });
 });
 </script>
-<script src="vendor/three.min.js?v=0" defer></script>
-<script src="vendor/gsap.min.js?v=0" defer></script>
-<script src="paredes.js?v=55b5f2f7" defer></script>
-<script src="pruebas-conjuntos.js?v=a18f6355" defer></script>
-<script src="photo-handoff.js?v=219d91be" defer></script>
-<script src="fotos/entornos/entornos.js?v=81bc8dcf" defer></script>
-<script src="dibujos.js?v=99c14e09" defer></script>
-<script src="editor.js?v=08377271" defer></script>
-<script src="editor-abrir.js?v=0" defer></script>
-<script src="carrito.js?v=d8164956" defer></script><script src="app.js?v=c1eb62d9" defer></script>
+<script>
+/* 30-nov · el 3D en dos tiempos, para que la página no se quede «congelada» al entrar:
+   1) en cuanto se ha pintado la imagen fija, se DESCARGA todo (three.js, el editor…) sin ejecutarlo;
+   2) se ARRANCA al primer gesto (tocar, mover el ratón, teclear, hacer scroll) o, si no toca nada, a los 3 s de cargar (el aviso de cookies ya lo suele arrancar: tocarlo cuenta).
+   Al tocar el cuadro para elegir la foto, el 3D arranca mientras elige en la galería. Mismo orden de scripts de siempre. */
+(function(){
+  var S = ['vendor/three.min.js?v=0', 'vendor/gsap.min.js?v=0', 'paredes.js?v=55b5f2f7', 'pruebas-conjuntos.js?v=a18f6355', 'photo-handoff.js?v=219d91be', 'fotos/entornos/entornos.js?v=81bc8dcf', 'dibujos.js?v=99c14e09', 'editor.js?v=08377271', 'editor-abrir.js?v=0', 'carrito.js?v=d8164956', 'app.js?v=c1eb62d9'], ya = false, EV = ['pointerdown','pointermove','touchstart','keydown','wheel','scroll'];
+  function arrancar(){
+    if(ya) return; ya = true;
+    EV.forEach(function(e){ removeEventListener(e, arrancar, true); });
+    S.forEach(function(src){ var s = document.createElement('script'); s.src = src; s.async = false; document.body.appendChild(s); });
+  }
+  function descargar(){
+    S.forEach(function(src){ var l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = src; document.head.appendChild(l); });
+    EV.forEach(function(e){ addEventListener(e, arrancar, { capture:true, passive:true }); });
+    function plazo(){ setTimeout(arrancar, 3000); }
+    if(document.readyState === 'complete') plazo(); else addEventListener('load', plazo, { once:true });
+  }
+  window.MM_ARRANCAR_3D = arrancar;
+  function trasPintar(){ requestAnimationFrame(function(){ setTimeout(descargar, 0); }); }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', trasPintar); else trasPintar();
+})();
+</script>
 </body>
 </html>
