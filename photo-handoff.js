@@ -71,7 +71,7 @@
   window.MOMENTURIES_PHOTO = API;
 
   // ── enlaces que piden la foto antes de navegar ──────────────────────────
-  document.addEventListener('DOMContentLoaded', function () {
+  (function (fn) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn); else fn(); })(function () {
     var links = [].slice.call(document.querySelectorAll('[data-photo-pick]'));
     if (!links.length || !window.indexedDB) return;
 
