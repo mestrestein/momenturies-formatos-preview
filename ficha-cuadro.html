@@ -295,6 +295,7 @@ body:not(.resenas-reales) :is(.info .rating,.mini-rev,#regalos,#motivos,.resena-
 .hang-top{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
 @media(max-width:900px){.hang-top{grid-template-columns:1fr;gap:30px}}
 .hang-top .big{border-radius:22px;overflow:hidden;box-shadow:0 30px 60px rgba(74,46,26,.18)}
+.hang-top .big img{width:100%;height:auto}
 .hang-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:60px}
 @media(max-width:1000px){.hang-steps{grid-template-columns:repeat(5,minmax(220px,1fr));overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-right:-16px;padding-right:16px}
   .hang-steps>div{scroll-snap-align:start}}
@@ -729,7 +730,7 @@ footer a{color:rgba(255,255,255,.8);text-decoration:none;margin-right:16px}
 <!-- ═════════════════ 2 · COLGADO MAGNÉTICO ═════════════════ -->
 <section class="sec hang" id="colgado"><div class="c">
   <div class="hang-top">
-    <div class="big"><img src="fotos/pdp/comparativa.webp" alt="Colgar un cuadro con taladro frente al colgado magnético de Momenturies" loading="lazy"/></div>
+    <div class="big"><img src="fotos/pdp/comparativa-760.webp" srcset="fotos/pdp/comparativa-760.webp 760w, fotos/pdp/comparativa.webp 1080w" sizes="(max-width:980px) 92vw, 540px" width="1080" height="1080" alt="Colgar un cuadro con taladro frente al colgado magnético de Momenturies" loading="lazy" decoding="async"/></div>
     <div>
       <p class="tag">Colgado magnético</p>
       <h2 class="h2">Jubila el taladro.<br><em>Para siempre.</em></h2>
@@ -908,7 +909,11 @@ GAL.forEach((g,i) => {
 let cur = 0;
 const ponFoto = j => { const s = slides.children[j]; if(s && s.dataset.foto){ s.style.backgroundImage = `url(${s.dataset.foto})`; delete s.dataset.foto; } };
 const ponTodas = () => { [...slides.children].forEach((s, j) => ponFoto(j)); [...thumbs.children].forEach(b => { if(b.dataset.mini){ b.style.backgroundImage = b.dataset.mini; delete b.dataset.mini; } }); };
-if(document.readyState === 'complete') setTimeout(ponTodas, 0); else addEventListener('load', ponTodas, { once:true });
+/* 1-dic: el resto de fotos grandes (~2,5 MB) ya no se piden justo al terminar la carga: en móvil lento competían con la
+   primera y PageSpeed la daba por pintada a los 7 s. Ahora 4 s después de cargar, en un hueco libre; al pasar fotos
+   markSlide ya pide la actual y las dos siguientes. */
+const ponLuego = () => setTimeout(() => (window.requestIdleCallback || setTimeout)(ponTodas), 4000);
+if(document.readyState === 'complete') ponLuego(); else addEventListener('load', ponLuego, { once:true });
 function goSlide(i){ ponFoto((i + GAL.length) % GAL.length); i = (i + GAL.length) % GAL.length; slides.scrollTo({left: i * slides.clientWidth}); }
 function markSlide(){
   if(Math.round(slides.scrollLeft / slides.clientWidth) === GAL.findIndex(g => g.t === 'esc')){ const e = document.querySelector('.esc-f'); if(e && !e.src) e.src = e.dataset.src; }
@@ -1170,10 +1175,10 @@ $('#comboGrid').innerHTML = COMBOS.map(([w,n,name],i) => `
 })();
 
 </script>
-<script src="photo-handoff.js?v=219d91be"></script>
-<script src="preguntas.js?v=af48c539"></script>
-<script>/* 10-nov: FAQ comunes */ mmPintaFaq({ chips: document.getElementById('faqCats'), lista: document.getElementById('faqList'), grupos: false });</script>
-<script src="carrito.js?v=d8164956"></script><script src="app.js?v=c1eb62d9" defer></script>
+<script src="photo-handoff.js?v=219d91be" defer></script>
+<script src="preguntas.js?v=af48c539" defer></script>
+<script>/* 10-nov: FAQ comunes (1-dic: preguntas.js va con defer, así que se pinta al terminar de leer la página) */ addEventListener('DOMContentLoaded', () => mmPintaFaq({ chips: document.getElementById('faqCats'), lista: document.getElementById('faqList'), grupos: false }));</script>
+<script src="carrito.js?v=d8164956" defer></script><script src="app.js?v=c1eb62d9" defer></script>
 <script src="lazy-bg.js?v=c4bf2642" defer></script>
 </body>
 </html>
