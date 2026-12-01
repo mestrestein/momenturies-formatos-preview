@@ -330,6 +330,8 @@ function buildEnvMap() {
   const g = ctx.createLinearGradient(0, 0, 0, H);
   g.addColorStop(0, '#49505f'); g.addColorStop(0.23, '#2b313d');
   g.addColorStop(0.60, '#171b22'); g.addColorStop(1, '#090a0d');
+  /* 1-dic · en la ficha, un salón cálido y luminoso: el brillo del aluminio refleja una habitación de verdad, no un estudio oscuro */
+  if (EN_FICHA) { g.addColorStop(0, '#f6efe6'); g.addColorStop(0.35, '#d9cbb8'); g.addColorStop(0.62, '#8a7461'); g.addColorStop(1, '#3b2f26'); }
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = 'rgba(248,250,255,1)'; ctx.fillRect(W*0.05, H*0.07, W*0.28, H*0.50);
   ctx.fillStyle = 'rgba(225,235,255,0.78)'; ctx.fillRect(W*0.34, H*0.10, W*0.035, H*0.43);
@@ -496,7 +498,8 @@ const posterFrontMat = new THREE.MeshPhysicalMaterial({
 });
 /* 6-nov · en la ficha el cuadro se veía apagado: sin tinte metálico, menos reflejo del entorno oscuro y su propia
    imagen como luz suave, para que los colores salgan vivos */
-if (EN_FICHA) Object.assign(posterFrontMat, { metalness: 0, envMapIntensity: .55, emissive: new THREE.Color(0xffffff), emissiveMap: posterFrontTex, emissiveIntensity: .32 });
+/* 1-dic · acabado brillo HD: más reflejo de la ventana sobre la foto (clearcoat) sin apagar los colores */
+if (EN_FICHA) Object.assign(posterFrontMat, { metalness: 0, roughness: .03, clearcoat: 1, clearcoatRoughness: .015, envMapIntensity: 1.05, emissive: new THREE.Color(0xffffff), emissiveMap: posterFrontTex, emissiveIntensity: .24 });
 
 // ─── MESHES ──────────────────────────────────────────────────────────────────
 const leafMesh = new THREE.Mesh(
@@ -550,6 +553,18 @@ const posterMesh = new THREE.Mesh(
 posterMesh.position.set(0, 0, 0);
 posterMesh.rotation.set(0, 0, 0);
 scene.add(posterMesh);
+/* 1-dic · canto de aluminio gris de 1 mm (antes ~4 mm y casi blanco) */
+if (EN_FICHA) { posterMesh.scale.z = .3; Object.assign(posterSideMat, { color: new THREE.Color(0x8d9097), roughness: .3, metalness: 1, envMapIntensity: 1.7 }); }
+/* 1-dic · reflejo de ventana en diagonal sobre el brillo HD (capa suave encima de la foto) */
+if (EN_FICHA) {
+  const rc = document.createElement('canvas'); rc.width = 512; rc.height = 724; const rx = rc.getContext('2d');
+  const band = (x0, w, a) => { const gr = rx.createLinearGradient(x0, 0, x0 + w, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.5, `rgba(255,255,255,${a})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); rx.save(); rx.translate(256, 362); rx.rotate(-0.55); rx.translate(-256, -362); rx.fillStyle = gr; rx.fillRect(x0, -400, w, 1600); rx.restore(); };
+  band(40, 210, .34); band(270, 60, .22);
+  const tl = rx.createLinearGradient(0, 0, 0, 724); tl.addColorStop(0, 'rgba(255,255,255,.10)'); tl.addColorStop(.5, 'rgba(255,255,255,0)'); rx.fillStyle = tl; rx.fillRect(0, 0, 512, 724);
+  const refl = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 3.11), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(rc), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .75 }));
+  refl.position.z = 0.0215; posterMesh.add(refl);
+  Object.assign(posterSideMat, { color: new THREE.Color(0xa7aab0), roughness: .22 });
+}
 // ─── POSTER LOGO + QR ────────────────────────────────────────────────────────
 (function() {
   var _txLoader = new THREE.TextureLoader();

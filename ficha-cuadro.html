@@ -593,6 +593,10 @@ footer a{color:rgba(255,255,255,.8);text-decoration:none;margin-right:16px}
 @media(max-width:980px){.bul4{grid-template-rows:auto}.bul4 li:nth-child(4n+1){scroll-snap-align:none}.bul4 li:nth-child(2n+1){scroll-snap-align:start}}
 .subir .cta-foto{font-size:21px;letter-spacing:-.01em}
 @media(max-width:980px){.subir .cta-foto{font-size:20px;padding:19px 16px}}
+/* 1-dic: frase de cada foto, debajo y con la misma letra para todas */
+.gcap{order:1;margin:2px 4px 0;min-height:2.8em;font-family:var(--serif);font-size:17px;line-height:1.4;color:var(--brown);text-align:center;text-wrap:balance}
+@media(max-width:980px){.gcap{font-size:15.5px;margin:0 6px}}
+.v3d.esc{background:radial-gradient(70% 60% at 72% 30%,rgba(255,247,232,.95) 0%,rgba(255,247,232,0) 70%),linear-gradient(115deg,#e9dfd1 0%,#f4eee5 45%,#e6dacb 100%)}
 </style>
 <script src="consent.js?v=641eb654" defer></script>
 <!-- SEO:LD (generado por _seo.py) -->
@@ -621,6 +625,7 @@ footer a{color:rgba(255,255,255,.8);text-decoration:none;margin-right:16px}
         <button class="arr r" type="button" aria-label="Siguiente" data-go="1">›</button>
         <div class="slides" id="slides"></div>
       </div>
+      <p class="gcap" id="gcap" aria-live="polite"></p>
     </div>
     <!-- 30-nov (Aitor): primera acción justo debajo de las fotos. data-photo-pick (photo-handoff.js) abre la galería del
          móvil y entra al editor con su foto ya puesta (cuadro.html?foto=1). -->
@@ -854,26 +859,26 @@ const $ = s => document.querySelector(s);
 /* 4-nov: orden de Aitor (producto → móvil → calidad → colgado → regalo → pared).
    txt:true = la imagen ya lleva su texto, sin etiqueta encima */
 const GAL = [
-  /* 22-nov (Aitor): primero la foto del colgado, antes del 3D; «sin taladro» pasa a su antiguo hueco */
-  {img:'fotos/pdp/gen-colgado-segundos-v2.webp', cap:'Cuadro metálico HD con colgado magnético', pos:'center 12%'}, /* 27-nov: la foto es 4:5; centrada arriba para que no se corte el cuadro */
-  {t:'3d', cap:'Gíralo: así es por delante y por detrás', thumb:'fotos/stock/1474552226712-300x420.webp'},
-  {t:'esc', cap:'Así se cuelga: solo con el imán', thumb:'fotos/pdp/escena-colgado-cuadro.webp', src:'colgador-scene.html?colgador=iman-pared&poster=fotos/stock/1474552226712-600x800.webp'},
-  {img:'fotos/pdp/lugar-salon.webp', cap:'Míralo en tu casa antes de comprar'},
-  {img:'fotos/pdp/combo-W31.webp', cap:'Elige tu combinación favorita'},
-  {img:'fotos/pdp/gen-momento-movil-pared-v2.webp', cap:'Del momento al móvil, del móvil a tu pared', txt:true}, /* 27-nov: versión nueva de Canva (P1-009) */
-  {img:'fotos/pdp/gen-metal-vs-tradicional.webp', cap:'Cuadro metálico HD frente a póster tradicional', txt:true},
-  {img:'fotos/pdp/comparativa.webp', cap:'Sin taladro, sin clavos, sin agujeros'},
-  {img:'fotos/pdp/gen-mueve-intercambia.webp', cap:'Muévelo e intercámbialo cuando quieras'},
-  {img:'fotos/pdp/gen-quita-sin-danos.webp', cap:'Retíralo sin daños'},
-  {img:'fotos/pdp/gen-regalo-cajon.webp', cap:'El regalo que no acaba en un cajón'},
-  {img:'fotos/pdp/gen-pared-con-los-tuyos.webp', cap:'Crea tu pared con los tuyos'},
-  /* 26-nov (Aitor): seis creativos 1:1 de los anuncios, después de los que había */
-  {img:'fotos/pdp/gen-te-lo-han-dado-todo.webp', cap:'El regalo para quien te lo ha dado todo'},
-  {img:'fotos/pdp/gen-fotos-no-son-para-el-carrete-v2.webp', cap:'Tus fotos, fuera del móvil y en tu pared'},
-  {img:'fotos/pdp/gen-despiece-iman.webp', cap:'Colgado con imán: sin taladro ni clavos'},
-  {img:'fotos/pdp/gen-tu-casa-decide.webp', cap:'Míralo en tu pared desde el móvil'},
-  {img:'fotos/pdp/gen-sin-marco-sin-cristal.webp', cap:'Aluminio HD: sin marco ni cristal'},
-  {img:'fotos/pdp/gen-casita-con-historia.webp', cap:'Una casa con vuestra historia'},
+  /* 1-dic (Aitor): orden según lo que piensa quien llega del anuncio (qué es → cómo es → para quién → cómo se cuelga →
+     cómo se elige → por qué metal → regalo → casa). Fuera el 3D. Cada foto lleva debajo su frase (cap), misma letra para todas */
+  {img:'fotos/pdp/gen-colgado-segundos-v2.webp', pos:'center 12%', cap:'Tu foto favorita impresa en metal HD, colgada con un imán en segundos.'},
+  {t:'esc', thumb:'fotos/pdp/escena-colgado-cuadro.webp', src:'colgador-scene.html?colgador=iman-pared&poster=fotos/stock/1474552226712-600x800.webp', cap:'Aluminio de 1 mm con acabado brillo: colores vivos y reflejo de galería.'},
+  {img:'fotos/pdp/gen-dedicatoria-delante-detras.webp', cap:'Por delante, vuestra foto; por detrás, tu dedicatoria. Un regalo que se entiende solo.'},
+  {img:'fotos/pdp/gen-pared-en-familia.webp', cap:'Dale vida a vuestro hogar: colgad juntos los momentos que más queréis.'},
+  {img:'fotos/pdp/gen-colgado-tradicional-vs-iman.webp', cap:'Olvídate del taladro: con el imán se cuelga sin herramientas y sin agujeros.'},
+  {img:'fotos/pdp/gen-momento-movil-pared-v2.webp', cap:'Del momento al móvil y del móvil a tu pared: lo ves antes de pedirlo.'},
+  {img:'fotos/pdp/gen-elige-donde-colgarlo.webp', cap:'Salón, cocina, dormitorio o escritorio: mira cómo queda en cada rincón.'},
+  {img:'fotos/pdp/gen-elige-combinacion.webp', cap:'Una, tres o seis fotos: prueba combinaciones y quédate con tu favorita.'},
+  {img:'fotos/pdp/gen-metal-para-siempre.webp', cap:'El papel se dobla y se gasta; en metal, tu recuerdo dura para siempre.'},
+  {img:'fotos/pdp/gen-metal-vs-tradicional.webp', cap:'La misma emoción que un póster, con colores que no se apagan y sin cristal.'},
+  {img:'fotos/pdp/gen-paso-a-paso-colgado.webp', cap:'Pega la base, acerca el cuadro y listo. Así de fácil se cuelga y se quita.'},
+  {img:'fotos/pdp/gen-mueve-intercambia.webp', cap:'¿Te apetece otra foto? Intercámbialas cuando quieras, sin volver a colgar nada.'},
+  {img:'fotos/pdp/gen-quita-sin-danos.webp', cap:'Al retirarlo, la pared queda como estaba: sin agujeros ni marcas.'},
+  {img:'fotos/pdp/gen-sin-marco-sin-cristal.webp', cap:'Sin marco ni cristal: más ligero, más moderno y sin nada que se rompa.'},
+  {img:'fotos/pdp/gen-fotos-no-son-para-el-carrete-v2.webp', cap:'Vuestras fotos no son para el carrete: sácalas del móvil y vívelas cada día.'},
+  {img:'fotos/pdp/gen-regalo-cajon.webp', cap:'El regalo que no acaba en un cajón: se cuelga y se disfruta cada día.'},
+  {img:'fotos/pdp/gen-tu-casa-decide-v2.webp', cap:'Tu casa, llena de vida: empieza cada día rodeado de los tuyos.'},
+  {img:'fotos/pdp/gen-casita-con-historia.webp', cap:'Una casa bonita pero vacía, o una casa con vuestra historia. Tú eliges.'},
 ];
 const slides = $('#slides'), thumbs = $('#thumbs');
 GAL.forEach((g,i) => {
@@ -891,7 +896,6 @@ GAL.forEach((g,i) => {
     s.className = 'slide'; if(i === 0) s.style.backgroundImage = `url(${g.img})`; else s.dataset.foto = g.img;
     if(g.pos) s.style.backgroundPosition = g.pos;
     s.setAttribute('role','img'); s.setAttribute('aria-label', g.cap);
-    if(!g.txt) s.innerHTML = `<span class="cap">${g.cap}</span>`;
   }
   slides.appendChild(s);
   const b = document.createElement('button'); b.type = 'button';
@@ -912,6 +916,7 @@ function markSlide(){
   ponFoto(cur); ponFoto(cur + 1); ponFoto(cur + 2);
   [...thumbs.children].forEach((b,j) => b.classList.toggle('on', j === cur));
   $('#count').textContent = (cur + 1) + ' / ' + GAL.length;
+  if(GAL[cur]) $('#gcap').textContent = GAL[cur].cap;   // 1-dic: frase debajo de la foto
   /* mueve solo la tira de miniaturas (scrollIntoView arrastraría también la página) */
   const on = thumbs.children[cur];
   if(on && cur !== markSlide.last){ markSlide.last = cur; const vert = thumbs.scrollHeight > thumbs.clientHeight + 2;
