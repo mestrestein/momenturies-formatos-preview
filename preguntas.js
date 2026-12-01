@@ -160,7 +160,7 @@
     /* ─── PRECIOS Y PEDIDO ─── */
     ['pedido', 1, '¿Cómo funcionan los descuentos por cantidad?',
       '<p><b>Cuantos más cuadros, menos pagas por cada uno:</b></p>'
-      + '<ul><li>2 cuadros: <b>-10 %</b></li><li>3 o 4 cuadros: <b>-15 %</b></li><li>5 o más: <b>-20 %</b></li></ul>'
+      + '<ul><li>2 cuadros: <b>-10 %</b></li><li>3 cuadros: <b>-15 %</b></li><li>4 o más: <b>-20 %</b></li></ul>'
       + '<p>El descuento <b>se aplica solo en el carrito</b> y puedes mezclar tamaños y productos.</p>'],
     ['pedido', 1, '¿Cómo cancelo o edito mi pedido?',
       '<p>¡Lo entendemos perfectamente! A veces los planes cambian.</p>'
@@ -275,7 +275,7 @@
         G('¿Qué hacéis con mis fotos?'),
         ['pedido', 1, '¿Cómo funcionan los descuentos por cantidad?',
           '<p><b>Cuantos más imanes, menos pagas por cada uno:</b></p>'
-          + '<ul><li>2 piezas: <b>-10 %</b></li><li>3 o 4 piezas: <b>-15 %</b></li><li>5 o más: <b>-20 %</b></li></ul>'
+          + '<ul><li>2 piezas: <b>-10 %</b></li><li>3 piezas: <b>-15 %</b></li><li>4 o más: <b>-20 %</b></li></ul>'
           + '<p>El descuento <b>se aplica solo en el carrito</b> y cuenta también los cuadros y sobremesas que lleves en el mismo pedido.</p>'],
         G('¿Cómo cancelo o edito mi pedido?'),
         G('¿Cómo consulto el estado y los detalles de mi pedido?', null, PEDIDOS),
@@ -314,7 +314,7 @@
         G('¿Qué hacéis con mis fotos?'),
         ['pedido', 1, '¿Cómo funcionan los descuentos por cantidad?',
           '<p><b>Cuantas más piezas, menos pagas por cada una:</b></p>'
-          + '<ul><li>2 piezas: <b>-10 %</b></li><li>3 o 4 piezas: <b>-15 %</b></li><li>5 o más: <b>-20 %</b></li></ul>'
+          + '<ul><li>2 piezas: <b>-10 %</b></li><li>3 piezas: <b>-15 %</b></li><li>4 o más: <b>-20 %</b></li></ul>'
           + '<p>El descuento <b>se aplica solo en el carrito</b> y cuenta también los cuadros e imanes que lleves en el mismo pedido.</p>'],
         G('¿Cómo cancelo o edito mi pedido?'),
         G('¿Cómo consulto el estado y los detalles de mi pedido?', null, PEDIDOS),

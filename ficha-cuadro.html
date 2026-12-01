@@ -974,9 +974,9 @@ $('#cupForm').addEventListener('submit', e => { e.preventDefault(); $('#cupForm'
 
 /* ═════ PACKS ═════
    Precios = suma de las tallas del conjunto × descuento por cantidad (PACK_TIERS de editor.js:
-   2 → -10 %, 3 o 4 → -15 %, 5 o más → -20 %). Composiciones de paredes.js con existencias.
+   2 → -10 %, 3 → -15 %, 4 o más → -20 %; 1-dic). Composiciones de paredes.js con existencias.
    Para el pack de 10: hoy todas las paredes de 10 están agotadas en Brildor (sale el de 9). */
-const TIERS = [{n:5,pct:20},{n:3,pct:15},{n:2,pct:10}];
+const TIERS = [{n:4,pct:20},{n:3,pct:15},{n:2,pct:10}];
 const pct = n => (TIERS.find(t => n >= t.n) || {pct:0}).pct;
 const KM = 29.99; // 4-nov: la referencia de precios y fotos es el clásico M, 21×29,7
 /* 27-nov (Aitor): tres tamaños del clásico para comparar; mismas composiciones en todos. Precios de FORMATS (editor.js) */
@@ -990,9 +990,7 @@ const PACKS = [
   {id:'1', n:1, sub:'Tu foto favorita, sola', price:KM, href:'cuadro.html', img:'fotos/pdp/pack-UNO-cerca.webp', alt:'fotos/pdp/pack-UNO-casa.webp', cta:'Sube tu foto →'},
   {id:'W83', n:2, name:'Dos clásicos', gross:2*KM, href:'cuadro.html?pared=W83', img:'fotos/pdp/pack-W83-cerca.webp', alt:'fotos/pdp/pack-W83-casa.webp'},
   {id:'W84', n:3, name:'Tres clásicos', gross:3*KM, href:'cuadro.html?pared=W84', img:'fotos/pdp/pack-W84-cerca.webp', alt:'fotos/pdp/pack-W84-casa.webp'},
-  {id:'W85', n:4, name:'Cuatro en fila', gross:4*KM, href:'cuadro.html?pared=W85', img:'fotos/pdp/pack-W85-cerca.webp', alt:'fotos/pdp/pack-W85-casa.webp', badge:'Más elegido'},
-  {id:'W86', n:6, name:'Seis en dos filas', gross:6*KM, href:'cuadro.html?pared=W86', img:'fotos/pdp/pack-W86-cerca.webp', alt:'fotos/pdp/pack-W86-casa.webp'},
-  {id:'W87', n:9, name:'Nueve clásicos', gross:9*KM, href:'cuadro.html?pared=W87', img:'fotos/pdp/pack-W87-cerca.webp', alt:'fotos/pdp/pack-W87-casa.webp', badge:'Mejor precio', terra:true},
+  {id:'W85', n:4, name:'Cuatro en fila', gross:4*KM, href:'cuadro.html?pared=W85', img:'fotos/pdp/pack-W85-cerca.webp', alt:'fotos/pdp/pack-W85-casa.webp', badge:'Mejor precio', terra:true},
 ];
 PACKS.forEach(p => p.tit = p.n + (p.n > 1 ? ' cuadros' : ' cuadro'));
 PACKS.forEach(p => { p.base = p.href; });
