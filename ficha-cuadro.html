@@ -565,6 +565,38 @@ footer a{color:rgba(255,255,255,.8);text-decoration:none;margin-right:16px}
   .combos-mas .btn{padding:13px 20px;font-size:14.5px}
 }
 @media(max-width:520px){.combo-grid{grid-template-columns:repeat(11,66vw)}}
+
+/* 30-nov (Aitor) · «Sube tu foto» bajo la galería */
+.subir{margin-top:14px;text-align:center}
+.subir-pr{margin:0 0 2px;font-size:15px;color:var(--mid)}.subir-pr b{color:var(--ink);font-size:18px}
+.subir .cta-foto{margin-top:8px;display:flex;justify-content:center;align-items:center;gap:8px}
+.cta-foto.is-loading{opacity:.6;pointer-events:none}
+.subir-nota{margin:8px 0 0;font-size:13px;color:var(--mid)}
+.info .cta-pared{margin-top:14px}
+@media(max-width:980px){.subir{margin-top:10px}.subir .cta-foto{font-size:17px;padding:18px 16px}}
+/* 30-nov (Aitor) · aviso de cookies compacto en el móvil y ARRIBA: sigue obligando a elegir, pero deja ver la foto de abajo y el botón «Sube tu foto» */
+@media(max-width:520px){
+ html .mmck{left:8px;right:8px;bottom:8px;padding:12px 14px 10px;font-size:12px;line-height:1.4;border-radius:14px}
+ html .mmck b.t{font-size:13.5px;margin-bottom:3px}
+ html .mmck p{margin:0 0 9px;color:#555}
+ html .mmck button{padding:10px 12px;font-size:13.5px}
+ html .mmck-fondo{background:rgba(20,16,12,.18)}
+ html .mmck.modal{top:8px;bottom:auto}
+}
+
+/* 30-nov v2 (Aitor) */
+.solo-pc-b{display:block}.solo-movil-b{display:none}
+@media(max-width:980px){.solo-pc-b{display:none}.solo-movil-b{display:block}}
+.info .sub2{font-size:13.5px;line-height:1.5;color:var(--mid);margin-top:8px}
+.info .subir{margin:20px 0 22px}
+.cup-top{margin:0 0 12px}
+@media(max-width:980px){.bul4{grid-template-rows:auto}.bul4 li:nth-child(4n+1){scroll-snap-align:none}.bul4 li:nth-child(2n+1){scroll-snap-align:start}}
+.subir .cta-foto{font-size:21px;letter-spacing:-.01em}
+@media(max-width:980px){.subir .cta-foto{font-size:20px;padding:19px 16px}}
+/* 1-dic: frase de cada foto, debajo y con la misma letra para todas */
+.gcap{order:1;margin:2px 4px 0;min-height:2.8em;font-family:var(--serif);font-size:17px;line-height:1.4;color:var(--brown);text-align:center;text-wrap:balance}
+@media(max-width:980px){.gcap{font-size:15.5px;margin:0 6px}}
+.v3d.esc{background:radial-gradient(70% 60% at 72% 30%,rgba(255,247,232,.95) 0%,rgba(255,247,232,0) 70%),linear-gradient(115deg,#e9dfd1 0%,#f4eee5 45%,#e6dacb 100%)}
 </style>
 <script src="consent.js?v=641eb654" defer></script>
 <!-- SEO:LD (generado por _seo.py) -->
@@ -593,13 +625,21 @@ footer a{color:rgba(255,255,255,.8);text-decoration:none;margin-right:16px}
         <button class="arr r" type="button" aria-label="Siguiente" data-go="1">›</button>
         <div class="slides" id="slides"></div>
       </div>
+      <p class="gcap" id="gcap" aria-live="polite"></p>
+    </div>
+    <!-- 30-nov (Aitor): primera acción justo debajo de las fotos. data-photo-pick (photo-handoff.js) abre la galería del
+         móvil y entra al editor con su foto ya puesta (cuadro.html?foto=1). -->
+    <div class="subir solo-movil-b" id="subir">
+      <p class="subir-pr">Desde <b>19,99 €</b> con imán incluido gratis</p>
+      <a class="btn cta-main cta-foto" href="cuadro.html" data-photo-pick>📷 Sube tu foto favorita</a>
+      <p class="subir-nota">Míralo en tu pared antes de pagar nada</p>
     </div>
   </div>
 
   <div class="bulw">
   <ul class="bul4" id="bul4" aria-label="Ventajas">
     <li><i>✨</i><div><b>Metal, no papel</b>Alta definición, colores más vivos, dura más</div></li>
-    <li><i>🧲</i><div><b>Colgado magnético</b>Sin taladro ni agujeros, con imán</div></li>
+    <li><i>🧲</i><div><b>Colgado magnético</b>Sin taladro ni agujeros, con imán GRATIS</div></li>
     <li><i>🛋️</i><div><b>Míralo en tu casa</b><span class="solo-pc">Mira cómo queda desde el móvil, antes de comprar</span><span class="solo-movil">Mira cómo queda antes de comprar</span></div></li>
     <li><i>💌</i><div><b>Ponle tu dedicatoria</b>Un regalo que no acaba en un cajón</div></li>
     <li><i>🧩</i><div><b>Elige tu combinación ideal</b>Crea en tiempo real tu pared favorita</div></li>
@@ -615,8 +655,14 @@ footer a{color:rgba(255,255,255,.8);text-decoration:none;margin-right:16px}
     <form name="lanzamiento" class="cup-form" id="cupForm" hidden><input type="email" required placeholder="Tu correo" aria-label="Tu correo para recibir el 10 %" autocomplete="email"><button type="submit">Enviar</button></form>
     <p class="cup-ok" id="cupOk" hidden>✓ ¡Listo! Revisa tu correo y confirma tu suscripción: te llega tu código personal del 10 % (un solo uso).</p>
     <h1>Cuadro metálico premium<small>Colgado magnético, sin agujeros</small></h1>
-    <p class="sub"><b>Convierte vuestras fotos favoritas en realidad</b>: elígelas, mira cómo quedan en casa y con la combinación que quieras. Dale vida a vuestro hogar en segundos con vuestros <b>cuadros metálicos premium, con colgado magnético incluido</b>. Fácil de instalar, sin herramientas, sin agujeros, con imán.</p>
-    <a class="btn cta-main" id="ctaMain" href="cuadro.html">Diseña tu pared →</a>
+    <p class="sub"><b>Convierte vuestras fotos favoritas en realidad</b>, decora tu hogar con tus <b>cuadros metálicos premium, con colgado magnético incluido</b>.</p>
+    <p class="sub2">Elige tus fotos, mira cómo quedan en casa, elige la combinación que quieras desde tu móvil y añádele una dedicatoria especial. Dale vida a vuestro hogar en segundos, sin herramientas, sin agujeros, con imán.</p>
+    <!-- 30-nov (Aitor): en ordenador «Sube tu foto» va entre la descripción y las ofertas (en móvil va bajo la galería) -->
+    <div class="subir solo-pc-b">
+      <p class="subir-pr">Desde <b>19,99 €</b> con imán incluido gratis</p>
+      <a class="btn cta-main cta-foto" href="cuadro.html" data-photo-pick>📷 Sube tu foto favorita</a>
+      <p class="subir-nota">Míralo en tu pared antes de pagar</p>
+    </div>
 
     <!-- 27-nov (Aitor): primero el tamaño (S, M, XL del clásico) y, al elegirlo, se despliegan sus ofertas -->
     <div class="packs-h">Elige tu tamaño</div>
@@ -628,6 +674,8 @@ footer a{color:rgba(255,255,255,.8);text-decoration:none;margin-right:16px}
       <div id="packs"></div>
     </div>
     <ul class="packs-bul"><li>Sin pagar el sobrecoste del enmarcado</li></ul>
+    <!-- 30-nov (Aitor): «Diseña tu pared» va con las ofertas, para quien quiere varios cuadros -->
+    <a class="btn cta-main cta-pared" id="ctaMain" href="cuadro.html">Diseña tu pared →</a>
 
     <div class="qfaq">
       <details><summary>¿Qué es un cuadro metálico con colgado magnético?</summary><div class="a">Tu foto impresa en alta definición directamente sobre aluminio, lista para colgar sin herramientas.
@@ -713,7 +761,7 @@ footer a{color:rgba(255,255,255,.8);text-decoration:none;margin-right:16px}
       <p id="roomTxt"></p>
       <div class="tip" id="roomTip"></div>
       <div class="room-gap"></div>
-      <a class="btn" href="cuadro.html">Probar con mis fotos →</a>
+      <a class="btn" href="cuadro.html" data-photo-pick>📷 Probar con mis fotos →</a>
     </div>
   </div>
   <div class="room-strip" id="roomStrip"></div>
@@ -785,7 +833,7 @@ footer a{color:rgba(255,255,255,.8);text-decoration:none;margin-right:16px}
 <section class="sec final"><div class="c">
   <h2 class="h2">Esa foto merece salir del móvil.</h2>
   <p class="lead">Súbela, mírala en tu pared y decide. Sin compromiso hasta que pagas.</p>
-  <div class="btns"><a class="btn w" href="cuadro.html">Subir mi foto →</a><a class="btn ghost" style="color:#fff;border-color:rgba(255,255,255,.5)" href="paredes.html">Diseñar una pared</a></div>
+  <div class="btns"><a class="btn w" href="cuadro.html" data-photo-pick>📷 Subir mi foto →</a><a class="btn ghost" style="color:#fff;border-color:rgba(255,255,255,.5)" href="paredes.html">Diseñar una pared</a></div>
 </div></section>
 
 <footer><div class="c"><div><a href="nosotros.html">Nosotros</a><a href="contacto.html">Contacto</a><a href="terminos.html">Términos</a><a href="privacidad.html">Privacidad</a><a href="cookies.html">Cookies</a><a href="https://www.instagram.com/momenturies.official/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/people/Momenturies/61596238460014/" target="_blank" rel="noopener">Facebook</a></div><div>© 2026 Momenturies</div></div></footer>
@@ -811,26 +859,26 @@ const $ = s => document.querySelector(s);
 /* 4-nov: orden de Aitor (producto → móvil → calidad → colgado → regalo → pared).
    txt:true = la imagen ya lleva su texto, sin etiqueta encima */
 const GAL = [
-  /* 22-nov (Aitor): primero la foto del colgado, antes del 3D; «sin taladro» pasa a su antiguo hueco */
-  {img:'fotos/pdp/gen-colgado-segundos-v2.webp', cap:'Cuadro metálico HD con colgado magnético', pos:'center 12%'}, /* 27-nov: la foto es 4:5; centrada arriba para que no se corte el cuadro */
-  {t:'3d', cap:'Gíralo: así es por delante y por detrás', thumb:'fotos/stock/1474552226712-300x420.webp'},
-  {t:'esc', cap:'Así se cuelga: solo con el imán', thumb:'fotos/pdp/escena-colgado-cuadro.webp', src:'colgador-scene.html?colgador=iman-pared&poster=fotos/stock/1474552226712-600x800.webp'},
-  {img:'fotos/pdp/lugar-salon.webp', cap:'Míralo en tu casa antes de comprar'},
-  {img:'fotos/pdp/combo-W31.webp', cap:'Elige tu combinación favorita'},
-  {img:'fotos/pdp/gen-momento-movil-pared-v2.webp', cap:'Del momento al móvil, del móvil a tu pared', txt:true}, /* 27-nov: versión nueva de Canva (P1-009) */
-  {img:'fotos/pdp/gen-metal-vs-tradicional.webp', cap:'Cuadro metálico HD frente a póster tradicional', txt:true},
-  {img:'fotos/pdp/comparativa.webp', cap:'Sin taladro, sin clavos, sin agujeros'},
-  {img:'fotos/pdp/gen-mueve-intercambia.webp', cap:'Muévelo e intercámbialo cuando quieras'},
-  {img:'fotos/pdp/gen-quita-sin-danos.webp', cap:'Retíralo sin daños'},
-  {img:'fotos/pdp/gen-regalo-cajon.webp', cap:'El regalo que no acaba en un cajón'},
-  {img:'fotos/pdp/gen-pared-con-los-tuyos.webp', cap:'Crea tu pared con los tuyos'},
-  /* 26-nov (Aitor): seis creativos 1:1 de los anuncios, después de los que había */
-  {img:'fotos/pdp/gen-te-lo-han-dado-todo.webp', cap:'El regalo para quien te lo ha dado todo'},
-  {img:'fotos/pdp/gen-fotos-no-son-para-el-carrete-v2.webp', cap:'Tus fotos, fuera del móvil y en tu pared'},
-  {img:'fotos/pdp/gen-despiece-iman.webp', cap:'Colgado con imán: sin taladro ni clavos'},
-  {img:'fotos/pdp/gen-tu-casa-decide.webp', cap:'Míralo en tu pared desde el móvil'},
-  {img:'fotos/pdp/gen-sin-marco-sin-cristal.webp', cap:'Aluminio HD: sin marco ni cristal'},
-  {img:'fotos/pdp/gen-casita-con-historia.webp', cap:'Una casa con vuestra historia'},
+  /* 1-dic (Aitor): orden según lo que piensa quien llega del anuncio (qué es → cómo es → para quién → cómo se cuelga →
+     cómo se elige → por qué metal → regalo → casa). Fuera el 3D. Cada foto lleva debajo su frase (cap), misma letra para todas */
+  {img:'fotos/pdp/gen-colgado-segundos-v2.webp', pos:'center 12%', cap:'Tu foto favorita impresa en metal HD, colgada con un imán en segundos.'},
+  {t:'esc', thumb:'fotos/pdp/escena-colgado-cuadro.webp', src:'colgador-scene.html?colgador=iman-pared&poster=fotos/stock/1474552226712-600x800.webp', cap:'Aluminio de 1 mm con acabado brillo: colores vivos y reflejo de galería.'},
+  {img:'fotos/pdp/gen-dedicatoria-delante-detras.webp', cap:'Por delante, vuestra foto; por detrás, tu dedicatoria. Un regalo que se entiende solo.'},
+  {img:'fotos/pdp/gen-pared-en-familia.webp', cap:'Dale vida a vuestro hogar: colgad juntos los momentos que más queréis.'},
+  {img:'fotos/pdp/gen-colgado-tradicional-vs-iman.webp', cap:'Olvídate del taladro: con el imán se cuelga sin herramientas y sin agujeros.'},
+  {img:'fotos/pdp/gen-momento-movil-pared-v2.webp', cap:'Del momento al móvil y del móvil a tu pared: lo ves antes de pedirlo.'},
+  {img:'fotos/pdp/gen-elige-donde-colgarlo.webp', cap:'Salón, cocina, dormitorio o escritorio: mira cómo queda en cada rincón.'},
+  {img:'fotos/pdp/gen-elige-combinacion.webp', cap:'Una, tres o seis fotos: prueba combinaciones y quédate con tu favorita.'},
+  {img:'fotos/pdp/gen-metal-para-siempre.webp', cap:'El papel se dobla y se gasta; en metal, tu recuerdo dura para siempre.'},
+  {img:'fotos/pdp/gen-metal-vs-tradicional.webp', cap:'La misma emoción que un póster, con colores que no se apagan y sin cristal.'},
+  {img:'fotos/pdp/gen-paso-a-paso-colgado.webp', cap:'Pega la base, acerca el cuadro y listo. Así de fácil se cuelga y se quita.'},
+  {img:'fotos/pdp/gen-mueve-intercambia.webp', cap:'¿Te apetece otra foto? Intercámbialas cuando quieras, sin volver a colgar nada.'},
+  {img:'fotos/pdp/gen-quita-sin-danos.webp', cap:'Al retirarlo, la pared queda como estaba: sin agujeros ni marcas.'},
+  {img:'fotos/pdp/gen-sin-marco-sin-cristal.webp', cap:'Sin marco ni cristal: más ligero, más moderno y sin nada que se rompa.'},
+  {img:'fotos/pdp/gen-fotos-no-son-para-el-carrete-v2.webp', cap:'Vuestras fotos no son para el carrete: sácalas del móvil y vívelas cada día.'},
+  {img:'fotos/pdp/gen-regalo-cajon.webp', cap:'El regalo que no acaba en un cajón: se cuelga y se disfruta cada día.'},
+  {img:'fotos/pdp/gen-tu-casa-decide-v2.webp', cap:'Tu casa, llena de vida: empieza cada día rodeado de los tuyos.'},
+  {img:'fotos/pdp/gen-casita-con-historia.webp', cap:'Una casa bonita pero vacía, o una casa con vuestra historia. Tú eliges.'},
 ];
 const slides = $('#slides'), thumbs = $('#thumbs');
 GAL.forEach((g,i) => {
@@ -848,7 +896,6 @@ GAL.forEach((g,i) => {
     s.className = 'slide'; if(i === 0) s.style.backgroundImage = `url(${g.img})`; else s.dataset.foto = g.img;
     if(g.pos) s.style.backgroundPosition = g.pos;
     s.setAttribute('role','img'); s.setAttribute('aria-label', g.cap);
-    if(!g.txt) s.innerHTML = `<span class="cap">${g.cap}</span>`;
   }
   slides.appendChild(s);
   const b = document.createElement('button'); b.type = 'button';
@@ -869,6 +916,7 @@ function markSlide(){
   ponFoto(cur); ponFoto(cur + 1); ponFoto(cur + 2);
   [...thumbs.children].forEach((b,j) => b.classList.toggle('on', j === cur));
   $('#count').textContent = (cur + 1) + ' / ' + GAL.length;
+  if(GAL[cur]) $('#gcap').textContent = GAL[cur].cap;   // 1-dic: frase debajo de la foto
   /* mueve solo la tira de miniaturas (scrollIntoView arrastraría también la página) */
   const on = thumbs.children[cur];
   if(on && cur !== markSlide.last){ markSlide.last = cur; const vert = thumbs.scrollHeight > thumbs.clientHeight + 2;
@@ -913,10 +961,12 @@ $('#cupForm').addEventListener('submit', e => { e.preventDefault(); $('#cupForm'
 /* ═════ VENTAJAS: de 4 en 4 ═════ */
 (function(){
   const u = $('#bul4'), pag = $('#bulPag'), bs = [...document.querySelectorAll('.bul-nav button')]; if(!u) return;
-  const pinta = () => { const p = Math.round(u.scrollLeft / u.clientWidth); pag.textContent = `${p + 1} / 2`; bs[0].disabled = p === 0; bs[1].disabled = p === 1; };
+  const pinta = () => { const n = Math.max(1, Math.round(u.scrollWidth / u.clientWidth)), p = Math.round(u.scrollLeft / u.clientWidth); pag.textContent = `${p + 1} / ${n}`; bs[0].disabled = p === 0; bs[1].disabled = p >= n - 1; };
   bs.forEach(b => b.onclick = () => u.scrollBy({ left:+b.dataset.d * u.clientWidth, behavior:'smooth' }));
-  u.addEventListener('scroll', pinta, { passive:true }); pinta();
+  u.addEventListener('scroll', pinta, { passive:true }); addEventListener('resize', pinta); pinta();
 })();
+/* 30-nov (Aitor): en móvil el cupón del −10 % va arriba del todo, antes de las fotos */
+(function(){ if(!matchMedia('(max-width:980px)').matches) return; const g = document.querySelector('.buy .gal'), c = $('#cupon') && $('#cupon').closest('.coupon'); if(!g || !c) return; const w = document.createElement('div'); w.className = 'cup-top'; [c, $('#cupForm'), $('#cupOk')].forEach(x => x && w.appendChild(x)); g.parentNode.insertBefore(w, g); })();
 
 /* ═════ PACKS ═════
    Precios = suma de las tallas del conjunto × descuento por cantidad (PACK_TIERS de editor.js:
@@ -933,7 +983,7 @@ const TALLAS = [
 ];
 let talla = null;
 const PACKS = [
-  {id:'1', n:1, sub:'Tu foto favorita, sola', price:KM, href:'cuadro.html', img:'fotos/pdp/pack-UNO-cerca.webp', alt:'fotos/pdp/pack-UNO-casa.webp', cta:'Diseña tu pared →'},
+  {id:'1', n:1, sub:'Tu foto favorita, sola', price:KM, href:'cuadro.html', img:'fotos/pdp/pack-UNO-cerca.webp', alt:'fotos/pdp/pack-UNO-casa.webp', cta:'Sube tu foto →'},
   {id:'W83', n:2, name:'Dos clásicos', gross:2*KM, href:'cuadro.html?pared=W83', img:'fotos/pdp/pack-W83-cerca.webp', alt:'fotos/pdp/pack-W83-casa.webp'},
   {id:'W84', n:3, name:'Tres clásicos', gross:3*KM, href:'cuadro.html?pared=W84', img:'fotos/pdp/pack-W84-cerca.webp', alt:'fotos/pdp/pack-W84-casa.webp'},
   {id:'W85', n:4, name:'Cuatro en fila', gross:4*KM, href:'cuadro.html?pared=W85', img:'fotos/pdp/pack-W85-cerca.webp', alt:'fotos/pdp/pack-W85-casa.webp', badge:'Más elegido'},
@@ -1120,6 +1170,7 @@ $('#comboGrid').innerHTML = COMBOS.map(([w,n,name],i) => `
 })();
 
 </script>
+<script src="photo-handoff.js?v=219d91be"></script>
 <script src="preguntas.js?v=af48c539"></script>
 <script>/* 10-nov: FAQ comunes */ mmPintaFaq({ chips: document.getElementById('faqCats'), lista: document.getElementById('faqList'), grupos: false });</script>
 <script src="carrito.js?v=d8164956"></script><script src="app.js?v=c1eb62d9" defer></script>
