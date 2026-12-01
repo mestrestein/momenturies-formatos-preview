@@ -427,7 +427,7 @@ const $ = s => document.querySelector(s);
 /* ═════ PRECIOS ═════  respaldo de Shopify (SOB-S / SOB-M / SOB-L) y descuento por cantidad (PACK_TIERS de editor.js) */
 const PRECIO = { S:28.99, M:34.99, L:44.99 };
 const MEDIDA = { S:'10,2×15,2', M:'12,7×17,8', L:'20,3×25,4' };
-const TIERS = [{n:5,pct:20},{n:3,pct:15},{n:2,pct:10}];
+const TIERS = [{n:4,pct:20},{n:3,pct:15},{n:2,pct:10}];
 const pct = n => (TIERS.find(t => n >= t.n) || {pct:0}).pct;
 function precioDe(k, n){
   const gross = Math.round(PRECIO[k] * n * 100) / 100, p = pct(n), price = Math.round(gross * (100 - p)) / 100;

@@ -3922,7 +3922,7 @@ backInput.addEventListener('input', () => backFontDD.render());
    OJO AL MARGEN: las Paredes de ensueño llevan de 3 a 10 piezas por definición, así que
    entran de lleno en el tramo más alto. Los porcentajes son un valor de partida:
    se cambian aquí y en el bloque .pk- de cuadro.html / pdp.css. */
-const PACK_TIERS = [ {n:5, pct:20}, {n:3, pct:15}, {n:2, pct:10} ];   // 26-oct: 2 → 10 %, 3-4 → 15 %, 5 o más → 20 %
+const PACK_TIERS = [ {n:4, pct:20}, {n:3, pct:15}, {n:2, pct:10} ];   // 1-dic (Marc): 2 → 10 %, 3 → 15 %, 4 o más → 20 % (antes 3-4 → 15 %, 5+ → 20 %)
 /* 10-nov (Marc): quitar del carrito. La pieza se queda en gris con «Volver a ponerlo» durante QUITAR_MIN minutos: no cuenta
    en el precio, el descuento ni el pedido, y no se ve en el 3D. Pasado ese rato se quita de verdad (removePoster). */
 const QUITAR_MIN = 10;

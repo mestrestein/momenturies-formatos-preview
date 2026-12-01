@@ -441,7 +441,7 @@ const $ = s => document.querySelector(s);
 /* ═════ PRECIOS ═════  respaldo de Shopify (IMA-XS / IMA-S) y descuento por cantidad (PACK_TIERS de editor.js) */
 const PRECIO = { XS:9.99, S:14.99 };
 const MEDIDA = { XS:[7,10], S:[10,15] };
-const TIERS = [{n:5,pct:20},{n:3,pct:15},{n:2,pct:10}];
+const TIERS = [{n:4,pct:20},{n:3,pct:15},{n:2,pct:10}];
 const pct = n => (TIERS.find(t => n >= t.n) || {pct:0}).pct;
 function precioDe(piezas){   // piezas: lista de tallas
   const gross = Math.round(piezas.reduce((a,k) => a + PRECIO[k], 0) * 100) / 100, p = pct(piezas.length);

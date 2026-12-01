@@ -206,6 +206,9 @@
   function cargarKlaviyo() {
     if (klCargado || !KLAVIYO || !activo) return;
     klCargado = true;
+    /* 1-dic (Marc): al cerrar el popup de la oferta, Klaviyo dejaba abajo una barra («teaser») que había que cerrar otra vez.
+       Fuera: el −10 % sigue en el botón «Consíguelo» de la ficha. */
+    var st = document.createElement('style'); st.textContent = '[class*="kl-teaser-"]{display:none!important}'; document.head.appendChild(st);
     var s = document.createElement('script'); s.async = true; s.src = 'https://static.klaviyo.com/onsite/js/klaviyo.js?company_id=' + KLAVIYO; document.head.appendChild(s);
     var vc = verContenido();
     if (vc) kl('track', 'Viewed Product', { ProductName: vc.content_name, ProductID: vc.content_ids[0], Categories: [vc.content_category], Price: vc.value || null, URL: location.href });
