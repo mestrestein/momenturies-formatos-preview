@@ -145,6 +145,21 @@
       envia(cuenta);
       anonYa = { p: cuenta.p, o: cuenta.o, c: cuenta.c, i: cuenta.i, n: Date.now() };
       estadisticas(interno);
-    }
+    },
+    /* 1-dic (MOM-46): el aviso de cookies de la primera visita. aviso(ini) empieza a mirar; eleccion(k) cuenta qué eligió
+       (aceptar | rechazar | parcial) y si se va con el aviso abierto cuenta «sin_elegir». Solo un contador anónimo por día
+       y página (con el tipo de navegador y los segundos), una vez por página: así se sabe qué parte se va por el aviso. */
+    aviso: function (ini) {
+      if (!activo || vigila) return;
+      vigila = ini || Date.now();
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') cuentaAviso('sin_elegir'); });
+      addEventListener('pagehide', function () { cuentaAviso('sin_elegir'); });
+    },
+    eleccion: function (k) { if (vigila) cuentaAviso(k); }
   };
+  var vigila = 0, avisoHecho = false;
+  function cuentaAviso(k) {
+    if (avisoHecho || !vigila) return; avisoHecho = true;
+    envia({ a: 4, p: path, k: k, t: Math.round((Date.now() - vigila) / 1000) });
+  }
 })();

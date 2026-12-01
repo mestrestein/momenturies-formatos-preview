@@ -133,7 +133,12 @@
   }
   /* analítica propia (seguimiento.js): se carga siempre; sin permiso solo cuenta la página, de forma anónima */
   function seguimiento(ana) {
-    var run = function () { envolverEvento(); if (!window.mmSeguimiento) return; if (ana) mmSeguimiento.activar(); else mmSeguimiento.anonimo(); };
+    var run = function () {
+      envolverEvento(); if (!window.mmSeguimiento) return;
+      if (ana) mmSeguimiento.activar(); else mmSeguimiento.anonimo();
+      /* 1-dic (MOM-46): qué se hace con el aviso de la primera vez (aunque elija antes de que cargue seguimiento.js) */
+      if (avisoIni && mmSeguimiento.aviso) { mmSeguimiento.aviso(avisoIni); if (elegido) mmSeguimiento.eleccion(elegido); }
+    };
     if (window.mmSeguimiento) return run();
     var s = document.createElement('script'); s.src = 'seguimiento.js?v=2'; s.async = true; s.onload = run; document.head.appendChild(s);
   }
@@ -334,7 +339,7 @@
     return '<div class="row"><div><b>' + d[0] + '</b><span>' + d[1] + '</span></div>' +
       (id ? '<input class="sw" type="checkbox" id="' + id + '" aria-label="' + d[0] + '">' : '<i class="fij">' + T.fij + '</i>') + '</div>';
   }
-  var caja = null, fondo = null;
+  var caja = null, fondo = null, avisoIni = 0, elegido = null;
   function abrir(conOpciones) {
     if (!document.body) return;
     if (!caja) {
@@ -370,6 +375,7 @@
     caja.querySelector('[data-a="cfg"]').textContent = conOpciones ? T.guardar : T.cfg;
     caja.style.display = '';
     if (!c) {   // primera vez (sin elección guardada): modal que bloquea
+      if (!avisoIni) avisoIni = Date.now();
       if (!fondo) { fondo = document.createElement('div'); fondo.className = 'mmck-fondo'; document.body.appendChild(fondo); }
       fondo.style.display = ''; caja.classList.add('modal');
       document.documentElement.style.overflow = 'hidden';
@@ -377,6 +383,10 @@
   }
   function elegir(ads, ana) {
     var antes = leer();
+    if (!antes && avisoIni && !elegido) {
+      elegido = ads && ana ? 'aceptar' : !ads && !ana ? 'rechazar' : 'parcial';
+      if (window.mmSeguimiento && mmSeguimiento.eleccion) mmSeguimiento.eleccion(elegido);
+    }
     ga('cookies_eleccion', { eleccion: ads && ana ? 'aceptar' : !ads && !ana ? 'rechazar' : 'parcial', publicidad: ads ? 'si' : 'no', analitica: ana ? 'si' : 'no' });   // 29-nov: % que acepta
     aShopify(guardar(ads, ana));
     if (caja) { caja.style.display = 'none'; caja.classList.remove('modal'); }
