@@ -140,7 +140,7 @@
       if (avisoIni && mmSeguimiento.aviso) { mmSeguimiento.aviso(avisoIni); if (elegido) mmSeguimiento.eleccion(elegido); }
     };
     if (window.mmSeguimiento) return run();
-    var s = document.createElement('script'); s.src = 'seguimiento.js?v=2'; s.async = true; s.onload = run; document.head.appendChild(s);
+    var s = document.createElement('script'); s.src = 'seguimiento.js?v=3'; s.async = true; s.onload = run; document.head.appendChild(s);
   }
 
   /* ═════ PÍXEL ═════ */
@@ -306,31 +306,32 @@
   }, true);
 
   /* ═════ AVISO ═════ */
-  var CSS = '.mmck{position:fixed;z-index:2147483000;left:16px;bottom:16px;max-width:430px;background:#fff;color:#1a1a1a;border-radius:16px;' +
-    'box-shadow:0 18px 50px rgba(0,0,0,.22);padding:20px 20px 16px;font:14px/1.5 Inter,system-ui,-apple-system,sans-serif}' +
-    '.mmck b.t{display:block;font-size:16px;margin-bottom:6px}.mmck p{margin:0 0 14px;color:#444}.mmck a{color:#c2613a}' +
-    '.mmck .bs{display:flex;gap:8px}.mmck button{font:600 14px/1 Inter,system-ui,sans-serif;border-radius:999px;cursor:pointer;padding:12px 16px;flex:1;border:1.5px solid #1a1a1a;background:#fff;color:#1a1a1a}' +
-    '.mmck button[data-a="si"]{background:#1a1a1a;color:#fff}' +   /* 29-nov: Aceptar es el principal; Rechazar, mismo tamaño y en la misma capa */
-    '.mmck button.cf{flex:0 0 auto;background:none;border-color:transparent;color:#1a1a1a;text-decoration:underline;padding:12px 6px}' +
-    '.mmck .op{border-top:1px solid #eee;margin:0 0 14px;padding-top:12px;display:none}.mmck.cfg .op{display:block}' +
+  /* 6-dic-2026 (Marc): aviso como en las tiendas grandes en móvil. Panel abajo que deja ver y mover la web (sin fondo oscuro
+     ni bloqueo), una frase, Rechazar y Aceptar iguales (mismo color y tamaño, guía AEPD) y «Configurar» como enlace.
+     Motivo: con el aviso que bloqueaba (29-nov) 66 de 90 visitas de Instagram/Facebook se iban sin elegir en 4-7 s.
+     En PC, caja abajo a la izquierda (la posición con más respuesta en el estudio de Utz et al., 2019). */
+  var CSS = '.mmck{position:fixed;z-index:2147483000;left:16px;bottom:16px;width:380px;max-width:calc(100% - 32px);box-sizing:border-box;background:#fff;color:#1a1a1a;border-radius:16px;' +
+    'box-shadow:0 10px 40px rgba(0,0,0,.18),0 0 0 1px rgba(0,0,0,.05);padding:16px 16px 14px;font:14px/1.45 Inter,system-ui,-apple-system,sans-serif}' +
+    '.mmck p{margin:0 0 12px;color:#333}.mmck p a,.mmck p button.cf{color:#1a1a1a;text-decoration:underline;text-underline-offset:2px}' +
+    '.mmck .bs{display:flex;gap:8px}.mmck .bs button{font:600 15px/1 Inter,system-ui,sans-serif;border-radius:999px;cursor:pointer;padding:13px 16px;flex:1 1 0;border:0;background:#1a1a1a;color:#fff}' +
+    '.mmck button.cf{background:none;border:0;padding:0;font:inherit;cursor:pointer}' +
+    '.mmck .op{border-top:1px solid #eee;margin:0 0 12px;padding-top:10px;display:none}.mmck.cfg .op{display:block}' +
     '.mmck .row{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:6px 0}.mmck .row span{font-size:13px;color:#555}' +
     '.mmck .row b{display:block;font-size:14px;color:#1a1a1a}.mmck .sw{flex:0 0 auto;width:42px;height:24px;margin-top:2px;accent-color:#c2613a}' +
     '.mmck .fij{flex:0 0 auto;font-size:12px;color:#2e7d32;font-weight:600;margin-top:3px}' +
-    '@media(max-width:520px){.mmck{left:10px;right:10px;bottom:10px;max-width:none;padding:18px 16px 14px}}' +
-    /* 29-nov (Aitor): la primera vez el aviso BLOQUEA la página (fondo oscuro, sin scroll) hasta que elija. No obliga a
-       aceptar: Aceptar y Rechazar están en la misma capa y con el mismo tamaño (guía de cookies de la AEPD). */
-    '.mmck-fondo{position:fixed;inset:0;z-index:2147482999;background:rgba(20,16,12,.38)}' +   /* 29-nov: sin difuminar, para que se vea el producto detrás */
-    '@media(min-width:521px){.mmck.modal{left:50%;bottom:auto;top:50%;transform:translate(-50%,-50%);width:430px}}';
+    '.mmck .gu{display:none;width:100%;margin-top:8px;font:600 15px/1 Inter,system-ui,sans-serif;border-radius:999px;cursor:pointer;padding:13px 16px;border:1.5px solid #1a1a1a;background:#fff;color:#1a1a1a}.mmck.cfg .gu{display:block}' +
+    '@media(max-width:520px){.mmck{left:0;right:0;bottom:0;width:auto;max-width:none;border-radius:18px 18px 0 0;padding:16px 16px calc(14px + env(safe-area-inset-bottom))}' +
+    '.mmck.cfg{max-height:80vh;overflow:auto}}';
   var en = (document.documentElement.getAttribute('data-lang') || document.documentElement.lang || 'es').slice(0, 2) === 'en';
   var T = en ? {
-    t: 'Privacy settings', mas: 'Cookie policy', cfg: 'Settings', guardar: 'Save', si: 'Accept', no: 'Reject', fij: 'Always on',
-    p: 'We use our own and third-party cookies to measure the site and our ads (Google Analytics, Meta and Klaviyo). Accept, reject or choose under “Settings”; you can change it any time. More in our',
+    t: 'Privacy settings', mas: 'More info', cfg: 'Settings', guardar: 'Save', si: 'Accept', no: 'Reject', fij: 'Always on',
+    p: 'We use our own and third-party cookies to measure the site and our ads.',
     nec: ['Necessary', 'They make the site, the editor and the cart work.'],
     ana: ['Analytics (our own and Google Analytics)', 'They measure how many people visit the site and how they use it, so we can improve it. They don’t collect what you write or your photos.'],
     ads: ['Advertising (Meta and Klaviyo)', 'They measure how well our ads work and, if you gave us your email, let us remind you of what you left in the cart.'], link: 'Cookie settings'
   } : {
-    t: 'Configuración de privacidad', mas: 'Política de cookies', cfg: 'Configurar', guardar: 'Guardar', si: 'Aceptar', no: 'Rechazar', fij: 'Siempre activas',
-    p: 'Usamos cookies propias y de terceros para medir la web y nuestros anuncios (Google Analytics, Meta y Klaviyo). Acéptalas, recházalas o elige en «Configurar»; puedes cambiarlo cuando quieras. Más en nuestra',
+    t: 'Configuración de privacidad', mas: 'Más info', cfg: 'Configurar', guardar: 'Guardar', si: 'Aceptar', no: 'Rechazar', fij: 'Siempre activas',
+    p: 'Usamos cookies propias y de terceros para medir la web y nuestros anuncios.',
     nec: ['Necesarias', 'Permiten el funcionamiento de la web, el editor y el carrito.'],
     ana: ['Analítica (propia y Google Analytics)', 'Miden cuántas personas visitan la web y cómo la usan, para mejorarla. No recogen lo que escribes ni tus fotos.'],
     ads: ['Publicidad (Meta y Klaviyo)', 'Miden la eficacia de nuestros anuncios y, si nos has dado tu correo, permiten recordarte lo que dejaste en el carrito.'], link: 'Configurar cookies'
@@ -339,7 +340,7 @@
     return '<div class="row"><div><b>' + d[0] + '</b><span>' + d[1] + '</span></div>' +
       (id ? '<input class="sw" type="checkbox" id="' + id + '" aria-label="' + d[0] + '">' : '<i class="fij">' + T.fij + '</i>') + '</div>';
   }
-  var caja = null, fondo = null, avisoIni = 0, elegido = null;
+  var caja = null, avisoIni = 0, elegido = null;
   function abrir(conOpciones) {
     if (!document.body) return;
     if (!caja) {
@@ -348,22 +349,18 @@
       caja.className = 'mmck';
       caja.setAttribute('role', 'dialog');
       caja.setAttribute('aria-label', T.t);
-      caja.innerHTML = '<b class="t">' + T.t + '</b><p>' + T.p + ' <a href="cookies.html">' + T.mas + '</a>.</p>' +
+      caja.innerHTML = '<p>' + T.p + ' <a href="cookies.html">' + T.mas + '</a> · <button type="button" class="cf" data-a="cfg">' + T.cfg + '</button></p>' +
         '<div class="op">' + fila(T.nec) + fila(T.ana, 'mmckAna') + fila(T.ads, 'mmckAds') + '</div>' +
-        '<div class="bs"><button type="button" data-a="no">' + T.no + '</button><button type="button" data-a="si">' + T.si + '</button>' +
-        '<button type="button" class="cf" data-a="cfg">' + T.cfg + '</button></div>';
+        '<div class="bs"><button type="button" data-a="no">' + T.no + '</button><button type="button" data-a="si">' + T.si + '</button></div>' +
+        '<button type="button" class="gu" data-a="gu">' + T.guardar + '</button>';
       caja.addEventListener('click', function (e) {
         var a = e.target.getAttribute && e.target.getAttribute('data-a');
         if (!a) return;
-        if (a === 'cfg') {
-          if (caja.classList.contains('cfg')) {
-            var ana = document.getElementById('mmckAna');
-            return elegir(document.getElementById('mmckAds').checked, ana ? ana.checked : false);
-          }
-          caja.classList.add('cfg');
-          e.target.textContent = T.guardar;
-          return;
+        if (a === 'gu') {
+          var ana = document.getElementById('mmckAna');
+          return elegir(document.getElementById('mmckAds').checked, ana ? ana.checked : false);
         }
+        if (a === 'cfg') { caja.classList.toggle('cfg'); return; }
         elegir(a === 'si', a === 'si');
       });
       document.body.appendChild(caja);
@@ -372,14 +369,8 @@
     document.getElementById('mmckAds').checked = !!(c && c.ads);
     if (ana) ana.checked = !!(c && c.ana);
     caja.classList.toggle('cfg', !!conOpciones);
-    caja.querySelector('[data-a="cfg"]').textContent = conOpciones ? T.guardar : T.cfg;
     caja.style.display = '';
-    if (!c) {   // primera vez (sin elección guardada): modal que bloquea
-      if (!avisoIni) avisoIni = Date.now();
-      if (!fondo) { fondo = document.createElement('div'); fondo.className = 'mmck-fondo'; document.body.appendChild(fondo); }
-      fondo.style.display = ''; caja.classList.add('modal');
-      document.documentElement.style.overflow = 'hidden';
-    }
+    if (!c && !avisoIni) avisoIni = Date.now();   // primera vez (sin elección guardada): se cuenta qué elige; 6-dic: ya no bloquea
   }
   function elegir(ads, ana) {
     var antes = leer();
@@ -389,9 +380,7 @@
     }
     ga('cookies_eleccion', { eleccion: ads && ana ? 'aceptar' : !ads && !ana ? 'rechazar' : 'parcial', publicidad: ads ? 'si' : 'no', analitica: ana ? 'si' : 'no' });   // 29-nov: % que acepta
     aShopify(guardar(ads, ana));
-    if (caja) { caja.style.display = 'none'; caja.classList.remove('modal'); }
-    if (fondo) fondo.style.display = 'none';
-    document.documentElement.style.overflow = '';
+    if (caja) caja.style.display = 'none';
     if (ads) { cargarPixel(); cargarKlaviyo(); }
     if (ana) { cargarGA(); cargarClarity(); seguimiento(true); }
     // si retira un permiso con su script ya cargado, se recarga la página para quitarlo
