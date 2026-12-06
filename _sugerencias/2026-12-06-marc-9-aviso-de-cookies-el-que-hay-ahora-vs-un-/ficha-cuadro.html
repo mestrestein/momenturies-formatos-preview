@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Cuadro metálico con tu foto, colgado con imán | Momenturies</title>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta property="og:locale" content="es_ES"/>
+<meta property="og:url" content="https://momenturies.com/ficha-cuadro.html"/>
+<meta name="description" content="Tu foto impresa en aluminio HD, en formato cuadrado, clásico o retrato. Se cuelga con imán, sin agujeros. Desde 19,99 €. Míralo en tu pared antes de comprar."/>
+<link rel="canonical" href="https://momenturies.com/ficha-cuadro.html"/>
+<meta property="og:type" content="product"/>
+<meta property="og:site_name" content="Momenturies"/>
+<meta property="og:title" content="Cuadro metálico con tu foto, colgado con imán"/>
+<meta property="og:description" content="Tu foto impresa en aluminio HD, en formato cuadrado, clásico o retrato. Se cuelga con imán, sin agujeros. Desde 19,99 €. Míralo en tu pared antes de comprar."/>
+<meta property="og:image" content="https://momenturies.com/fotos/pdp/pack-W85-casa.jpg"/>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='8' width='26' height='34' rx='2.5' fill='%231a1a1a'/%3E%3Crect x='36' y='8' width='22' height='18' rx='2.5' fill='%23c2613a'/%3E%3Crect x='36' y='30' width='22' height='26' rx='2.5' fill='%231a1a1a'/%3E%3Crect x='6' y='46' width='26' height='10' rx='2.5' fill='%23c2613a'/%3E%3C/svg%3E"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<!-- 29-nov: las letras de Google ya no paran el pintado (salen con la del sistema y cambian al llegar) y la primera foto de la galería se pide la primera -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Caveat:wght@600&display=swap" media="print" onload="this.media='all'"/>
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Caveat:wght@600&display=swap"/></noscript>
+<link rel="preload" as="image" href="fotos/pdp/gen-colgado-segundos-v2.webp" fetchpriority="high"/>
+<!--
+  FICHA DEL CUADRO · propuesta de Aitor (20-oct-2026)
+  - Página independiente: todo el CSS y el JS van aquí dentro. Fotos nuevas en fotos/pdp/.
+  - Packs: los precios salen de la tabla PACKS (abajo, en el <script>). Mismo cálculo que
+    editor.js: suma de tallas × (100 - % de PACK_TIERS). Si cambia un precio, cambiarlo ahí.
+  - Reseñas: quitadas (21-nov, MOM-32) hasta tener reseñas reales; se volverán a programar en código.
+  - Solo español por ahora (falta la versión EN).
+-->
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#141210;--ink2:#4a443d;--mid:#7a7168;--line:#e6dfd5;--cream:#f7f2ea;--cream2:#efe7db;--paper:#fffdf9;
+  --brown:#4A2E1A;--brown2:#6B4A2F;--terra:#c2613a;--terra-s:#f6e3d8;--gold:#c8922a;--green:#2f6f4f;
+  --serif:Georgia,'Times New Roman',serif;--sans:'Inter','Helvetica Neue',Arial,sans-serif;--ease:cubic-bezier(.4,0,.2,1);
+  --r:18px;
+}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{font-family:var(--sans);color:var(--ink);background:var(--paper);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit}
+button{font-family:inherit;color:inherit}
+.c{max-width:1240px;margin:0 auto;padding:0 40px}
+@media(max-width:700px){.c{padding:0 16px}}
+.tag{font-size:11px;letter-spacing:3px;text-transform:uppercase;font-weight:800;color:var(--terra);margin-bottom:12px}
+.h2{font-family:var(--serif);font-size:clamp(30px,4vw,52px);line-height:1.05;letter-spacing:-.02em;font-weight:700;color:var(--brown)}
+.h2 em{font-style:italic;color:var(--terra)}
+.lead{font-size:17px;line-height:1.6;color:var(--ink2);max-width:620px;margin-top:14px}
+.center{text-align:center}.center .lead{margin-left:auto;margin-right:auto}
+.sec{padding:96px 0}
+@media(max-width:760px){.sec{padding:60px 0}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--ink);color:#fff;font-weight:800;font-size:16px;padding:18px 30px;border-radius:999px;text-decoration:none;border:0;cursor:pointer;transition:transform .2s,background .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.btn.terra{background:var(--terra)}
+.btn.w{background:#fff;color:var(--ink)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.demo-tag{display:inline-block;font:800 9.5px/1 var(--sans);letter-spacing:1px;text-transform:uppercase;color:#9a5b00;background:#fff3cd;border:1px dashed #d9a400;border-radius:6px;padding:4px 6px;vertical-align:middle;margin-left:6px}
+body.resenas-reales .demo-tag{display:none}
+/* sin reseñas reales: fuera la nota, el testimonio y las dos secciones de reseñas */
+body:not(.resenas-reales) :is(.info .rating,.mini-rev,#regalos,#motivos,.resena-link){display:none!important}
+.stars{color:#e8a317;letter-spacing:1px}
+
+/* ── barra superior + nav ── */
+.promo{background:var(--brown);color:#f6efe6;font-size:13px;font-weight:600;text-align:center;padding:9px 12px;overflow:hidden;white-space:nowrap}
+.promo span{display:inline-block;margin:0 18px}
+.promo b{color:#ffd9a8}
+@media(max-width:700px){.promo span+span{display:none}}
+.nav{position:sticky;top:0;z-index:60;background:rgba(255,253,249,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav .c{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-family:var(--serif);font-size:24px;font-weight:700;letter-spacing:-.02em;text-decoration:none;color:var(--brown)}
+.nav nav{display:flex;gap:26px;font-size:14px;font-weight:600}
+.nav nav a{text-decoration:none;color:var(--ink2)}
+.nav nav a:hover{color:var(--ink)}
+.nav .cart{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);text-decoration:none}
+@media(max-width:820px){.nav nav{display:none}}
+
+/* ═════════ HERO / COMPRA ═════════ */
+.buy{padding:34px 0 80px}
+.buy .c{display:grid;grid-template-columns:minmax(0,1.12fr) 190px minmax(0,1fr);gap:32px;align-items:stretch}
+@media(max-width:1180px){.buy .c{grid-template-columns:minmax(0,1.1fr) 160px minmax(0,1fr);gap:24px}}
+@media(max-width:980px){.buy .c{grid-template-columns:1fr;gap:28px}}
+.crumbs{font-size:12.5px;color:var(--mid);margin-bottom:16px}
+.crumbs a{text-decoration:none}
+/* 1-dic (Marc): en móvil el título y el subtítulo van arriba, encima de las fotos (sin «Inicio / Cuadro»); en PC igual que antes */
+.tit-movil{display:none}
+@media(max-width:980px){.crumbs,.info h1{display:none}.tit-movil{display:block;font-family:var(--serif);font-size:30px;font-weight:700;line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;color:var(--brown)}.tit-movil small{display:block;font-family:var(--sans);font-size:15px;font-weight:700;letter-spacing:0;color:var(--terra);margin-top:8px}}
+
+/* galería */
+.gal{position:sticky;top:84px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media(max-width:980px){.gal{position:relative;top:0}}
+.thumbs{order:2;display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.thumbs::-webkit-scrollbar{display:none}
+.thumbs button{flex:0 0 auto;width:76px;height:76px;border-radius:12px;border:2px solid transparent;background:#eee center/cover;cursor:pointer;position:relative;transition:border-color .2s,transform .2s}
+.thumbs button:hover{transform:scale(1.03)}
+.thumbs button.on{border-color:var(--ink)}
+.thumbs button .t3d{position:absolute;top:5px;left:5px;font:800 9px/1 var(--sans);background:var(--ink);color:#fff;border-radius:4px;padding:3px 4px}
+@media(max-width:980px){.thumbs button{width:64px;height:64px}}
+.stage{position:relative;border-radius:var(--r);overflow:hidden;background:var(--cream);aspect-ratio:1/1}
+.slides{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-behavior:smooth}
+.slides::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;height:100%;scroll-snap-align:start;position:relative;background:#eee center/cover no-repeat}
+.slide .cap{position:absolute;left:16px;bottom:16px;background:rgba(255,253,249,.94);backdrop-filter:blur(6px);border-radius:999px;padding:9px 15px;font-size:13px;font-weight:700;color:var(--brown);box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.stage .arr{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 4px 14px rgba(0,0,0,.14);cursor:pointer;font-size:20px;z-index:3}
+.stage .arr.l{left:12px}.stage .arr.r{right:12px}
+.stage .count{position:absolute;right:14px;top:14px;background:rgba(20,18,16,.7);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:5px 10px;z-index:3}
+
+/* visor 3D (CSS) */
+.v3d{position:relative}
+.v3d iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;opacity:0}
+.v3d.listo iframe{opacity:1}.v3d.esc iframe{opacity:1}
+/* 21-nov: mientras llega el visor 3D, la misma pieza en imagen fija (sacada del propio visor, mismo encuadre) */
+.v3d .v3d-ph{position:absolute;inset:0;background:url(fotos/pdp/visor-cuadro.webp) center/100% 100% no-repeat;pointer-events:none}
+.v3d.listo .v3d-ph{display:none}
+.v3d .hint,.v3d .flip{z-index:2}.v3d .hint{pointer-events:none}
+.v3d{background:radial-gradient(120% 90% at 50% 40%,#fbf7f1 0%,#ece3d6 70%,#e2d6c5 100%);display:grid;place-items:center;cursor:grab;touch-action:pan-y}
+.v3d:active{cursor:grabbing}
+.v3d .hint{position:absolute;top:16px;left:16px;font-size:12px;font-weight:700;color:var(--brown2);background:rgba(255,255,255,.75);border-radius:999px;padding:7px 12px}
+@media(max-width:700px){.v3d .scene{width:52%}.v3d .flip{font-size:12px;padding:8px 13px;bottom:12px}.v3d .hint{font-size:11px}}
+.v3d .flip{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);border:0;background:var(--ink);color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:10px 16px;cursor:pointer;z-index:2}
+
+/* columna de compra */
+.info .rating{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--ink2)}
+.info .rating .stars{font-size:17px}
+.info h1{font-family:var(--serif);font-size:clamp(30px,3.4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:12px 0 6px;color:var(--brown)}
+.info h1 small{display:block;font-family:var(--sans);font-size:clamp(15px,1.5vw,18px);font-weight:700;letter-spacing:0;color:var(--terra);margin-top:10px}
+.info .sub{font-size:16px;line-height:1.55;color:var(--ink2);margin-top:12px}
+.info .sub b{color:var(--ink)}
+.info .from{display:flex;align-items:baseline;gap:10px;margin:16px 0 4px}
+.info .from b{font-size:30px;font-weight:900;letter-spacing:-.01em}
+.info .from span{font-size:13px;color:var(--mid)}
+.bul{list-style:none;margin:20px 0 6px;display:grid;gap:11px}
+.bul li{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;font-size:15px;line-height:1.45;color:var(--ink2)}
+.bul li b{color:var(--ink)}
+.bul li i{width:30px;height:30px;border-radius:50%;background:var(--cream2);display:grid;place-items:center;font-style:normal;font-size:15px}
+.bul li a{color:var(--terra);font-weight:700;text-decoration:none;white-space:nowrap}
+
+/* cupón (de prueba) */
+.coupon{display:inline-flex;align-items:center;gap:10px;background:var(--terra-s);border:1.5px dashed var(--terra);border-radius:10px;padding:7px 8px 7px 12px;font-size:13.5px;font-weight:700;color:var(--brown)}
+.coupon code{font:900 13px/1 var(--sans);letter-spacing:1.5px;background:#fff;color:var(--terra);border-radius:6px;padding:7px 10px;cursor:pointer;border:0}
+.coupon code.ok{background:var(--green);color:#fff}
+.coupon button{font:900 13px/1 var(--sans);letter-spacing:.5px;background:#fff;color:var(--terra);border-radius:6px;padding:7px 10px;cursor:pointer;border:0}
+.cup-form{display:flex;gap:6px;margin:8px 0 0;max-width:380px}
+.cup-form[hidden],.cup-ok[hidden]{display:none}
+.cup-form input{flex:1;min-width:0;border:1.5px solid var(--terra);border-radius:8px;padding:10px 12px;font:14px var(--sans);color:var(--brown);background:#fff}
+.cup-form button{border:0;border-radius:8px;padding:10px 14px;font:700 14px var(--sans);background:#1a1a1a;color:#fff;cursor:pointer}
+.cup-ok{font-size:13px;line-height:1.45;color:var(--green);font-weight:600;margin:8px 0 0;max-width:380px}
+/* estrellas bajo el título (de prueba) */
+.info .rating5{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;font-weight:700;color:var(--ink2)}
+.info .rating5 .stars{font-size:18px}
+.info .rating5 a{color:inherit}
+/* 4 ventajas en rejilla */
+/* 30-oct: las 4 ventajas van en su columna, entre la galería y la info; en móvil, debajo de las fotos */
+.bulw{min-width:0;margin:31px 0 0;position:sticky;top:84px;align-self:start}
+.bul4{list-style:none;display:grid;grid-auto-flow:column;grid-template-rows:repeat(4,auto);grid-auto-columns:100%;column-gap:0;row-gap:10px;margin:0;padding:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.bul4::-webkit-scrollbar{display:none}
+.bul4 li:nth-child(4n+1){scroll-snap-align:start}
+.bul-nav{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px}
+.bul-nav button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:15px;line-height:1;cursor:pointer}
+.bul-nav button:disabled{opacity:.35;cursor:default}
+.bul-nav span{font-size:12px;color:var(--mid);min-width:30px;text-align:center}
+@media(max-width:980px){.bulw{margin:0;position:static}.bul4{grid-template-rows:repeat(2,auto);grid-auto-columns:calc(50% - 5px);column-gap:10px}}
+.bul4 li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;background:var(--cream);border-radius:14px;padding:12px 12px;font-size:12.5px;line-height:1.35;color:var(--mid)}
+.bul4 li b{display:block;font-size:14px;line-height:1.25;color:var(--ink);margin-bottom:2px}
+.solo-movil{display:none}
+@media(max-width:980px){.solo-pc{display:none}.solo-movil{display:inline}}
+.bul4 li i{width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal;font-size:17px}
+@media(max-width:420px){.bul4 li{grid-template-columns:1fr;gap:6px;align-items:start}}
+
+/* 3-nov: 3 preguntas rápidas bajo el botón */
+.qfaq{margin-top:18px;border-top:1px solid var(--line)}
+.qfaq details{border-bottom:1px solid var(--line)}
+.qfaq summary{list-style:none;cursor:pointer;padding:14px 30px 14px 0;font-size:15px;font-weight:800;position:relative}
+.qfaq summary::-webkit-details-marker{display:none}
+.qfaq summary::after{content:'+';position:absolute;right:2px;top:50%;transform:translateY(-50%);font-size:22px;font-weight:400;color:var(--terra);transition:transform .2s}
+.qfaq details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+.qfaq .a{font-size:14px;line-height:1.55;color:var(--ink2);padding:0 6px 16px 0}
+.qfaq .a ul,.qfaq .a ol{margin:8px 0 0 18px;display:grid;gap:5px}
+.qfaq .a b{color:var(--ink)}
+/* 3-nov: pago seguro y formas de pago, al final de la compra */
+.pay{margin-top:20px;padding:16px;border-radius:14px;background:var(--cream);text-align:center}
+.pay p{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:800;color:var(--ink)}
+.pay p small{font-weight:600;color:var(--mid)}
+.pay ul{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:12px}
+.pay li{height:28px;min-width:42px;padding:0 6px;border-radius:6px;background:#fff;border:1px solid #ddd5c9;display:grid;place-items:center;font:900 11px/1 var(--sans);letter-spacing:-.2px}
+.pay li svg{display:block;height:18px;width:auto}
+/* packs (estilo bundle) */
+.packs-ref{margin:-8px 0 12px;text-align:center;font-size:12.5px;color:var(--mid)}
+.packs-bul{list-style:none;margin:12px 0 0;padding:0;font-size:14px;color:var(--brown)}
+.packs-bul li{display:flex;align-items:center;justify-content:center;gap:8px}
+.packs-bul li::before{content:'✓';color:#2f7d4f;font-weight:900}
+.opt .ahorra{color:#2f7d4f;font-weight:700}
+.packs-h{display:flex;align-items:center;gap:12px;margin:30px 0 14px;font-size:14px;font-weight:900;letter-spacing:.3px;color:var(--brown)}
+.packs-h::before,.packs-h::after{content:'';flex:1;height:1px;background:var(--line)}
+.opt{position:relative;border:1.5px solid var(--line);border-radius:14px;background:#fff;margin-bottom:8px;cursor:pointer;transition:border-color .2s,box-shadow .2s,background .2s}
+.opt:hover{border-color:#cbbfae}
+.opt.on{border-color:var(--brown);box-shadow:0 0 0 1px var(--brown),0 12px 30px rgba(74,46,26,.12);background:#fffaf4}
+.opt .row{display:grid;grid-template-columns:22px 1fr auto;gap:12px;align-items:center;padding:11px 16px}
+.opt .rad{width:22px;height:22px;border-radius:50%;border:2px solid #c9bdae;display:grid;place-items:center}
+.opt.on .rad{border-color:var(--brown)}
+.opt.on .rad::after{content:'';width:11px;height:11px;border-radius:50%;background:var(--brown)}
+.opt .tit{font-size:16px;font-weight:900;font-style:italic;letter-spacing:-.01em}
+.opt .tit small{display:block;font-style:normal;font-size:11.5px;font-weight:600;color:var(--green);margin-top:1px;letter-spacing:0}
+.opt .pill{display:inline-block;font-style:italic;font-size:11px;font-weight:800;color:var(--terra);background:var(--terra-s);border-radius:999px;padding:3px 8px;margin-left:8px;vertical-align:2px}
+.opt .pr{text-align:right;white-space:nowrap}
+.opt .pr b{display:block;font-size:17px;font-weight:900;font-style:italic;color:var(--brown)}
+.opt .pr s{font-size:12.5px;color:var(--mid);font-weight:600}
+.opt .pr em{display:block;font-style:normal;font-size:11.5px;font-weight:700;color:var(--green);margin-top:2px}
+.opt .badge{position:absolute;right:14px;top:-9px;background:var(--brown);color:#fff;font-size:9.5px;font-weight:900;letter-spacing:1px;text-transform:uppercase;border-radius:6px;padding:3px 7px}
+.opt .badge.terra{background:var(--terra)}
+.opt .more{display:none;padding:0 16px 14px}
+.opt.on .more{display:block;animation:entra .35s var(--ease)}
+@keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.prev{display:grid;grid-template-columns:1fr;gap:10px}
+.cta-arriba{display:flex;align-items:center;justify-content:center;width:100%;margin:12px 0 2px}
+.prev .pic{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:16/10;background:#eee center/cover}
+/* 27-nov: los botones van debajo de la foto (antes tapaban la composición) y la vista de casa se acerca a la pared */
+.prev .pic.casa{background-size:150%;background-position:center 26%}
+.prev .sw{display:flex;gap:6px;justify-content:center}
+.prev .sw button{border:1px solid var(--line);border-radius:999px;font-size:12px;font-weight:700;padding:6px 11px;background:#fff;cursor:pointer}
+.prev .sw button.on{background:var(--ink);color:#fff}
+.prev .meta{display:block;font-size:12px;line-height:1.5;color:var(--ink2);text-align:center}
+.prev .meta span+span::before{content:' · ';color:var(--mid);font-weight:400}
+.prev .meta span.ok{color:var(--green);font-weight:800}
+.cta-main{width:100%;margin-top:8px;font-size:18px;padding:21px 24px;background:var(--brown)}
+.cta-main:hover{background:#3a2314}
+.cta-note{text-align:center;font-size:13px;color:var(--mid);margin-top:10px}
+.trust{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-top:20px;font-size:13px;font-weight:600;color:var(--ink2)}
+.trust span{display:flex;gap:8px;align-items:center}
+.trust span::before{content:'✓';color:var(--green);font-weight:900}
+.mini-rev{display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:start;margin-top:24px;padding-top:22px;border-top:1px solid var(--line)}
+.mini-rev .av{width:52px;height:52px;border-radius:50%;background:center/cover}
+.mini-rev p{font-size:15px;line-height:1.55;color:var(--ink2)}
+.mini-rev b{display:block;font-size:13px;margin-top:6px;color:var(--ink)}
+
+/* barra fija móvil */
+.sticky{position:fixed;left:0;right:0;bottom:0;z-index:70;background:rgba(255,253,249,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:12px;align-items:center;transform:translateY(110%);transition:transform .3s var(--ease)}
+.sticky.show{transform:none}
+.sticky .t{flex:1;min-width:0;font-size:13px;line-height:1.3}
+.sticky .t b{display:block;font-size:16px}
+.sticky .btn{padding:14px 20px;font-size:15px;background:var(--brown)}
+
+/* ═════════ 1 · DEL RECUERDO A TU PARED ═════════ */
+.story{background:var(--brown);color:#f6efe6;overflow:hidden}
+.story .h2{color:#fff}.story .h2 em{color:#ffc79c}.story .lead{color:rgba(246,239,230,.8)}
+.story .tag{color:#ffc79c}
+.story-top{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
+.story-nav{display:flex;gap:10px}
+.story-nav button{width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-size:20px;cursor:pointer}
+.story-nav button:hover{background:rgba(255,255,255,.12)}
+.steps{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:44px max(40px,calc((100vw - 1160px)/2)) 10px;scroll-padding:0 max(40px,calc((100vw - 1160px)/2))}
+.steps::-webkit-scrollbar{display:none}
+@media(max-width:700px){.steps{padding:32px 16px 6px;scroll-padding:0 16px;gap:14px}}
+.step{flex:0 0 min(440px,82vw);scroll-snap-align:start;border-radius:22px;overflow:hidden;background:#2f1d10;position:relative}
+.step .img{aspect-ratio:4/5;background:#222 center/cover;position:relative}
+.step .img::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(25,14,6,.92))}
+.step .txt{position:absolute;left:0;right:0;bottom:0;padding:26px;z-index:2}
+.step .n{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#ffc79c;color:var(--brown);font-weight:900;margin-bottom:12px}
+.step h3{font-family:var(--serif);font-size:28px;line-height:1.1;color:#fff}
+.step p{font-size:15px;line-height:1.5;color:rgba(255,255,255,.82);margin-top:8px}
+.prog{display:flex;gap:8px;justify-content:center;margin-top:16px}
+/* 4-nov: toda la sección cabe en pantalla. El alto de la tarjeta sale de lo que queda libre:
+   pantalla − barra de arriba (65) − barra fija de abajo (70) − --resto (título, puntos y márgenes) */
+.story{--resto:236px;padding:28px 0 24px}
+.story .h2{font-size:clamp(28px,3vw,40px)}.story .h2 br{display:none}
+.story .tag{margin-bottom:6px}
+.story .lead{font-size:15px;line-height:1.45;margin-top:6px;max-width:680px}
+.story .steps{padding-top:18px}
+.story .step{flex-basis:max(216px,min(400px,82vw,calc((100svh - 135px - var(--resto))*.8)))}
+.story .step .img::after{background:linear-gradient(180deg,transparent 35%,rgba(25,14,6,.94) 72%)}
+.story .step .txt{padding:16px 18px}
+.story .step .n{width:28px;height:28px;font-size:14px;margin-bottom:6px}
+.story .step h3{font-size:clamp(20px,2vw,24px)}
+.story .step p{font-size:13.5px;line-height:1.4;margin-top:5px}
+@media(max-width:700px){.story{--resto:206px;padding:20px 0 16px}.story .h2{font-size:26px}.story .lead{font-size:14px;line-height:1.4}.story-nav{display:none}.story .steps{padding-top:12px}.prog{margin-top:12px}}
+.prog i{width:34px;height:4px;border-radius:2px;background:rgba(255,255,255,.25);overflow:hidden;position:relative;cursor:pointer}
+.prog i.on::after{content:'';position:absolute;inset:0;background:#ffc79c;animation:fill 5s linear forwards}
+.prog i.done{background:#ffc79c}
+@keyframes fill{from{transform:translateX(-100%)}to{transform:none}}
+/* móvil con galería dibujado */
+.phone-wrap{aspect-ratio:4/5;background:radial-gradient(90% 80% at 50% 30%,#6b4a2f,#2f1d10);display:grid;place-items:center}
+.phone{height:74%;margin-top:-18%;aspect-ratio:9/19;background:#0e0e0e;border-radius:34px;padding:9px;box-shadow:0 30px 60px rgba(0,0,0,.45),0 0 0 2px #444 inset;transform:rotate(-5deg)}
+.phone .scr{width:100%;height:100%;background:#fff;border-radius:26px;overflow:hidden;display:flex;flex-direction:column}
+.phone .bar1{height:32px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#111;position:relative}
+.phone .bar1::before{content:'';position:absolute;top:7px;width:56px;height:16px;border-radius:10px;background:#0e0e0e}
+.phone .gh{padding:4px 10px 6px;font-size:15px;font-weight:900;color:#111}
+.phone .gh small{display:block;font-size:9px;color:#888;font-weight:600}
+.phone .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:0 2px}
+.phone .grid i{aspect-ratio:1;background:#ddd center/cover;display:block;position:relative}
+.phone .grid i.sel{outline:3px solid #2f7cf6;outline-offset:-3px}
+.phone .grid i.sel::after{content:'✓';position:absolute;right:3px;bottom:3px;width:15px;height:15px;border-radius:50%;background:#2f7cf6;color:#fff;font-size:9px;font-weight:900;display:grid;place-items:center}
+.phone .use{margin:auto 10px 12px;background:var(--brown);color:#fff;border-radius:12px;font-size:10px;font-weight:800;text-align:center;padding:9px 6px}
+
+/* ═════════ 2 · COLGADO ═════════ */
+.hang{background:var(--cream)}
+.hang-top{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+@media(max-width:900px){.hang-top{grid-template-columns:1fr;gap:30px}}
+.hang-top .big{border-radius:22px;overflow:hidden;box-shadow:0 30px 60px rgba(74,46,26,.18)}
+.hang-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:60px}
+@media(max-width:1000px){.hang-steps{grid-template-columns:repeat(5,minmax(220px,1fr));overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-right:-16px;padding-right:16px}
+  .hang-steps>div{scroll-snap-align:start}}
+.hang-steps>div{background:#fff;border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.hang-steps .im{aspect-ratio:1;background:#eee center/cover;position:relative}
+.hang-steps .im b{position:absolute;left:12px;top:12px;width:34px;height:34px;border-radius:50%;background:var(--brown);color:#fff;display:grid;place-items:center;font-weight:900}
+.hang-steps .tx{padding:16px}
+.hang-steps h4{font-size:16px;font-weight:800}
+.hang-steps p{font-size:13.5px;line-height:1.5;color:var(--ink2);margin-top:5px}
+.hang-steps .time{display:inline-block;margin-top:8px;font-size:11.5px;font-weight:800;color:var(--terra)}
+.vs-mini{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+.vs-mini>div{border-radius:16px;padding:18px 18px 16px;background:#fff;border:1px solid var(--line)}
+.vs-mini>div.good{background:var(--brown);color:#fff;border-color:var(--brown)}
+.vs-mini h4{font-size:13px;letter-spacing:1.5px;text-transform:uppercase;font-weight:900;margin-bottom:10px}
+.vs-mini ul{list-style:none;display:grid;gap:7px;font-size:14px;line-height:1.4}
+.vs-mini .bad li::before{content:'✕ ';color:#c0392b;font-weight:900}
+.vs-mini .good li::before{content:'✓ ';color:#ffc79c;font-weight:900}
+
+/* ═════════ 3 · EN TU CASA (lugares) ═════════ */
+.rooms-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:30px 0 22px}
+.rooms-tabs button,.chipbtn{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:10px 16px;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s}
+.rooms-tabs button:hover,.chipbtn:hover{border-color:#bbb}
+.rooms-tabs button.on,.chipbtn.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.room-view{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:26px;align-items:stretch}
+@media(max-width:900px){.room-view{grid-template-columns:1fr}}
+.room-view .big{border-radius:22px;overflow:hidden;aspect-ratio:1/1;background:#eee center/cover;transition:background-image .3s;box-shadow:0 24px 50px rgba(0,0,0,.12)}
+.room-side{background:var(--cream);border-radius:22px;padding:30px;display:flex;flex-direction:column}
+.room-side h3{font-family:var(--serif);font-size:30px;color:var(--brown);line-height:1.1}
+.room-side p{font-size:15.5px;line-height:1.6;color:var(--ink2);margin-top:12px}
+.room-side .tip{margin-top:18px;background:#fff;border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.5}
+.room-side .tip b{color:var(--terra)}
+.room-side .btn{margin-top:auto}
+.room-strip{display:grid;grid-template-columns:repeat(9,1fr);gap:8px;margin-top:16px}
+.room-strip button{aspect-ratio:1;border-radius:10px;border:2px solid transparent;background:#eee center/cover;cursor:pointer;opacity:.7;transition:all .2s}
+.room-strip button.on,.room-strip button:hover{opacity:1;border-color:var(--ink)}
+@media(max-width:700px){.room-strip{grid-template-columns:repeat(9,64px);overflow-x:auto}}
+
+/* ═════════ 4 · COMBINACIONES ═════════ */
+.combos{background:var(--cream)}
+.combo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:40px}
+@media(max-width:1000px){.combo-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.combo-grid{grid-template-columns:repeat(11,78vw);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-right:-16px;padding-right:16px}.combo-grid>a{scroll-snap-align:start}}
+.combo-grid a{display:block;text-decoration:none;background:#fff;border-radius:18px;overflow:hidden;border:1px solid var(--line);transition:transform .25s,box-shadow .25s}
+.combo-grid a:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(74,46,26,.15)}
+.combo-grid a.wide{grid-column:span 2}
+@media(max-width:520px){.combo-grid a.wide{grid-column:auto}}
+.combo-grid .im{aspect-ratio:1;background:#eee center/cover;position:relative}
+.combo-grid a.wide .im{aspect-ratio:2/1;background-position:center 30%}
+@media(max-width:520px){.combo-grid a.wide .im{aspect-ratio:1}}
+.combo-grid .n{position:absolute;left:12px;top:12px;background:#fff;border-radius:999px;font-size:12px;font-weight:900;padding:6px 11px}
+.combo-grid .tx{padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.combo-grid .tx b{font-size:15px}
+.combo-grid .tx small{display:block;font-size:12.5px;color:var(--mid);font-weight:600;margin-top:2px}
+.combo-grid .tx span{font-size:13px;font-weight:800;color:var(--terra);white-space:nowrap}
+
+/* ═════════ 5 · ALUMINIO VS TRADICIONAL ═════════ */
+/* 3-nov: «La diferencia», la misma de la portada (foto con 4 puntos + comparativa desplegable) */
+#vs{background:var(--cream)}
+.al-foto{position:relative;margin-top:40px;border-radius:20px;overflow:hidden;box-shadow:0 30px 60px rgba(60,40,20,.14)}
+.al-foto img{display:block;width:100%}
+.al-foto .pt{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#fff;border:0;cursor:pointer;box-shadow:0 0 0 6px rgba(255,255,255,.35);font:800 14px var(--sans);color:var(--ink);animation:alLat 2s infinite}
+@keyframes alLat{50%{box-shadow:0 0 0 12px rgba(255,255,255,.15)}}
+@media(max-width:760px){.al-foto .pt{width:13px;height:13px;margin:-6.5px 0 0 -6.5px;font-size:0;box-shadow:0 0 0 2px rgba(255,255,255,.3);animation:alLatM 2s infinite}.al-foto .pt::after{content:'';position:absolute;inset:-14px}.al-foto .pt.on{animation:none}}
+@keyframes alLatM{50%{box-shadow:0 0 0 6px rgba(255,255,255,.15)}}
+.al-foto .pt.on{background:var(--ink);color:#fff;animation:none}
+.al-foto .globo{position:absolute;max-width:260px;background:#fff;border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.5;box-shadow:0 20px 40px rgba(0,0,0,.2);opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s;pointer-events:none}
+.al-foto .globo.on{opacity:1;transform:none}
+.al-foto .globo b{display:block;margin-bottom:4px}
+.al-vs{margin-top:22px;background:#fff;border-radius:20px;box-shadow:0 14px 34px rgba(60,40,20,.07)}
+.al-vs summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 26px;font-weight:700;font-size:16px}
+.al-vs summary::-webkit-details-marker{display:none}
+.al-vs summary em{font-style:normal;font-size:13.5px;color:var(--terra);white-space:nowrap;display:flex;align-items:center;gap:8px}
+.al-vs summary em::after{content:'+';font-size:22px;font-weight:300;line-height:1;transition:transform .25s}
+.al-vs[open] summary em::after{transform:rotate(45deg)}
+.al-tabla{padding:0 26px 24px}
+.al-fila{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;border-top:1px solid var(--line)}
+.al-fila span{position:relative;display:block;padding:13px 0 13px 34px;font-size:15px;line-height:1.45;color:#4a443d}
+.al-fila span em{font-style:normal;font-weight:700;color:var(--ink)}
+.al-fila .si::before,.al-fila .no::before{position:absolute;left:0;top:13px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800}
+.al-fila .si::before{content:'✓';background:#2f6f4f;color:#fff}
+.al-fila .no::before{content:'✕';background:#ece6dd;color:#9a8f82}
+.al-fila .no{color:#8b847a}
+.al-fila .no em{color:#6e665c;font-weight:600}
+.al-cab{border-top:0}
+.al-cab span{font:700 12px var(--sans);letter-spacing:1.5px;text-transform:uppercase;color:var(--ink);padding:6px 0 12px 34px}
+.al-cab span:last-child{color:#9a8f82}
+@media(max-width:900px){
+  .al-foto{margin-top:26px;border-radius:14px}
+  .al-foto .globo{width:min(58%,300px);max-width:none;padding:10px 12px;font-size:12.5px;line-height:1.4}
+  .al-vs summary{padding:16px;font-size:14.5px}
+  .al-vs summary span{flex:1;min-width:0}
+  .al-tabla{padding:0 12px 14px}
+  .al-fila{gap:0 12px}
+  .al-fila span{padding:38px 0 12px;font-size:13px;line-height:1.38}
+  .al-fila .si::before,.al-fila .no::before{top:11px;width:20px;height:20px;font-size:11px}
+  .al-cab span{font-size:10.5px;letter-spacing:1px;padding:4px 0 10px}
+}
+.vs-table{margin-top:34px;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.vs-table .r{display:grid;grid-template-columns:1.1fr 1.3fr 1.3fr;border-top:1px solid var(--line)}
+.vs-table .r:first-child{border-top:0}
+.vs-table .r>div{padding:16px 20px;font-size:15px;line-height:1.45}
+.vs-table .h>div{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;font-weight:900;padding-top:20px;padding-bottom:20px}
+.vs-table .r>div:nth-child(1){font-weight:800;color:var(--brown)}
+.vs-table .r>div:nth-child(2){background:#fbf5ec}
+.vs-table .h>div:nth-child(2){background:var(--brown);color:#fff}
+.vs-table .r>div:nth-child(3){color:var(--mid)}
+.vs-table .r>div:nth-child(2)::before{content:'✓ ';color:var(--green);font-weight:900}
+.vs-table .h>div:nth-child(2)::before{content:''}
+.vs-table .r:not(.h)>div:nth-child(3)::before{content:'✕ ';color:#c0392b;font-weight:900}
+@media(max-width:700px){.vs-table .r{grid-template-columns:1fr 1fr}.vs-table .r>div:nth-child(1){grid-column:1/-1;padding-bottom:4px;background:var(--cream)}.vs-table .h>div:nth-child(1){display:none}.vs-table .r>div{padding:12px 14px;font-size:14px}}
+
+/* ═════════ 6 · VENTAJAS (3D flotando) ═════════ */
+.adv{background:radial-gradient(80% 70% at 50% 50%,#3a2516 0%,#1d120a 100%);color:#f6efe6;overflow:hidden}
+.adv .h2{color:#fff}.adv .h2 em{color:#ffc79c}.adv .tag{color:#ffc79c}.adv .lead{color:rgba(246,239,230,.75)}
+.adv-grid{display:grid;grid-template-columns:1fr minmax(260px,420px) 1fr;gap:30px;align-items:center;margin-top:50px}
+/* en móvil y tableta: tres ventajas arriba, el cuadro en 3D en medio y tres abajo (26-oct) */
+@media(max-width:960px){.adv-grid{grid-template-columns:1fr;gap:30px;margin-top:34px}.adv-col{gap:18px}}
+@media(max-width:560px){.adv-it{grid-template-columns:50px 1fr;gap:14px}.adv-col.l .adv-it{grid-template-columns:50px 1fr}.adv-it .ic{width:50px;height:50px}.adv-it .ic svg{width:21px;height:21px}.adv-it h4{font-size:16px}}
+.adv-col{display:grid;gap:26px}
+.adv-col.l{text-align:right}
+@media(max-width:960px){.adv-col.l{text-align:left}}
+.adv-it{position:relative}
+.adv-it{display:grid;grid-template-columns:62px 1fr;gap:16px;align-items:center;text-align:left}
+.adv-col.l .adv-it{grid-template-columns:1fr 62px}.adv-col.l .adv-it .ic{order:2}.adv-col.l .adv-it>div{text-align:right}
+@media(max-width:960px){.adv-col.l .adv-it{grid-template-columns:62px 1fr}.adv-col.l .adv-it .ic{order:0}.adv-col.l .adv-it>div{text-align:left}}
+.adv-it .ic{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8c56e,#b8892f);box-shadow:0 0 28px rgba(216,178,94,.35)}
+.adv-it h4{font-size:18px;font-weight:900;color:#fff;text-transform:uppercase;letter-spacing:.3px}
+.adv-it p{font-size:14.5px;line-height:1.5;color:rgba(246,239,230,.72);margin-top:6px}
+.float{display:grid;place-items:center;padding:20px 0}
+.float .scene{perspective:1200px;width:100%;max-width:340px;aspect-ratio:3/4;position:relative}
+.float .print{position:absolute;inset:0;transform-style:preserve-3d;animation:flota 7s ease-in-out infinite}
+@keyframes flota{0%,100%{transform:rotateY(-22deg) rotateX(8deg) translateY(0)}50%{transform:rotateY(18deg) rotateX(4deg) translateY(-18px)}}
+.float .face{position:absolute;inset:0;border-radius:6px;background:center/cover;transform:translateZ(5px);overflow:hidden;box-shadow:0 40px 80px rgba(0,0,0,.55)}
+.float .face::after{content:'';position:absolute;inset:-50%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.5) 48%,transparent 56%);animation:brillo 7s ease-in-out infinite}
+@keyframes brillo{0%,100%{transform:translateX(-30%)}50%{transform:translateX(30%)}}
+.float .edge{position:absolute;top:3px;bottom:3px;width:10px;background:linear-gradient(#f0f0f0,#9da2a6)}
+.float .edge.r{right:-5px;transform:rotateY(90deg)}
+.float .edge.l{left:-5px;transform:rotateY(-90deg)}
+.float .glow{position:absolute;inset:auto 10% -14% 10%;height:30px;background:radial-gradient(closest-side,rgba(255,199,156,.35),transparent);filter:blur(8px)}
+
+/* ═════════ 7 · REGALO A LOS TUYOS ═════════ */
+.who-tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:30px 0 30px}
+.who{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:30px;align-items:start}
+@media(max-width:900px){.who{grid-template-columns:1fr}}
+.who .im{border-radius:22px;overflow:hidden;aspect-ratio:4/3;background:#eee center/cover;box-shadow:0 24px 50px rgba(0,0,0,.12)}
+.who h3{font-family:var(--serif);font-size:32px;color:var(--brown);line-height:1.1}
+.who .idea{font-size:15.5px;line-height:1.6;color:var(--ink2);margin-top:10px}
+.rev{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:16px}
+.rev .top{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mid)}
+.rev .top .stars{font-size:14px}
+.rev .top .ver{color:var(--green);font-weight:700}
+.rev p{font-size:15.5px;line-height:1.55;margin-top:10px}
+.rev b{display:block;font-size:13.5px;margin-top:10px}
+.rev b small{font-weight:600;color:var(--mid)}
+
+/* ═════════ 8 · POR MOTIVO ═════════ */
+.why{background:var(--cream)}
+.why-row{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:40px max(40px,calc((100vw - 1160px)/2)) 10px;scroll-padding:0 max(40px,calc((100vw - 1160px)/2))}
+.why-row::-webkit-scrollbar{display:none}
+@media(max-width:700px){.why-row{padding:30px 16px 6px;scroll-padding:0 16px}}
+.why-card{flex:0 0 min(340px,80vw);scroll-snap-align:start;background:#fff;border-radius:20px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column}
+.why-card .im{aspect-ratio:4/3;background:#eee center/cover;position:relative}
+.why-card .im span{position:absolute;left:12px;top:12px;background:var(--brown);color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:6px 12px}
+.why-card .bd{padding:20px;display:flex;flex-direction:column;flex:1}
+.why-card .q{font-family:var(--serif);font-size:19px;line-height:1.35;color:var(--ink)}
+.why-card .who2{margin-top:auto;padding-top:14px;font-size:13px;font-weight:700}
+.why-card .who2 small{display:block;font-weight:600;color:var(--mid)}
+.row-nav{display:flex;gap:10px;justify-content:flex-end}
+.row-nav button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:18px;cursor:pointer}
+
+/* ═════════ 9 · FAQ ═════════ */
+.faq-wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:56px}
+@media(max-width:900px){.faq-wrap{grid-template-columns:minmax(0,1fr);gap:20px}}
+.faq-cats{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;padding:22px 40px 22px 0;font-size:17px;font-weight:800;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:'+';position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:26px;font-weight:400;color:var(--terra);transition:transform .2s}
+.faq details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+.faq details p{font-size:15.5px;line-height:1.65;color:var(--ink2);padding:0 30px 22px 0}
+/* 10-nov: FAQ comunes (salen de preguntas.js, las mismas que en la portada) */
+.faq-cats button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:10px 16px;font:inherit;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;transition:all .2s}
+.faq-cats button:hover{border-color:#bbb}
+.faq-cats button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.faq .fq-a{font-size:15.5px;line-height:1.65;color:var(--ink2);padding:0 30px 22px 0}
+.faq .fq-a p{padding:0;margin:0 0 10px}
+.faq .fq-a ul,.faq .fq-a ol{margin:0 0 12px;padding-left:22px}
+.faq .fq-a li{margin:4px 0}
+.faq .fq-a b{color:var(--ink)}
+.faq .fq-a a{color:var(--ink);text-decoration:underline}
+.faq .fq-nota{background:var(--cream);border-radius:10px;padding:10px 14px;font-size:14px}
+.faq .fq-tabla{width:100%;border-collapse:collapse;font-size:14px;margin:4px 0 12px}
+.faq .fq-tabla th,.faq .fq-tabla td{padding:9px 8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.faq .fq-tabla thead th{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink)}
+.faq .fq-vs td:first-child{background:var(--cream);color:var(--ink)}
+.faq .fq-vs thead th:first-child{color:var(--terra)}
+.faq .fq-tam .f th{padding-top:14px;color:var(--ink)}
+@media(max-width:700px){.faq-cats{flex-wrap:nowrap;overflow-x:auto;margin:20px -16px 0;padding:0 16px;scrollbar-width:none}.faq-cats button{white-space:nowrap;flex:none}}
+.faq details[hidden]{display:none}
+.help{margin-top:26px;background:var(--cream);border-radius:18px;padding:22px}
+.help b{font-size:16px}
+.help p{font-size:14.5px;color:var(--ink2);margin-top:6px;line-height:1.5}
+
+/* cierre */
+.final{background:var(--brown);color:#fff;text-align:center}
+.final .h2{color:#fff}.final .lead{color:rgba(255,255,255,.8)}
+.final .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+footer{background:#1d120a;color:rgba(255,255,255,.6);font-size:13px;padding:30px 0 90px}
+footer .c{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer a{color:rgba(255,255,255,.8);text-decoration:none;margin-right:16px}
+
+/* 6-nov: consulta de tamaños (FAQ y pop-up) */
+.info .cta-main{margin-top:18px}
+/* 27-nov: selector de tamaño */
+.tallas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.talla{position:relative;border:1.5px solid var(--line);border-radius:14px;background:#fff;padding:14px 8px 12px;text-align:center;cursor:pointer;font:inherit;color:var(--ink);transition:border-color .2s,box-shadow .2s,background .2s}
+.talla:hover{border-color:#cbbfae}
+.talla.on{border-color:var(--brown);box-shadow:0 0 0 1px var(--brown),0 12px 30px rgba(74,46,26,.12);background:#fffaf4}
+.talla b{display:block;font-size:24px;font-weight:900;font-style:italic;color:var(--brown);line-height:1}
+.talla .med{display:block;font-size:12.5px;font-weight:700;color:var(--ink);margin-top:4px}
+.talla .des{display:block;font-size:11.5px;color:var(--mid);margin-top:6px}
+.talla .des strong{color:var(--brown)}
+.talla .bs{position:absolute;left:50%;top:-9px;transform:translateX(-50%);white-space:nowrap;background:var(--terra);color:#fff;font-size:9.5px;font-weight:900;letter-spacing:1px;text-transform:uppercase;border-radius:6px;padding:3px 7px}
+#packsWrap{animation:entra .35s var(--ease)}
+#packsWrap .packs-h{margin-top:18px}
+.packs-tam{display:block;margin:-6px auto 14px;padding:4px 8px;border:0;background:none;font:inherit;font-size:12.5px;color:var(--mid);text-align:center;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.packs-tam:hover{color:var(--ink)}
+.tam{width:100%;border-collapse:collapse;font-size:13.5px;color:var(--ink2)}
+.tam th,.tam td{padding:7px 6px;text-align:left;white-space:nowrap}
+.tam thead th{font-size:11.5px;font-weight:700;color:var(--mid);border-bottom:1px solid var(--line)}
+.tam .f th{padding-top:12px;font-size:13.5px;font-weight:900;color:var(--brown);border-bottom:1px solid var(--line)}
+.tam tbody tr:not(.f) td{border-bottom:1px solid var(--line)}
+.tam td:first-child{font-weight:800;color:var(--ink)}
+.tam td:nth-child(3){font-weight:800;color:var(--brown)}
+.opt .tit small.iman{color:var(--brown)}
+.tam-iva{font-size:12px;color:var(--mid);margin-top:8px}
+.tam-nota{font-size:14px;color:var(--ink2);margin-top:10px}
+.tam-nota a{color:var(--terra);font-weight:800}
+.tam-pop{width:min(520px,calc(100vw - 32px));max-height:88dvh;margin:auto;border:0;border-radius:20px;padding:20px;background:#fff;color:var(--ink);overscroll-behavior:contain}
+.tam-pop::backdrop{background:rgba(30,20,12,.55)}
+.tam-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.tam-cab h2{font-family:var(--serif);font-size:24px;line-height:1.1;color:var(--brown)}
+.tam-cab button{width:36px;height:36px;flex:none;border:1px solid var(--line);border-radius:50%;background:#fff;font-size:22px;line-height:1;color:var(--ink);cursor:pointer}
+.tam-pop .cta-main{display:flex;margin-top:12px;font-size:16px;padding:16px 20px}
+.room-gap{height:22px}
+.combos-mas{margin-top:34px}
+.lead-1l{white-space:nowrap}
+/* 6-nov: en móvil, «Así queda en tu casa» y «Tus fotos, en composición» con menos scroll */
+@media(max-width:760px){
+  #casa,#combinaciones{padding:32px 0}
+  #casa .h2,#combinaciones .h2{font-size:clamp(21px,6.5vw,28px)}
+  #casa .lead,#combinaciones .lead{margin-top:6px;font-size:clamp(12.5px,3.7vw,16px)}
+  .rooms-tabs{flex-wrap:nowrap;justify-content:flex-start!important;overflow-x:auto;margin:12px -16px;padding:0 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .rooms-tabs::-webkit-scrollbar{display:none}
+  .rooms-tabs button{flex:none;padding:8px 14px;font-size:13.5px}
+  .room-view{gap:10px}
+  .room-view .big{border-radius:16px;box-shadow:none}
+  .room-side{padding:14px 16px;border-radius:16px}
+  .room-side h3{font-size:20px}
+  .room-side p{font-size:13.5px;line-height:1.45;margin-top:6px}
+  .room-side .tip{margin-top:8px;padding:9px 12px;font-size:12.5px;line-height:1.4}
+  .room-gap{height:10px}
+  .room-side .btn{padding:14px 20px;font-size:15px}
+  .room-strip{display:none}
+  .combo-grid{margin-top:14px;gap:10px}
+  .combo-grid .tx{padding:9px 12px}
+  .combos-mas{margin-top:14px}
+  .combos-mas .btn{padding:13px 20px;font-size:14.5px}
+}
+@media(max-width:520px){.combo-grid{grid-template-columns:repeat(11,66vw)}}
+
+/* 30-nov (Aitor) · «Sube tu foto» bajo la galería */
+.subir{margin-top:14px;text-align:center}
+.subir-pr{margin:0 0 2px;font-size:15px;color:var(--mid)}.subir-pr b{color:var(--ink);font-size:18px}
+.subir .cta-foto{margin-top:8px;display:flex;justify-content:center;align-items:center;gap:8px}
+.cta-foto.is-loading{opacity:.6;pointer-events:none}
+.subir-nota{margin:8px 0 0;font-size:13px;color:var(--mid)}
+.info .cta-pared{margin-top:14px}
+@media(max-width:980px){.subir{margin-top:10px}.subir .cta-foto{font-size:17px;padding:18px 16px}}
+/* 30-nov (Aitor) · aviso de cookies compacto en el móvil. 6-dic: el aviso ya no bloquea (panel abajo, la web se mueve detrás) */
+@media(max-width:520px){
+ html .mmck{left:8px;right:8px;bottom:8px;padding:12px 14px 10px;font-size:12.5px;line-height:1.4;border-radius:14px}
+ html .mmck p{margin:0 0 9px;color:#555}
+ html .mmck .bs button,html .mmck .gu{padding:11px 12px;font-size:14px}
+}
+
+/* 30-nov v2 (Aitor) */
+.solo-pc-b{display:block}.solo-movil-b{display:none}
+@media(max-width:980px){.solo-pc-b{display:none}.solo-movil-b{display:block}}
+.info .sub2{font-size:13.5px;line-height:1.5;color:var(--mid);margin-top:8px}
+.info .subir{margin:20px 0 22px}
+.cup-top{margin:0 0 12px}
+@media(max-width:980px){.bul4{grid-template-rows:auto}.bul4 li:nth-child(4n+1){scroll-snap-align:none}.bul4 li:nth-child(2n+1){scroll-snap-align:start}}
+.subir .cta-foto{font-size:21px;letter-spacing:-.01em}
+@media(max-width:980px){.subir .cta-foto{font-size:20px;padding:19px 16px}}
+/* 1-dic: frase de cada foto, debajo y con la misma letra para todas */
+.gcap{order:1;margin:2px 4px 0;min-height:2.8em;font-family:var(--serif);font-size:17px;line-height:1.4;color:var(--brown);text-align:center;text-wrap:balance}
+@media(max-width:980px){.gcap{font-size:15.5px;margin:0 6px}}
+.v3d.esc{background:radial-gradient(70% 60% at 72% 30%,rgba(255,247,232,.95) 0%,rgba(255,247,232,0) 70%),linear-gradient(115deg,#e9dfd1 0%,#f4eee5 45%,#e6dacb 100%)}
+</style>
+<script src="consent.js?v=641eb654" defer></script>
+<!-- SEO:LD (generado por _seo.py) -->
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://momenturies.com/"},{"@type":"ListItem","position":2,"name":"Cuadro metálico","item":"https://momenturies.com/ficha-cuadro.html"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Cuadro metálico con tu foto","description":"Tu foto impresa en aluminio HD que se cuelga con imán, sin agujeros. Formatos cuadrado, clásico y retrato.","image":["https://momenturies.com/fotos/pdp/pack-W85-casa.jpg"],"url":"https://momenturies.com/ficha-cuadro.html","brand":{"@type":"Brand","name":"Momenturies"},"offers":{"@type":"AggregateOffer","priceCurrency":"EUR","lowPrice":"19.99","highPrice":"59.99","offerCount":11,"availability":"https://schema.org/InStock","url":"https://momenturies.com/ficha-cuadro.html","seller":{"@type":"Organization","name":"Momenturies"}}}</script>
+<!-- /SEO:LD -->
+</head>
+<body>
+
+<div class="promo"><span>🧲 <b>Colgado magnético incluido</b> en todos los cuadros</span><span>Envío gratis desde 60 €</span><span>Si llega mal, lo reimprimimos</span></div>
+<header class="nav"><div class="c">
+  <a class="logo" href="index.html">Momenturies</a>
+  <nav><a href="ficha-cuadro.html" aria-current="page">Cuadro</a><a href="ficha-sobremesa.html">Sobremesa</a><a href="ficha-iman.html">Imán</a><a href="colgador-iman.html">Colgador</a><a href="paredes.html">Paredes de ensueño</a><a href="galeria.html">Galería</a></nav>
+  <span style="display:flex;gap:8px"><a class="cart" href="cuenta.html" aria-label="Mi cuenta" title="Mi cuenta"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></a><a class="cart" href="cuadro.html?carrito=1" aria-label="Carrito"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></a></span>
+</div></header>
+
+<!-- ═════════════════ COMPRA ═════════════════ -->
+<section class="buy" id="comprar"><div class="c">
+  <div>
+    <p class="crumbs"><a href="index.html">Inicio</a> / Cuadro</p>
+    <p class="tit-movil">Cuadro metálico premium<small>Colgado magnético, sin agujeros</small></p>
+    <div class="gal">
+      <div class="thumbs" id="thumbs"></div>
+      <div class="stage" id="stage">
+        <span class="count" id="count">1 / 9</span>
+        <button class="arr l" type="button" aria-label="Anterior" data-go="-1">‹</button>
+        <button class="arr r" type="button" aria-label="Siguiente" data-go="1">›</button>
+        <div class="slides" id="slides"></div>
+      </div>
+      <p class="gcap" id="gcap" aria-live="polite"></p>
+    </div>
+    <!-- 30-nov (Aitor): primera acción justo debajo de las fotos. data-photo-pick (photo-handoff.js) abre la galería del
+         móvil y entra al editor con su foto ya puesta (cuadro.html?foto=1). -->
+    <div class="subir solo-movil-b" id="subir">
+      <p class="subir-pr">Desde <b>19,99 €</b> con imán incluido gratis</p>
+      <a class="btn cta-main cta-foto" href="cuadro.html" data-photo-pick>📷 Sube tu foto favorita</a>
+      <p class="subir-nota">Míralo en tu pared antes de pagar nada</p>
+    </div>
+  </div>
+
+  <div class="bulw">
+  <ul class="bul4" id="bul4" aria-label="Ventajas">
+    <li><i>✨</i><div><b>Metal, no papel</b>Alta definición, colores más vivos, dura más</div></li>
+    <li><i>🧲</i><div><b>Colgado magnético</b>Sin taladro ni agujeros, con imán GRATIS</div></li>
+    <li><i>🛋️</i><div><b>Míralo en tu casa</b><span class="solo-pc">Mira cómo queda desde el móvil, antes de comprar</span><span class="solo-movil">Mira cómo queda antes de comprar</span></div></li>
+    <li><i>💌</i><div><b>Ponle tu dedicatoria</b>Un regalo que no acaba en un cajón</div></li>
+    <li><i>🧩</i><div><b>Elige tu combinación ideal</b>Crea en tiempo real tu pared favorita</div></li>
+    <li><i>📱</i><div><b>De tu galería a la pared</b>Dale vida a vuestros recuerdos del móvil</div></li>
+    <li><i>🎁</i><div><b>Un regalo original</b>No le regales lo típico, que lo vea todos los días</div></li>
+    <li><i>🏡</i><div><b>Crea vuestra pared juntos</b>Decora vuestro hogar junto a los tuyos</div></li>
+  </ul>
+  <div class="bul-nav"><button type="button" data-d="-1" aria-label="Anteriores">‹</button><span id="bulPag">1 / 2</span><button type="button" data-d="1" aria-label="Siguientes">›</button></div>
+  </div>
+
+  <div class="info">
+    <div class="coupon">🏷️ −10 % en tu primer pedido <button type="button" id="cupon">Consíguelo</button></div>
+    <form name="lanzamiento" class="cup-form" id="cupForm" hidden><input type="email" required placeholder="Tu correo" aria-label="Tu correo para recibir el 10 %" autocomplete="email"><button type="submit">Enviar</button></form>
+    <p class="cup-ok" id="cupOk" hidden>✓ ¡Listo! Revisa tu correo y confirma tu suscripción: te llega tu código personal del 10 % (un solo uso).</p>
+    <h1>Cuadro metálico premium<small>Colgado magnético, sin agujeros</small></h1>
+    <p class="sub"><b>Convierte vuestras fotos favoritas en realidad</b>, decora tu hogar con tus <b>cuadros metálicos premium, con colgado magnético incluido</b>.</p>
+    <p class="sub2">Elige tus fotos, mira cómo quedan en casa, elige la combinación que quieras desde tu móvil y añádele una dedicatoria especial. Dale vida a vuestro hogar en segundos, sin herramientas, sin agujeros, con imán.</p>
+    <!-- 30-nov (Aitor): en ordenador «Sube tu foto» va entre la descripción y las ofertas (en móvil va bajo la galería) -->
+    <div class="subir solo-pc-b">
+      <p class="subir-pr">Desde <b>19,99 €</b> con imán incluido gratis</p>
+      <a class="btn cta-main cta-foto" href="cuadro.html" data-photo-pick>📷 Sube tu foto favorita</a>
+      <p class="subir-nota">Míralo en tu pared antes de pagar</p>
+    </div>
+
+    <!-- 27-nov (Aitor): primero el tamaño (S, M, XL del clásico) y, al elegirlo, se despliegan sus ofertas -->
+    <div class="packs-h">Elige tu tamaño</div>
+    <div class="tallas" id="tallas"></div>
+    <button type="button" class="packs-tam" id="tamAbrir">Consulta tamaños y precios disponibles</button>
+    <div id="packsWrap" hidden>
+      <div class="packs-h">Uno queda bien · varios quedan mejor</div>
+      <p class="packs-ref" id="packsRef"></p>
+      <div id="packs"></div>
+    </div>
+    <ul class="packs-bul"><li>Sin pagar el sobrecoste del enmarcado</li></ul>
+    <!-- 30-nov (Aitor): «Diseña tu pared» va con las ofertas, para quien quiere varios cuadros -->
+    <a class="btn cta-main cta-pared" id="ctaMain" href="cuadro.html">Diseña tu pared →</a>
+
+    <div class="qfaq">
+      <details><summary>¿Qué es un cuadro metálico con colgado magnético?</summary><div class="a">Tu foto impresa en alta definición directamente sobre aluminio, lista para colgar sin herramientas.
+        <ul><li><b>Cuadro metálico:</b> no se dobla, no se arruga, rígido y mucho más duradero.</li>
+        <li><b>Impresión HD:</b> acabado brillante con colores más vivos, nítido y con efecto reflejo. Sin sobrecoste por el marco ni cristal.</li>
+        <li><b>Imán premium:</b> olvídate de herramientas ni agujeros. Coloca el imán y cuelga tu cuadro sin esfuerzo ni daños.</li>
+        <li><b>Base adhesiva:</b> se pega sobre la pared y la protege. Se coloca el imán sobre esta en el centro, listo para colgar el cuadro.</li>
+        <li><b>Dedicatoria:</b> si quieres, puedes añadir unas palabras dedicadas a quien más te importa, gratis.</li></ul></div></details>
+      <details><summary>¿Por qué colgado magnético?</summary><div class="a">Porque no necesitas taladro, clavos ni nivel, y la pared queda intacta: perfecto si vives de alquiler. Además, lo mueves o lo cambias por otro cuando quieras. Así se cuelga:
+        <ol><li>Quita el protector de la base adhesiva.</li><li>Pega la base en la pared y aprieta unos segundos.</li><li>Acerca el cuadro: el imán se engancha solo.</li><li>Endérézalo con la mano y listo.</li></ol>
+        Para cambiarlo de sitio, lo separas del imán y lo pones en otra base. Sin agujeros ni marcas.</div></details>
+      <details><summary>¿Puedo ver cómo queda desde el móvil?</summary><div class="a">Sí. Desde el móvil subes tus fotos, eliges la composición y la ves colgada a escala en una estancia (salón, dormitorio, pasillo…) o en una foto de tu propia casa. Cambias fotos, orden y tamaño las veces que quieras, y solo pagas cuando te guste.</div></details>
+      <details><summary>Tamaños y precios</summary><div class="a"><div data-tam></div><p class="tam-nota">Para elegir tu tamaño ideal, dale clic a <a href="cuadro.html">Diseña tu pared</a>.</p></div></details>
+    </div>
+
+    <div class="trust"><span>Envío gratis desde 60 €</span><span>Impreso en 24-72 h</span><span>Si llega mal, lo reimprimimos</span><span>Dedicatoria gratis en el dorso</span></div>
+
+    <!-- 3-nov: formas de pago. OJO Marc: dejar solo las que estén activas en Shopify al abrir la tienda -->
+    <div class="pay">
+      <p><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Pago 100 % seguro <small>· cifrado SSL con Shopify</small></p>
+      <ul aria-label="Formas de pago">
+        <li aria-label="Visa"><span style="color:#1a1f71;font-style:italic;font-size:13px">VISA</span></li>
+        <li aria-label="Mastercard"><svg viewBox="0 0 38 24"><circle cx="14" cy="12" r="9" fill="#eb001b"/><circle cx="24" cy="12" r="9" fill="#f79e1b"/><path d="M19 4.6a9 9 0 0 1 0 14.8 9 9 0 0 1 0-14.8z" fill="#ff5f00"/></svg></li>
+        <li aria-label="American Express" style="background:#2e77bc;border-color:#2e77bc;color:#fff;font-size:11px">AMEX</li>
+        <li aria-label="Apple Pay" style="background:#000;border-color:#000;color:#fff">Apple Pay</li>
+        <li aria-label="Google Pay"><span><b style="color:#4285f4">G</b> <span style="color:#5f6368">Pay</span></span></li>
+        <li aria-label="PayPal"><span style="font-style:italic"><span style="color:#003087">Pay</span><span style="color:#009cde">Pal</span></span></li>
+        <li aria-label="Shop Pay" style="background:#5a31f4;border-color:#5a31f4;color:#fff">shop Pay</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<!-- ═════════════════ 1 · DEL RECUERDO A TU PARED ═════════════════ -->
+<section class="sec story" id="recuerdo">
+  <div class="c story-top">
+    <div><p class="tag">Así funciona</p><h2 class="h2">Del recuerdo <br>a tu <em>pared</em>.</h2><p class="lead">Tus mejores momentos no deberían vivir solo en el móvil. Así llegan a casa, sin herramientas y sin complicarte.</p></div>
+    <div class="story-nav"><button type="button" data-st="-1" aria-label="Anterior">←</button><button type="button" data-st="1" aria-label="Siguiente">→</button></div>
+  </div>
+  <div class="steps" id="steps">
+    <article class="step"><div class="img" data-bg="fotos/stock/ss-Z59RZ5SREK-960x640.webp"></div><div class="txt"><span class="n">1</span><h3>Primero, vivís el momento</h3><p>Una tarde de playa, un cumpleaños, el primer paso del peque. Lo de siempre: lo vives y haces la foto.</p></div></article>
+    <article class="step"><div class="phone-wrap"><div class="phone"><div class="scr"><div class="bar1"></div><div class="gh">Recientes<small>2.418 fotos</small></div><div class="grid" id="phoneGrid"></div><div class="use">Usar en Momenturies</div></div></div></div><div class="txt"><span class="n">2</span><h3>Está en tu galería</h3><p>Junto a otras dos mil. Eliges esa que siempre enseñas cuando alguien te pregunta por el viaje.</p></div></article>
+    <article class="step"><div class="img" data-bg="fotos/pdp/lugar-salon.webp"></div><div class="txt"><span class="n">3</span><h3>La ves en tu casa antes de comprar</h3><p>En el salón, encima de la cama o en el pasillo. Sola o con otras. Pruebas hasta que te convence.</p></div></article>
+    <article class="step"><div class="img" data-bg="fotos/pdp/paso-4-colgado.webp"></div><div class="txt"><span class="n">4</span><h3>A tu pared, sin herramientas</h3><p>Pegas la base, acercas el cuadro y el imán hace el resto. Sin taladro, sin polvo y sin pedirle nada a nadie.</p></div></article>
+    <article class="step"><div class="img" data-bg="fotos/pdp/paso-5-cambia-familia.webp"></div><div class="txt"><span class="n">5</span><h3>Y con el tiempo, cámbialo</h3><p>Llega otra foto favorita, cambias el sofá o te mudas. Lo despegas, lo mueves y vuelves a empezar.</p></div></article>
+    <article class="step"><div class="img" data-bg="fotos/pdp/paso-6-retira.webp"></div><div class="txt"><span class="n">6</span><h3>O retíralo, sin dejar rastro</h3><p>Separas el cuadro del imán, retiras la base despacio y la pared queda como estaba. Ni agujeros ni marcas.</p></div></article>
+  </div>
+  <div class="prog" id="prog"></div>
+</section>
+
+<!-- ═════════════════ 2 · COLGADO MAGNÉTICO ═════════════════ -->
+<section class="sec hang" id="colgado"><div class="c">
+  <div class="hang-top">
+    <div class="big"><img src="fotos/pdp/comparativa.webp" alt="Colgar un cuadro con taladro frente al colgado magnético de Momenturies" loading="lazy"/></div>
+    <div>
+      <p class="tag">Colgado magnético</p>
+      <h2 class="h2">Jubila el taladro.<br><em>Para siempre.</em></h2>
+      <p class="lead">Colgar un cuadro no debería acabar con polvo en el suelo, tres agujeros torcidos y una discusión. Cada cuadro lleva un imán premium detrás y una base adhesiva para la pared. Una vez colgado, el imán no se ve: solo tu foto.</p>
+      <div class="vs-mini">
+        <div class="bad"><h4>Lo de siempre</h4><ul><li>Taladro, tacos y nivel</li><li>Agujeros que se quedan</li><li>Moverlo = otro agujero</li><li>Prohibido en pisos de alquiler</li></ul></div>
+        <div class="good"><h4>Con imán</h4><ul><li>Colgado en 10 segundos</li><li>La pared queda intacta</li><li>Lo mueves cuando quieras</li><li>Perfecto si vives de alquiler</li></ul></div>
+      </div>
+      <p class="lead" style="font-size:15px;margin-top:18px">¿Quieres bases de más para cambiarlo de pared? <a href="colgador-iman.html" style="color:var(--terra);font-weight:700;text-decoration:none">Colgador de imán suelto →</a></p>
+    </div>
+  </div>
+  <div class="hang-steps">
+    <div><div class="im" data-bg="fotos/pdp/paso-1-protector.webp"><b>1</b></div><div class="tx"><h4>Quita el protector</h4><p>Despegas el papel de la base adhesiva.</p><span class="time">2 segundos</span></div></div>
+    <div><div class="im" data-bg="fotos/pdp/paso-2-base.webp"><b>2</b></div><div class="tx"><h4>Pega la base</h4><p>Donde quieras el cuadro. Aprietas unos segundos y listo.</p><span class="time">5 segundos</span></div></div>
+    <div><div class="im" data-bg="fotos/pdp/paso-3-acerca.webp"><b>3</b></div><div class="tx"><h4>Acerca el cuadro</h4><p>El imán va detrás. Lo notarás engancharse solo.</p><span class="time">2 segundos</span></div></div>
+    <div><div class="im" data-bg="fotos/pdp/paso-4-colgado.webp"><b>4</b></div><div class="tx"><h4>Ya está colgado</h4><p>Lo enderezas con la mano. El imán queda oculto detrás.</p><span class="time">1 segundo</span></div></div>
+    <div><div class="im" data-bg="fotos/pdp/paso-5-cambia.webp"><b>↻</b></div><div class="tx"><h4>Cámbialo cuando quieras</h4><p>Lo despegas del imán y lo pones en otra base. Sin rastro.</p><span class="time">Siempre que quieras</span></div></div>
+  </div>
+</div></section>
+
+<!-- ═════════════════ 3 · EN TU CASA ═════════════════ -->
+<section class="sec" id="casa"><div class="c">
+  <div class="center"><p class="tag">Míralo antes de comprar</p><h2 class="h2">Así queda <em>en tu casa</em>.</h2><p class="lead"><span class="solo-pc">Elige una estancia. En el editor haces lo mismo con tus fotos: las ves colgadas, a tamaño real, antes de pagar.</span><span class="solo-movil lead-1l">Desde el editor ves cómo queda antes de comprar</span></p></div>
+  <div class="rooms-tabs" id="roomTabs" style="justify-content:center"></div>
+  <div class="room-view">
+    <div class="big" id="roomBig"></div>
+    <div class="room-side">
+      <h3 id="roomTit"></h3>
+      <p id="roomTxt"></p>
+      <div class="tip" id="roomTip"></div>
+      <div class="room-gap"></div>
+      <a class="btn" href="cuadro.html" data-photo-pick>📷 Probar con mis fotos →</a>
+    </div>
+  </div>
+  <div class="room-strip" id="roomStrip"></div>
+</div></section>
+
+<!-- ═════════════════ 4 · COMBINACIONES ═════════════════ -->
+<section class="sec combos" id="combinaciones"><div class="c">
+  <div class="center"><p class="tag">Míralo antes de comprar</p><h2 class="h2">Tus fotos, <em>en composición</em>.</h2><p class="lead">Elige tu combinación favorita</p></div>
+  <div class="combo-grid" id="comboGrid"></div>
+  <div class="center combos-mas"><a class="btn ghost" href="paredes.html">Ver las +60 composiciones →</a></div>
+</div></section>
+
+<!-- ═════════════════ 5 · ALUMINIO VS TRADICIONAL ═════════════════ -->
+<section class="sec" id="vs"><div class="c">
+  <div class="center"><p class="tag">La diferencia</p><h2 class="h2">No es un póster con marco.<br><em>Es aluminio HD.</em></h2><p class="lead">La tinta va directa sobre el metal: más color, más brillo y sin marco ni cristal. Toca los puntos.</p></div>
+  <div class="al-foto"><img src="fotos/metal-vs-marco.webp" alt="Cuadro de aluminio frente a una foto enmarcada" loading="lazy"/>
+    <button type="button" class="pt" style="left:22%;top:42%" data-t="Un cuadro que dura mucho más|Aluminio rígido, resistente y duradero.">1</button>
+    <button type="button" class="pt" style="left:30%;top:66%" data-t="Acabado en alta definición HD|Colores más vivos, nítido y con efecto reflejo.">2</button>
+    <button type="button" class="pt" style="left:75%;top:40%" data-t="Pared destrozada|Tu pared llena de agujeros. Cuélgalo sin daños.">3</button>
+    <button type="button" class="pt" style="left:84%;top:66%" data-t="Sobrecoste del marco|Pagas de más y encima el papel se estropea con facilidad.">4</button>
+    <div class="globo"><b></b><span></span></div>
+  </div>
+  <details class="al-vs">
+    <summary><span>Cuadro metálico HD frente a póster tradicional</span><em>Ver la comparativa</em></summary>
+    <div class="al-tabla" role="table" aria-label="Cuadro metálico HD frente a póster tradicional">
+      <div class="al-fila al-cab" role="row"><span role="columnheader">Cuadro metálico HD</span><span role="columnheader">Póster tradicional</span></div>
+      <div class="al-fila" role="row"><span class="si" role="cell">Aluminio rígido, <em>premium y resistente</em></span><span class="no" role="cell">Material <em>frágil y menos duradero</em></span></div>
+      <div class="al-fila" role="row"><span class="si" role="cell"><em>Alta definición HD</em>: brillo, nitidez y efecto reflejo</span><span class="no" role="cell"><em>Peor calidad visual</em> y muy variable</span></div>
+      <div class="al-fila" role="row"><span class="si" role="cell">Ultra resistente, pensado para <em>durar</em></span><span class="no" role="cell"><em>Se arruga, dobla y estropea</em> con facilidad</span></div>
+      <div class="al-fila" role="row"><span class="si" role="cell"><em>100 % impermeable</em>: resiste la humedad</span><span class="no" role="cell"><em>Mala resistencia</em> a golpes y humedad</span></div>
+      <div class="al-fila" role="row"><span class="si" role="cell"><em>Fácil de limpiar</em> y conservar</span><span class="no" role="cell"><em>Mantenimiento</em> delicado y constante</span></div>
+      <div class="al-fila" role="row"><span class="si" role="cell"><em>No necesita marco</em> para lucir</span><span class="no" role="cell"><em>Necesita marco</em>, con su coste añadido</span></div>
+      <div class="al-fila" role="row"><span class="si" role="cell">Imán <em>sin daños en la pared</em> e intercambiable</span><span class="no" role="cell">Acabado <em>básico y común</em></span></div>
+      <div class="al-fila" role="row"><span class="si" role="cell">Regalo <em>original y memorable</em></span><span class="no" role="cell">Regalo muy visto, <em>poco original</em></span></div>
+    </div>
+  </details>
+</div></section>
+
+<!-- ═════════════════ 6 · VENTAJAS ═════════════════ -->
+<section class="sec adv" id="ventajas"><div class="c">
+  <div class="center"><p class="tag">Por qué aluminio</p><h2 class="h2">Hecho para <em>durar</em>.<br>Pensado para moverse.</h2></div>
+  <div class="adv-grid">
+    <div class="adv-col l">
+      <div class="adv-it"><span class="ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#1a120a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><div><h4>Alta definición HD</h4><p>Colores intensos, brillo, profundidad, contraste y efecto premium.</p></div></div>
+      <div class="adv-it"><span class="ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#1a120a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="m12 3 2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z"/></svg></span><div><h4>Intercambiable</h4><p>Intercambia tus diseños y muévelo sin daños en la pared.</p></div></div>
+      <div class="adv-it"><span class="ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#1a120a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3h12l3 6-9 12L3 9z"/><path d="M3 9h18M9 3l3 18M15 3l-3 18"/></svg></span><div><h4>Ultra resistente</h4><p>Aluminio sólido y compacto, sin rasgaduras, 100 % impermeable.</p></div></div>
+    </div>
+    <div class="float"><div class="scene"><div class="print"><div class="face" data-bg="fotos/stock/1474552226712-620x877.webp"></div><i class="edge r"></i><i class="edge l"></i></div><div class="glow"></div></div></div>
+    <div class="adv-col">
+      <div class="adv-it"><span class="ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#1a120a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></span><div><h4>Visualización en tiempo real</h4><p>Ves los cambios al instante mientras diseñas.</p></div></div>
+      <div class="adv-it"><span class="ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#1a120a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3v9a6 6 0 0 0 12 0V3h-4v9a2 2 0 0 1-4 0V3z"/><path d="M6 7h4M14 7h4"/></svg></span><div><h4>Colgado magnético</h4><p>Sin taladro ni agujeros: se engancha solo en 10 segundos y el imán no se ve.</p></div></div>
+      <div class="adv-it"><span class="ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#1a120a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"/></svg></span><div><h4>Dedicatoria por detrás</h4><p>Unas palabras impresas en el dorso, gratis. Para quien lo descuelgue.</p></div></div>
+    </div>
+  </div>
+  <div class="center" style="margin-top:46px"><a class="btn w" href="#comprar">Elegir el mío →</a></div>
+</div></section>
+
+<!-- ═════════════════ 9 · FAQ ═════════════════ -->
+<section class="sec" id="faq"><div class="c faq-wrap">
+  <div>
+    <p class="tag">Preguntas frecuentes</p><h2 class="h2">Todo lo que nos <em>preguntan</em>.</h2>
+    <p class="lead">Y si te queda alguna duda, escríbenos: contestamos personas, no robots.</p>
+    <div class="faq-cats" id="faqCats"></div>
+    <div class="help"><b>¿Hablamos?</b><p>Escríbenos a <a href="mailto:info@momenturies.com">info@momenturies.com</a> o desde <a href="contacto.html">contacto</a>.</p></div>
+  </div>
+  <div class="faq" id="faqList"></div>
+</div></section>
+
+<section class="sec final"><div class="c">
+  <h2 class="h2">Esa foto merece salir del móvil.</h2>
+  <p class="lead">Súbela, mírala en tu pared y decide. Sin compromiso hasta que pagas.</p>
+  <div class="btns"><a class="btn w" href="cuadro.html" data-photo-pick>📷 Subir mi foto →</a><a class="btn ghost" style="color:#fff;border-color:rgba(255,255,255,.5)" href="paredes.html">Diseñar una pared</a></div>
+</div></section>
+
+<footer><div class="c"><div><a href="nosotros.html">Nosotros</a><a href="contacto.html">Contacto</a><a href="terminos.html">Términos</a><a href="privacidad.html">Privacidad</a><a href="cookies.html">Cookies</a><a href="https://www.instagram.com/momenturies.official/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/people/Momenturies/61596238460014/" target="_blank" rel="noopener">Facebook</a></div><div>© 2026 Momenturies</div></div></footer>
+
+<dialog class="tam-pop" id="tamPop" aria-labelledby="tamPopTit">
+  <div class="tam-cab"><h2 id="tamPopTit">Tamaños y precios</h2><button type="button" id="tamCerrar" aria-label="Cerrar">×</button></div>
+  <div data-tam></div>
+  <p class="tam-nota">Para elegir el tuyo, dale a <b>Diseña tu pared</b>.</p>
+  <a class="btn cta-main" href="cuadro.html">Diseña tu pared →</a>
+</dialog>
+
+<div class="sticky" id="sticky"><div class="t"><span id="stTit">1 cuadro</span><b id="stPr">29,99 €</b></div><a class="btn" id="stCta" href="cuadro.html">Diseña tu pared →</a></div>
+
+<script>
+/* ── interruptor de reseñas: false = se marcan como «Ejemplo» ── */
+const RESENAS_REALES = false;
+if(RESENAS_REALES) document.body.classList.add('resenas-reales');
+
+const eur = n => n.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' €';
+const $ = s => document.querySelector(s);
+
+/* ═════ GALERÍA ═════ */
+/* 4-nov: orden de Aitor (producto → móvil → calidad → colgado → regalo → pared).
+   txt:true = la imagen ya lleva su texto, sin etiqueta encima */
+const GAL = [
+  /* 1-dic (Aitor): orden según lo que piensa quien llega del anuncio (qué es → cómo es → para quién → cómo se cuelga →
+     cómo se elige → por qué metal → regalo → casa). Fuera el 3D. Cada foto lleva debajo su frase (cap), misma letra para todas */
+  {img:'fotos/pdp/gen-colgado-segundos-v2.webp', pos:'center 12%', cap:'Tu foto favorita impresa en metal HD, colgada con un imán en segundos.'},
+  {t:'esc', thumb:'fotos/pdp/escena-colgado-cuadro.webp', src:'colgador-scene.html?colgador=iman-pared&poster=fotos/stock/1474552226712-600x800.webp', cap:'Aluminio de 1 mm con acabado brillo: colores vivos y reflejo de galería.'},
+  {img:'fotos/pdp/gen-dedicatoria-delante-detras.webp', cap:'Por delante, vuestra foto; por detrás, tu dedicatoria. Un regalo que se entiende solo.'},
+  {img:'fotos/pdp/gen-pared-en-familia.webp', cap:'Dale vida a vuestro hogar: colgad juntos los momentos que más queréis.'},
+  {img:'fotos/pdp/gen-colgado-tradicional-vs-iman.webp', cap:'Olvídate del taladro: con el imán se cuelga sin herramientas y sin agujeros.'},
+  {img:'fotos/pdp/gen-momento-movil-pared-v2.webp', cap:'Del momento al móvil y del móvil a tu pared: lo ves antes de pedirlo.'},
+  {img:'fotos/pdp/gen-elige-donde-colgarlo.webp', cap:'Salón, cocina, dormitorio o escritorio: mira cómo queda en cada rincón.'},
+  {img:'fotos/pdp/gen-elige-combinacion.webp', cap:'Una, tres o seis fotos: prueba combinaciones y quédate con tu favorita.'},
+  {img:'fotos/pdp/gen-metal-para-siempre.webp', cap:'El papel se dobla y se gasta; en metal, tu recuerdo dura para siempre.'},
+  {img:'fotos/pdp/gen-metal-vs-tradicional.webp', cap:'La misma emoción que un póster, con colores que no se apagan y sin cristal.'},
+  {img:'fotos/pdp/gen-paso-a-paso-colgado.webp', cap:'Pega la base, acerca el cuadro y listo. Así de fácil se cuelga y se quita.'},
+  {img:'fotos/pdp/gen-mueve-intercambia.webp', cap:'¿Te apetece otra foto? Intercámbialas cuando quieras, sin volver a colgar nada.'},
+  {img:'fotos/pdp/gen-quita-sin-danos.webp', cap:'Al retirarlo, la pared queda como estaba: sin agujeros ni marcas.'},
+  {img:'fotos/pdp/gen-sin-marco-sin-cristal.webp', cap:'Sin marco ni cristal: más ligero, más moderno y sin nada que se rompa.'},
+  {img:'fotos/pdp/gen-fotos-no-son-para-el-carrete-v2.webp', cap:'Vuestras fotos no son para el carrete: sácalas del móvil y vívelas cada día.'},
+  {img:'fotos/pdp/gen-regalo-cajon.webp', cap:'El regalo que no acaba en un cajón: se cuelga y se disfruta cada día.'},
+  {img:'fotos/pdp/gen-tu-casa-decide-v2.webp', cap:'Tu casa, llena de vida: empieza cada día rodeado de los tuyos.'},
+  {img:'fotos/pdp/gen-casita-con-historia.webp', cap:'Una casa bonita pero vacía, o una casa con vuestra historia. Tú eliges.'},
+];
+const slides = $('#slides'), thumbs = $('#thumbs');
+GAL.forEach((g,i) => {
+  const s = document.createElement('div');
+  if(g.t === 'esc'){ s.className = 'slide v3d esc'; s.innerHTML = `<iframe class="esc-f" data-src="${g.src}" title="${g.cap}"></iframe>`; }
+  else if(g.t === '3d'){
+    s.className = 'slide v3d'; s.id = 'v3d';
+    s.innerHTML = `<div class="v3d-ph"></div><iframe id="vis3d" data-src="visor.html?p=metal&img=fotos/stock/1474552226712-600x800.webp&ded=Para%20ti%2C%20siempre" title="Vista 3D del producto"></iframe><span class="hint">↔ Arrastra para girarlo</span><button type="button" class="flip" id="flip">Ver el dorso con dedicatoria</button>`;
+  } else {
+    /* 21-nov: solo las primeras fotos se piden al entrar; el resto, al terminar de cargar la página o al acercarse
+       (antes el móvil bajaba las 10, ~1,6 MB, a la vez que lo que se ve) */
+    /* 22-nov: data-foto y no data-bg: lazy-bg.js también vigila data-bg y, cuando ponFoto ya lo había quitado,
+       pintaba url(null) y la foto grande salía en gris al pulsar la miniatura */
+    /* 29-nov: al entrar solo la primera (precargada arriba); la 4.ª, que también se pedía, va con las demás al terminar */
+    s.className = 'slide'; if(i === 0) s.style.backgroundImage = `url(${g.img})`; else s.dataset.foto = g.img;
+    if(g.pos) s.style.backgroundPosition = g.pos;
+    s.setAttribute('role','img'); s.setAttribute('aria-label', g.cap);
+  }
+  slides.appendChild(s);
+  const b = document.createElement('button'); b.type = 'button';
+  /* miniatura de 240 px (fotos/pdp/mini/, misma foto recortada igual que el botón): antes era la foto grande entera */
+  const mini = `url(${g.thumb || g.img.replace('fotos/pdp/', 'fotos/pdp/mini/')})`; if(i < 6) b.style.backgroundImage = mini; else b.dataset.mini = mini; b.setAttribute('aria-label', g.cap);   // 29-nov: las que no se ven, al terminar
+  if(g.t === '3d' || g.t === 'esc') b.innerHTML = `<span class="t3d">${g.t === '3d' ? '3D' : 'ESCENA'}</span>`;
+  b.onclick = () => goSlide(i);
+  thumbs.appendChild(b);
+});
+let cur = 0;
+const ponFoto = j => { const s = slides.children[j]; if(s && s.dataset.foto){ s.style.backgroundImage = `url(${s.dataset.foto})`; delete s.dataset.foto; } };
+const ponTodas = () => { [...slides.children].forEach((s, j) => ponFoto(j)); [...thumbs.children].forEach(b => { if(b.dataset.mini){ b.style.backgroundImage = b.dataset.mini; delete b.dataset.mini; } }); };
+if(document.readyState === 'complete') setTimeout(ponTodas, 0); else addEventListener('load', ponTodas, { once:true });
+function goSlide(i){ ponFoto((i + GAL.length) % GAL.length); i = (i + GAL.length) % GAL.length; slides.scrollTo({left: i * slides.clientWidth}); }
+function markSlide(){
+  if(Math.round(slides.scrollLeft / slides.clientWidth) === GAL.findIndex(g => g.t === 'esc')){ const e = document.querySelector('.esc-f'); if(e && !e.src) e.src = e.dataset.src; }
+  cur = Math.round(slides.scrollLeft / slides.clientWidth);
+  ponFoto(cur); ponFoto(cur + 1); ponFoto(cur + 2);
+  [...thumbs.children].forEach((b,j) => b.classList.toggle('on', j === cur));
+  $('#count').textContent = (cur + 1) + ' / ' + GAL.length;
+  if(GAL[cur]) $('#gcap').textContent = GAL[cur].cap;   // 1-dic: frase debajo de la foto
+  /* mueve solo la tira de miniaturas (scrollIntoView arrastraría también la página) */
+  const on = thumbs.children[cur];
+  if(on && cur !== markSlide.last){ markSlide.last = cur; const vert = thumbs.scrollHeight > thumbs.clientHeight + 2;
+    if(vert) thumbs.scrollTo({top: on.offsetTop - thumbs.clientHeight / 2 + on.offsetHeight / 2, behavior:'smooth'});
+    else thumbs.scrollTo({left: on.offsetLeft - thumbs.clientWidth / 2 + on.offsetWidth / 2, behavior:'smooth'}); }
+}
+slides.addEventListener('scroll', () => requestAnimationFrame(markSlide));
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => goSlide(cur + +b.dataset.go));
+markSlide.last = 0; markSlide();
+
+const FLIP = 'Ver el dorso con dedicatoria';
+/* visor 3D: el motor real del editor (visor.html).
+   21-nov: antes se cargaba nada más terminar la página (1,3 MB de código y el 3D dibujándose sin parar) aunque el cliente
+   no hiciera nada. Ahora se ve la imagen fija de la pieza y el visor se carga en cuanto el cliente hace algo (mover el
+   ratón, tocar, desplazarse, teclear); al estar listo, sustituye a la imagen en la misma posición */
+(function(){
+  const box = $('#v3d'), f = $('#vis3d'); if(!box) return;
+  const EV = ['pointerdown','pointermove','touchstart','scroll','wheel','keydown'];
+  const carga = () => { EV.forEach(ev => removeEventListener(ev, carga, true)); if(!f.src) f.src = f.dataset.src; };
+  EV.forEach(ev => addEventListener(ev, carga, { capture:true, passive:true }));
+  let fuera = false, back = false, girarAlLlegar = false;
+  const manda = m => f.contentWindow && f.contentWindow.postMessage(m, location.origin);
+  addEventListener('message', e => {
+    if(e.origin !== location.origin || !e.data || e.data.visor !== 'listo') return;
+    box.classList.add('listo');
+    if(fuera) manda({ visor:'pausa', on:true });          // si ya se ha ido de la pantalla, que no gire de fondo
+    if(girarAlLlegar){ girarAlLlegar = false; manda({ visor:'girar' }); }
+  });
+  new IntersectionObserver(c => { fuera = !c[0].isIntersecting; manda({ visor:'pausa', on:fuera }); }, { threshold:.1 }).observe(box);
+  $('#flip').onclick = () => {
+    back = !back; $('#flip').textContent = back ? 'Ver la foto' : FLIP;
+    if(box.classList.contains('listo')) manda({ visor:'girar' }); else { girarAlLlegar = !girarAlLlegar; carga(); }
+  };
+})();
+
+/* cupón de prueba: copiar al tocar */
+/* Cupón: ya no hay código fijo. Te apuntas (consent.js da de alta en Klaviyo con el formulario «lanzamiento», doble confirmación)
+   y el correo de bienvenida trae un código personal HOLA-XXXXXX de un solo uso. */
+$('#cupon').onclick = () => { $('#cupForm').hidden = false; $('#cupForm input').focus(); };
+$('#cupForm').addEventListener('submit', e => { e.preventDefault(); $('#cupForm').hidden = true; $('#cupon').closest('.coupon').hidden = true; $('#cupOk').hidden = false; });
+
+/* ═════ VENTAJAS: de 4 en 4 ═════ */
+(function(){
+  const u = $('#bul4'), pag = $('#bulPag'), bs = [...document.querySelectorAll('.bul-nav button')]; if(!u) return;
+  const pinta = () => { const n = Math.max(1, Math.round(u.scrollWidth / u.clientWidth)), p = Math.round(u.scrollLeft / u.clientWidth); pag.textContent = `${p + 1} / ${n}`; bs[0].disabled = p === 0; bs[1].disabled = p >= n - 1; };
+  bs.forEach(b => b.onclick = () => u.scrollBy({ left:+b.dataset.d * u.clientWidth, behavior:'smooth' }));
+  u.addEventListener('scroll', pinta, { passive:true }); addEventListener('resize', pinta); pinta();
+})();
+/* 30-nov (Aitor): en móvil el cupón del −10 % va arriba del todo, antes de las fotos */
+(function(){ if(!matchMedia('(max-width:980px)').matches) return; const g = document.querySelector('.buy .gal'), c = $('#cupon') && $('#cupon').closest('.coupon'); if(!g || !c) return; const w = document.createElement('div'); w.className = 'cup-top'; [c, $('#cupForm'), $('#cupOk')].forEach(x => x && w.appendChild(x)); g.parentNode.insertBefore(w, g); })();
+
+/* ═════ PACKS ═════
+   Precios = suma de las tallas del conjunto × descuento por cantidad (PACK_TIERS de editor.js:
+   2 → -10 %, 3 → -15 %, 4 o más → -20 %; 1-dic). Composiciones de paredes.js con existencias.
+   Para el pack de 10: hoy todas las paredes de 10 están agotadas en Brildor (sale el de 9). */
+const TIERS = [{n:4,pct:20},{n:3,pct:15},{n:2,pct:10}];
+const pct = n => (TIERS.find(t => n >= t.n) || {pct:0}).pct;
+const KM = 29.99; // 4-nov: la referencia de precios y fotos es el clásico M, 21×29,7
+/* 27-nov (Aitor): tres tamaños del clásico para comparar; mismas composiciones en todos. Precios de FORMATS (editor.js) */
+const TALLAS = [
+  {k:'S', d:'10×15 cm', unit:19.99},
+  {k:'M', d:'21×29,7 cm', unit:KM, best:true},
+  {k:'XL', d:'30,5×43,1 cm', unit:59.99},
+];
+let talla = null;
+const PACKS = [
+  {id:'1', n:1, sub:'Tu foto favorita, sola', price:KM, href:'cuadro.html', img:'fotos/pdp/pack-UNO-cerca.webp', alt:'fotos/pdp/pack-UNO-casa.webp', cta:'Sube tu foto →'},
+  {id:'W83', n:2, name:'Dos clásicos', gross:2*KM, href:'cuadro.html?pared=W83', img:'fotos/pdp/pack-W83-cerca.webp', alt:'fotos/pdp/pack-W83-casa.webp'},
+  {id:'W84', n:3, name:'Tres clásicos', gross:3*KM, href:'cuadro.html?pared=W84', img:'fotos/pdp/pack-W84-cerca.webp', alt:'fotos/pdp/pack-W84-casa.webp'},
+  {id:'W85', n:4, name:'Cuatro en fila', gross:4*KM, href:'cuadro.html?pared=W85', img:'fotos/pdp/pack-W85-cerca.webp', alt:'fotos/pdp/pack-W85-casa.webp', badge:'Mejor precio', terra:true},
+];
+PACKS.forEach(p => p.tit = p.n + (p.n > 1 ? ' cuadros' : ' cuadro'));
+PACKS.forEach(p => { p.base = p.href; });
+/* precios y enlaces del tamaño elegido (la talla viaja al personalizador con &talla=) */
+function ponTalla(t){
+  PACKS.forEach(p => {
+    p.gross = p.n > 1 ? p.n * t.unit : 0;
+    if(p.gross){ p.pct = pct(p.n); p.price = Math.round(p.gross * (100 - p.pct)) / 100; p.save = Math.round((p.gross - p.price) * 100) / 100; p.cta = 'Diseña tu pared →'; }
+    else { p.price = t.unit; }
+    p.href = t.k === 'M' || p.n === 1 ? p.base : p.base + '&talla=' + t.k;
+  });
+}
+const tallasEl = $('#tallas');
+function renderTallas(){
+  tallasEl.innerHTML = TALLAS.map(t => `
+    <button type="button" class="talla ${talla && t.k === talla.k ? 'on' : ''}" data-k="${t.k}" aria-pressed="${!!(talla && t.k === talla.k)}">
+      ${t.best ? '<span class="bs">Best selling</span>' : ''}
+      <b>${t.k}</b><span class="med">${t.d}</span><span class="des">desde <strong>${eur(t.unit)}</strong></span>
+    </button>`).join('');
+}
+tallasEl.addEventListener('click', e => {
+  const b = e.target.closest('.talla'); if(!b) return;
+  talla = TALLAS.find(t => t.k === b.dataset.k); ponTalla(talla); sel = null;
+  $('#packsRef').textContent = `Precios del tamaño ${talla.k} (${talla.d}), con las mismas composiciones`;
+  $('#packsWrap').hidden = false; renderTallas(); renderPacks();
+  $('#stTit').textContent = `1 cuadro · ${talla.k}`; $('#stPr').textContent = eur(talla.unit);
+});
+ponTalla(TALLAS[1]); renderTallas();
+const packsEl = $('#packs');
+/* 21-nov: no se preselecciona nada; sin elegir, los botones abren el personalizador con 1 cuadro */
+let sel = null;
+function renderPacks(){
+  /* 3-nov: cada opción en una línea (n.º de cuadros + «colgado magnético incluido» en pequeño);
+     al elegirla se despliega con su composición en una casa y de cerca */
+  packsEl.innerHTML = PACKS.map(p => `
+    <div class="opt ${p.id === sel ? 'on' : ''}" data-id="${p.id}" role="radio" aria-checked="${p.id === sel}" tabindex="0">
+      ${p.badge ? `<span class="badge ${p.terra ? 'terra' : ''}">${p.badge}</span>` : ''}
+      <div class="row">
+        <span class="rad"></span>
+        <div class="tit">${p.tit}${p.pct ? `<span class="pill">-${p.pct} %</span>` : ''}${p.save ? `<small class="ahorra">Ahorras ${eur(p.save)}</small>` : ''}<small class="iman">🧲 Imán incluido gratis</small></div>
+        <div class="pr"><b>${eur(p.price)}</b>${p.gross ? `<s>${eur(p.gross)}</s>` : ''}</div>
+      </div>
+      <div class="more">
+        <a class="btn cta-arriba" href="${p.href}">${p.cta}</a>
+        <div class="prev">
+          <div class="pic casa" style="background-image:url(${p.alt})"></div><div class="sw"><button type="button" class="on" data-img="${p.alt}" data-casa="1">En una casa</button><button type="button" data-img="${p.img}">${p.n > 1 ? 'La composición' : 'De cerca'}</button></div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function choose(id){
+  sel = id; renderPacks();
+  const p = PACKS.find(x => x.id === id);
+  $('#stTit').textContent = (p.n > 1 ? `${p.n} cuadros · ${p.name}` : '1 cuadro') + (talla ? ` · ${talla.k}` : '');
+  $('#stPr').textContent = eur(p.price);
+  $('#stCta').href = p.href; $('#stCta').textContent = p.cta;
+  $('#ctaMain').href = p.href;
+}
+packsEl.addEventListener('click', e => {
+  const sw = e.target.closest('.sw button');
+  if(sw){ e.stopPropagation(); const pic = sw.closest('.prev').querySelector('.pic'); pic.style.backgroundImage = `url(${sw.dataset.img})`; pic.classList.toggle('casa', !!sw.dataset.casa); sw.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === sw)); return; }
+  const o = e.target.closest('.opt'); if(o && o.dataset.id !== sel) choose(o.dataset.id);
+});
+packsEl.addEventListener('keydown', e => { const o = e.target.closest('.opt'); if(o && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); choose(o.dataset.id); } });
+renderPacks();
+/* 27-nov (Aitor): al entrar, M (el más vendido) ya elegido y con sus ofertas abiertas */
+tallasEl.querySelector('.talla[data-k="M"]').click();
+
+/* barra fija: aparece cuando las ofertas se salen de la pantalla */
+new IntersectionObserver(([en]) => $('#sticky').classList.toggle('show', !en.isIntersecting && en.boundingClientRect.top < 0)).observe(tallasEl);
+
+/* ═════ TAMAÑOS Y PRECIOS ═════
+   Copia a mano de FORMATS en editor.js: si cambia un precio o una medida, cambiarlo también aquí. */
+const TAMANOS = [
+  ['Cuadrado', [{k:'S',d:'10×10',price:14.99},{k:'M',d:'15×15',price:24.99},{k:'ML',d:'20×20',price:29.99},{k:'L',d:'30×30',price:54.99}]],
+  ['Clásico', [{k:'S',d:'10×15',price:19.99},{k:'M',d:'21×29,7',price:29.99},{k:'L',d:'25,5×36',price:44.99},{k:'XL',d:'30,5×43,1',price:59.99}]],
+  ['Retrato', [{k:'S',d:'12×16',price:19.99},{k:'M',d:'18×24',price:29.99},{k:'L',d:'24×32',price:44.99},{k:'XL',d:'30×40',price:54.99}]],
+];
+const tamHtml = '<table class="tam"><thead><tr><th>Tamaño</th><th>Medida</th><th>Precio</th></tr></thead>'
+  + TAMANOS.map(([f, ss]) => `<tbody><tr class="f"><th colspan="3" scope="colgroup">${f}</th></tr>` + ss.map(s => `<tr><td>${s.k}</td><td>${s.d} cm</td><td>${eur(s.price)}</td></tr>`).join('') + '</tbody>').join('')
+  + '</table><p class="tam-iva">IVA e imán incluidos en todos los precios.</p>';
+document.querySelectorAll('[data-tam]').forEach(el => el.innerHTML = tamHtml);
+(function(){
+  const pop = $('#tamPop');
+  $('#tamAbrir').addEventListener('click', () => pop.showModal());
+  $('#tamCerrar').addEventListener('click', () => pop.close());
+  pop.addEventListener('click', e => { if(e.target === pop) pop.close(); });
+})();
+
+/* ═════ DEL RECUERDO A TU PARED ═════ */
+const PG = ['1438761681033','1474552226712','1491013516836','1499714608240','1502759683299','1507003211169','1518568814500','1519689373023','1529156069898','1544005313','1555685812'];
+/* 6-dic: las 12 miniaturas del móvil dibujado (~170 KB) van con data-bg (lazy-bg.js las pide al acercarse): antes se pedían
+   nada más abrir y competían con la primera foto en móvil */
+$('#phoneGrid').innerHTML = PG.slice(0,4).map(f => `<i data-bg="fotos/stock/${f}-160x160.webp"></i>`).join('')
+  + `<i class="sel" data-bg="fotos/stock/ss-Z59RZ5SREK-960x640.webp"></i>`
+  + PG.slice(4).concat(PG.slice(0,4)).map(f => `<i data-bg="fotos/stock/${f}-160x160.webp"></i>`).join('');
+(function(){
+  const row = $('#steps'), prog = $('#prog'), n = row.children.length;
+  prog.innerHTML = Array.from({length:n}, () => '<i></i>').join('');
+  let i = 0, timer = null, user = false;
+  const stepW = () => row.children[1].offsetLeft - row.children[0].offsetLeft;
+  const mark = () => [...prog.children].forEach((d,j) => { d.className = j < i ? 'done' : j === i ? 'on' : ''; });
+  const go = k => { i = (k + n) % n; row.scrollTo({left: i * stepW()}); mark(); };
+  const play = () => { clearInterval(timer); if(!user) timer = setInterval(() => go(i + 1), 5000); };
+  document.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { user = true; clearInterval(timer); go(i + +b.dataset.st); });
+  [...prog.children].forEach((d,j) => d.onclick = () => { user = true; clearInterval(timer); go(j); });
+  row.addEventListener('pointerdown', () => { user = true; clearInterval(timer); });
+  row.addEventListener('scroll', () => { const k = Math.round(row.scrollLeft / stepW()); if(k !== i){ i = k; mark(); } });
+  new IntersectionObserver(([en]) => { if(en.isIntersecting){ mark(); play(); } else clearInterval(timer); }, {threshold:.4}).observe(row);
+})();
+
+/* ═════ EN TU CASA ═════ */
+const ROOMS = [
+  ['salon','Salón','El salón, encima del sofá','Es la pared que más se mira de la casa. Una fila de cuadros grandes encima del sofá llena el hueco sin recargar.','<b>Truco:</b> deja unos 20-25 cm entre el respaldo del sofá y el borde de abajo de los cuadros.'],
+  ['dormitorio','Dormitorio','Encima del cabecero','Lo primero que ves al despertarte. Tres fotos en fila, con colores suaves, quedan de maravilla.','<b>Truco:</b> que el conjunto no sea más ancho que el cabecero; queda más ordenado.'],
+  ['comedor','Comedor','En la pared del comedor','Donde se juntan las comidas largas y las sobremesas. Fotos de familia y de viajes para que salgan solas las historias.','<b>Truco:</b> centra el conjunto con el aparador o la mesa, no con la pared.'],
+  ['cocina','Cocina','En la cocina, sin miedo al vapor','El aluminio no se ondula con la humedad, así que la cocina deja de ser zona prohibida para las fotos.','<b>Truco:</b> lejos del fuego directo, y se limpia con un paño húmedo.'],
+  ['pasillo','Pasillo','Un pasillo que deja de ser de paso','Una fila de cuadros convierte el pasillo en una pequeña galería. Ideal para contar un viaje en orden.','<b>Truco:</b> cuadros a la altura de los ojos (unos 150 cm al centro) y del mismo tamaño.'],
+  ['escalera','Escalera','Junto a la escalera','La pared de la escalera es enorme y casi siempre está vacía. Una cuadrícula de seis la llena con estilo.','<b>Truco:</b> con imán, recolocarlos hasta que queden perfectos es cuestión de segundos.'],
+  ['recibidor','Recibidor','El recibidor, lo primero al llegar','Lo que ve quien entra por la puerta. Unas fotos sobre el mueble de la entrada dicen mucho de una casa.','<b>Truco:</b> que el conjunto no sea más ancho que el mueble.'],
+  ['despacho','Despacho','En el despacho o el rincón de trabajo','Para las horas delante del ordenador: esa foto que te recuerda por qué trabajas tanto.','<b>Truco:</b> uno grande y dos pequeños encima de la mesa queda limpio y no distrae.'],
+  ['terraza','Terraza','En la terraza cubierta','Aguanta la humedad y no se ondula, así que también puede vivir fuera, en una terraza o un porche cubiertos.','<b>Truco:</b> evita el sol directo todo el día y la lluvia; bajo techo, perfecto.'],
+];
+(function(){
+  const tabs = $('#roomTabs'), strip = $('#roomStrip');
+  tabs.innerHTML = ROOMS.map((r,i) => `<button type="button" data-i="${i}">${r[1]}</button>`).join('');
+  /* 21-nov: miniaturas de 240 px (antes, las 9 fotos grandes, ~1,5 MB, al entrar en la ficha) */
+  strip.innerHTML = ROOMS.map((r,i) => `<button type="button" data-i="${i}" style="background-image:url(fotos/pdp/mini/lugar-${r[0]}.webp)" aria-label="${r[1]}"></button>`).join('');
+  const show = i => { const r = ROOMS[i]; $('#roomBig').style.backgroundImage = `url(fotos/pdp/lugar-${r[0]}.jpg)`; $('#roomTit').textContent = r[2]; $('#roomTxt').textContent = r[3]; $('#roomTip').innerHTML = r[4];
+    [tabs, strip].forEach(el => [...el.children].forEach((b,j) => b.classList.toggle('on', j === i))); };
+  [tabs, strip].forEach(el => el.addEventListener('click', e => { const b = e.target.closest('button'); if(b) show(+b.dataset.i); }));
+  /* la foto grande, cuando la sección se acerca a la pantalla (está muy abajo) */
+  show(0);
+  const big = $('#roomBig'), foto = big.style.backgroundImage; big.style.backgroundImage = '';
+  const poner = () => { if(!big.style.backgroundImage) big.style.backgroundImage = foto; };
+  if('IntersectionObserver' in window){ const io = new IntersectionObserver(es => { if(es[0].isIntersecting){ poner(); io.disconnect(); } }, { rootMargin:'1200px 0px' }); io.observe(big); }
+  else poner();
+})();
+
+/* ═════ COMBINACIONES ═════ */
+const COMBOS = [
+  ['W63',3,'Tres cuadrados'], ['W58',3,'Uno grande y dos'], ['W22',3,'Tres grandes en fila'],
+  ['W28',4,'Cuatro en fila'], ['W27',4,'Los cuatro perfectos'], ['W56',4,'Dos y dos cruzados'],
+  ['W47',5,'Momentos dorados'], ['W31',6,'Seis cuadrados'], ['W39',7,'Galería de siete'],
+  ['W42',8,'Ocho en dos filas'], ['W53',9,'Nueve momentos'],
+];
+$('#comboGrid').innerHTML = COMBOS.map(([w,n,name],i) => `
+  <a href="cuadro.html?pared=${w}" >
+    <div class="im" data-bg="fotos/pdp/combo-${w}.webp"><span class="n">${n} cuadros · ${n >= 4 ? '-20 %' : '-15 %'}</span></div>
+    <div class="tx"><div><b>${name}</b><small>Ábrela en el editor</small></div><span>Probar →</span></div>
+  </a>`).join('');
+
+/* ═════ LA DIFERENCIA: los puntos de la foto abren su globo (igual que la portada) ═════ */
+(function(){
+  const r = document.querySelector('#vs .al-foto'); if(!r) return;
+  const g = r.querySelector('.globo'), pts = [...r.querySelectorAll('.pt')];
+  const movil = matchMedia('(max-width:900px)');
+  const cerrar = () => { pts.forEach(x => x.classList.remove('on')); g.classList.remove('on'); };
+  pts.forEach(p => p.onclick = e => {
+    e.stopPropagation();
+    const on = p.classList.contains('on');
+    cerrar();
+    if(on) return;
+    p.classList.add('on');
+    const [t, d] = p.dataset.t.split('|');
+    g.querySelector('b').textContent = t; g.querySelector('span').textContent = d;
+    const x = parseFloat(p.style.left), y = parseFloat(p.style.top);
+    if(movil.matches){
+      /* móvil: el globo va al lado del punto y a su misma altura, sin salirse de la foto */
+      const W = r.clientWidth, H = r.clientHeight, w = g.offsetWidth, h = g.offsetHeight;
+      const px = x / 100 * W, py = y / 100 * H, m = 8;
+      const izq = px < W / 2 ? px + 24 : px - 24 - w;
+      g.style.left = Math.max(m, Math.min(W - w - m, izq)) + 'px';
+      g.style.top = Math.max(m, Math.min(H - h - m, py - h / 2)) + 'px';
+    } else { g.style.left = (x > 60 ? x - 28 : x + 3) + '%'; g.style.top = (y + 4) + '%'; }
+    g.classList.add('on');
+  });
+  /* tocar en cualquier otro sitio quita el globo para ver la foto */
+  document.addEventListener('click', e => { if(g.classList.contains('on') && !e.target.closest('#vs .pt')) cerrar(); });
+  let ancho = innerWidth; addEventListener('resize', () => { if(innerWidth !== ancho){ ancho = innerWidth; cerrar(); } });
+})();
+
+</script>
+<script src="photo-handoff.js?v=219d91be"></script>
+<script src="preguntas.js?v=af48c539"></script>
+<script>/* 10-nov: FAQ comunes */ mmPintaFaq({ chips: document.getElementById('faqCats'), lista: document.getElementById('faqList'), grupos: false });</script>
+<script src="carrito.js?v=d8164956"></script><script src="app.js?v=c1eb62d9" defer></script>
+<script src="lazy-bg.js?v=c4bf2642" defer></script>
+</body>
+</html>
