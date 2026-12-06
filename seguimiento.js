@@ -10,6 +10,9 @@
   if (/[?&]noseguir=1/.test(location.search)) ls('mm_noseguir', '1');
   if (/[?&]noseguir=0/.test(location.search)) { try { localStorage.removeItem('mm_noseguir'); } catch (e) {} }
   if (ls('mm_noseguir')) activo = false;
+  /* 6-dic: la revisión y vista previa de anuncios de Meta llega con utm sin rellenar ({{campaign.name}}) o codificadas dos veces
+     (ABO+TEST+%C2%B7…). No es gente: no se cuenta nada (el 1-dic sumó ~7 «visitas» por anuncio, también de los pausados) */
+  try { var qr = new URLSearchParams(location.search); if (['utm_source', 'utm_campaign', 'utm_term', 'utm_content'].some(function (k) { return /\{\{|%[0-9a-f]{2}/i.test(qr.get(k) || ''); })) activo = false; } catch (e) {}
   var uid = function () { return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); };
   var cola = [], ok = false, v = null, s = null, origen = null, anuncio = null, paginaYa = false, anonYa = null;
   var path = location.pathname.replace(/\.html$/, '') || '/';
@@ -149,17 +152,26 @@
     /* 1-dic (MOM-46): el aviso de cookies de la primera visita. aviso(ini) empieza a mirar; eleccion(k) cuenta qué eligió
        (aceptar | rechazar | parcial) y si se va con el aviso abierto cuenta «sin_elegir». Solo un contador anónimo por día
        y página (con el tipo de navegador y los segundos), una vez por página: así se sabe qué parte se va por el aviso. */
+    /* 6-dic: el aviso ya no bloquea, así que se puede usar la web con él abierto. Se cuenta una vez por sesión: si toca la web
+       (cualquier clic fuera del aviso) y se va o cambia de página sin elegir, cuenta «navega» (se quedó), no «sin_elegir» (se fue).
+       Si después elige en otra página, esa elección también se cuenta. */
     aviso: function (ini) {
       if (!activo || vigila) return;
-      vigila = ini || Date.now();
+      var ya = null; try { ya = sessionStorage.getItem('mm_av'); } catch (e) {}
+      if (ya && ya !== 'navega') return;
+      vigila = ini || Date.now(); soloEleccion = ya === 'navega';
+      document.addEventListener('click', function (e) { if (!(e.target.closest && e.target.closest('.mmck'))) usado = true; }, true);
       document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') cuentaAviso('sin_elegir'); });
       addEventListener('pagehide', function () { cuentaAviso('sin_elegir'); });
     },
     eleccion: function (k) { if (vigila) cuentaAviso(k); }
   };
-  var vigila = 0, avisoHecho = false;
+  var vigila = 0, avisoHecho = false, usado = false, soloEleccion = false;
   function cuentaAviso(k) {
-    if (avisoHecho || !vigila) return; avisoHecho = true;
+    if (avisoHecho || !vigila) return;
+    if (k === 'sin_elegir') { if (soloEleccion) return; if (usado) k = 'navega'; }
+    avisoHecho = true;
+    try { sessionStorage.setItem('mm_av', k); } catch (e) {}
     envia({ a: 4, p: path, k: k, t: Math.round((Date.now() - vigila) / 1000) });
   }
 })();

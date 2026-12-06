@@ -577,14 +577,11 @@ footer a{color:rgba(255,255,255,.8);text-decoration:none;margin-right:16px}
 .subir-nota{margin:8px 0 0;font-size:13px;color:var(--mid)}
 .info .cta-pared{margin-top:14px}
 @media(max-width:980px){.subir{margin-top:10px}.subir .cta-foto{font-size:17px;padding:18px 16px}}
-/* 30-nov (Aitor) · aviso de cookies compacto en el móvil y ARRIBA: sigue obligando a elegir, pero deja ver la foto de abajo y el botón «Sube tu foto» */
+/* 30-nov (Aitor) · aviso de cookies compacto en el móvil. 6-dic: el aviso ya no bloquea (panel abajo, la web se mueve detrás) */
 @media(max-width:520px){
- html .mmck{left:8px;right:8px;bottom:8px;padding:12px 14px 10px;font-size:12px;line-height:1.4;border-radius:14px}
- html .mmck b.t{font-size:13.5px;margin-bottom:3px}
+ html .mmck{left:8px;right:8px;bottom:8px;padding:12px 14px 10px;font-size:12.5px;line-height:1.4;border-radius:14px}
  html .mmck p{margin:0 0 9px;color:#555}
- html .mmck button{padding:10px 12px;font-size:13.5px}
- html .mmck-fondo{background:rgba(20,16,12,.18)}
- html .mmck.modal{top:8px;bottom:auto}
+ html .mmck .bs button,html .mmck .gu{padding:11px 12px;font-size:14px}
 }
 
 /* 30-nov v2 (Aitor) */
@@ -1082,9 +1079,11 @@ document.querySelectorAll('[data-tam]').forEach(el => el.innerHTML = tamHtml);
 
 /* ═════ DEL RECUERDO A TU PARED ═════ */
 const PG = ['1438761681033','1474552226712','1491013516836','1499714608240','1502759683299','1507003211169','1518568814500','1519689373023','1529156069898','1544005313','1555685812'];
-$('#phoneGrid').innerHTML = PG.slice(0,4).map(f => `<i style="background-image:url(fotos/stock/${f}-160x160.webp)"></i>`).join('')
+/* 6-dic: las 12 miniaturas del móvil dibujado (~170 KB) van con data-bg (lazy-bg.js las pide al acercarse): antes se pedían
+   nada más abrir y competían con la primera foto en móvil */
+$('#phoneGrid').innerHTML = PG.slice(0,4).map(f => `<i data-bg="fotos/stock/${f}-160x160.webp"></i>`).join('')
   + `<i class="sel" data-bg="fotos/stock/ss-Z59RZ5SREK-960x640.webp"></i>`
-  + PG.slice(4).concat(PG.slice(0,4)).map(f => `<i style="background-image:url(fotos/stock/${f}-160x160.webp)"></i>`).join('');
+  + PG.slice(4).concat(PG.slice(0,4)).map(f => `<i data-bg="fotos/stock/${f}-160x160.webp"></i>`).join('');
 (function(){
   const row = $('#steps'), prog = $('#prog'), n = row.children.length;
   prog.innerHTML = Array.from({length:n}, () => '<i></i>').join('');
