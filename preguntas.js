@@ -174,7 +174,7 @@
       + '<li><b>Importe total pagado:</b> el resumen del pago.</li></ul>'
       + '<p class="fq-nota">💡 <b>Consejo:</b> guarda el correo de confirmación hasta que recibas tu pedido. También puedes ver tus pedidos en <a href="cuenta.html">Mi cuenta</a> con el mismo email.</p>'],
     ['pedido', 0, '¿Cómo puedo pagar?',
-      '<p>Con tarjeta y con los demás medios que te enseña el <b>pago seguro</b> de nuestra tienda, que funciona con Shopify. Nosotros nunca vemos ni guardamos los datos de tu tarjeta.</p>'],
+      '<p>Con tarjeta (Visa, Mastercard, American Express), <b>Bizum</b>, <b>Klarna</b>, PayPal, Apple Pay, Google Pay o Shop Pay, en el <b>pago seguro</b> de nuestra tienda, que funciona con Shopify. Nosotros nunca vemos ni guardamos los datos de tu tarjeta.</p>'],
     ['pedido', 0, '¿Necesito una cuenta para comprar?',
       '<p>No. Puedes <b>pedir como invitado</b>. Si quieres ver tus pedidos más adelante, entra en <a href="cuenta.html">Mi cuenta</a> con el mismo email: te llega un código y no hace falta contraseña.</p>'],
 
