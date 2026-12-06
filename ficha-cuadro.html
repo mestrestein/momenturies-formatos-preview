@@ -908,7 +908,8 @@ GAL.forEach((g,i) => {
 });
 let cur = 0;
 const ponFoto = j => { const s = slides.children[j]; if(s && s.dataset.foto){ s.style.backgroundImage = `url(${s.dataset.foto})`; delete s.dataset.foto; } };
-const ponTodas = () => { [...slides.children].forEach((s, j) => ponFoto(j)); [...thumbs.children].forEach(b => { if(b.dataset.mini){ b.style.backgroundImage = b.dataset.mini; delete b.dataset.mini; } }); };
+/* 6-dic: al terminar de cargar solo las 3 fotos siguientes (las demás, al pasar: markSlide/goSlide). Antes bajaban las 18 (~2,2 MB) aunque no se pasara ninguna */
+const ponTodas = () => { [1, 2, 3].forEach(ponFoto); [...thumbs.children].forEach(b => { if(b.dataset.mini){ b.style.backgroundImage = b.dataset.mini; delete b.dataset.mini; } }); };
 if(document.readyState === 'complete') setTimeout(ponTodas, 0); else addEventListener('load', ponTodas, { once:true });
 function goSlide(i){ ponFoto((i + GAL.length) % GAL.length); i = (i + GAL.length) % GAL.length; slides.scrollTo({left: i * slides.clientWidth}); }
 function markSlide(){
