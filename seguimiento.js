@@ -126,7 +126,15 @@
   }
 
   /* API para las páginas */
-  window.mmEvento = function (t, d) { ev(t, d); };
+  window.mmEvento = function (t, d) { if (ok) ev(t, d); else pasoAnonimo(t); };
+  /* 6-dic: embudo de quien no acepta cookies (exento, guía AEPD): un contador por día, página y paso, una vez por sesión y
+     paso, y si la sesión entró por un anuncio de Meta. Sin identificador: solo marcas en sessionStorage que se borran al cerrar */
+  function pasoAnonimo(k) {
+    if (!activo || ok || ['editor', 'foto', 'carrito', 'checkout'].indexOf(k) < 0) return;
+    try { if (sessionStorage.getItem('mm_p_' + k)) return; sessionStorage.setItem('mm_p_' + k, '1'); } catch (e) { return; }
+    var m = 0; try { m = sessionStorage.getItem('mm_ad') ? 1 : 0; } catch (e) {}
+    envia({ a: 5, p: path, k: k, m: m });
+  }
   /* estado = editor | carrito | checkout: dónde se ha quedado, para el recordatorio */
   window.mmEstado = function (e, r, u) {
     var nuevo = { e: e, r: r, u: u || (location.pathname + '?' + (e === 'editor' ? 'retomar=1' : 'carrito=1')) };
@@ -147,6 +155,8 @@
       var cuenta = { a: 1, p: path, o: interno ? null : deDonde(), c: interno ? null : anuncioDe(), i: interno ? 1 : 0, z: zona };
       envia(cuenta);
       anonYa = { p: cuenta.p, o: cuenta.o, c: cuenta.c, i: cuenta.i, n: Date.now() };
+      if (!interno && /facebook|instagram|^ig|^meta/i.test(cuenta.o || '')) try { sessionStorage.setItem('mm_ad', '1'); } catch (e) {}
+      if (/\/(cuadro|sobremesa|iman)$/.test(path)) pasoAnonimo('editor');
       estadisticas(interno);
     },
     /* 1-dic (MOM-46): el aviso de cookies de la primera visita. aviso(ini) empieza a mirar; eleccion(k) cuenta qué eligió
