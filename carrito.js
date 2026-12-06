@@ -137,7 +137,7 @@
       '<div class="mc-fila tot"><span>Total</span><span>' + eur(r.total) + '</span></div>' +
       (r.faltan > 0 ? '' : '<button class="mc-btn" type="button" data-ir="pagar">Finalizar compra →</button>') +
       '<button class="mc-btn' + (r.faltan > 0 ? '' : ' o') + '" type="button" data-ir="editar">' + (r.faltan > 0 ? 'Terminar mi pared →' : 'Seguir editando') + '</button>' +
-      '<div class="mc-mini"><span>IVA incluido · pago seguro con Shopify</span><button type="button" data-ir="vaciar">Vaciar</button></div>' +
+      '<div class="mc-mini"><span>IVA incluido · tarjeta, Bizum, Klarna o PayPal</span><button type="button" data-ir="vaciar">Vaciar</button></div>' +
       '</div>';
     return html;
   }

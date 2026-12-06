@@ -694,7 +694,7 @@ footer a{color:rgba(255,255,255,.8);text-decoration:none;margin-right:16px}
 
     <div class="trust"><span>Envío gratis desde 60 €</span><span>Impreso en 24-72 h</span><span>Si llega mal, lo reimprimimos</span><span>Dedicatoria gratis en el dorso</span></div>
 
-    <!-- 3-nov: formas de pago. OJO Marc: dejar solo las que estén activas en Shopify al abrir la tienda -->
+    <!-- 3-nov: formas de pago. 6-dic: comprobadas en Shopify (Shopify Payments + PayPal): añadidos Bizum y Klarna, activos -->
     <div class="pay">
       <p><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Pago 100 % seguro <small>· cifrado SSL con Shopify</small></p>
       <ul aria-label="Formas de pago">
@@ -705,6 +705,8 @@ footer a{color:rgba(255,255,255,.8);text-decoration:none;margin-right:16px}
         <li aria-label="Google Pay"><span><b style="color:#4285f4">G</b> <span style="color:#5f6368">Pay</span></span></li>
         <li aria-label="PayPal"><span style="font-style:italic"><span style="color:#003087">Pay</span><span style="color:#009cde">Pal</span></span></li>
         <li aria-label="Shop Pay" style="background:#5a31f4;border-color:#5a31f4;color:#fff">shop Pay</li>
+        <li aria-label="Bizum" style="background:#05c3dd;border-color:#05c3dd;color:#fff;font-size:12px">bizum</li>
+        <li aria-label="Klarna" style="background:#ffb3c7;border-color:#ffb3c7;color:#0b051d;font-size:12px">Klarna.</li>
       </ul>
     </div>
   </div>
@@ -1177,5 +1179,6 @@ $('#comboGrid').innerHTML = COMBOS.map(([w,n,name],i) => `
 <script>/* 10-nov: FAQ comunes */ mmPintaFaq({ chips: document.getElementById('faqCats'), lista: document.getElementById('faqList'), grupos: false });</script>
 <script src="carrito.js?v=d8164956"></script><script src="app.js?v=c1eb62d9" defer></script>
 <script src="lazy-bg.js?v=c4bf2642" defer></script>
+<script src="navidad.js" defer></script>
 </body>
 </html>

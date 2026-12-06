@@ -2345,5 +2345,6 @@ if(movil)v.poster=v.getAttribute('data-poster-movil');
 var io=new IntersectionObserver(function(e){e.forEach(function(x){
   if(x.isIntersecting){if(!v.src){v.src=v.getAttribute(movil?'data-v9':'data-v16');v.addEventListener('playing',function(){v.classList.add('va')},{once:true});}v.play().catch(function(){});}
   else if(v.src)v.pause();});},{rootMargin:'300px 0px'});io.observe(v);})();</script>
+<script src="navidad.js" defer></script>
 </body>
 </html>
