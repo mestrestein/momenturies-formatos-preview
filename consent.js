@@ -231,6 +231,37 @@
     var d = e.detail || {};
     if (d.formId === POP10 && /^(open|close|submit|stepSubmit|redirectedToUrl)$/.test(d.type || '')) pop10Marcar();
   });
+  /* 8-dic (Marc) · dos arreglos del pop-up de Klaviyo en el móvil:
+     1) al abrirse, Klaviyo pone el cursor en el correo y salta el teclado, que tapa medio pop-up: se quita el foco hasta
+        que la persona toca el campo ella misma.
+     2) al cerrarlo con la cruz, en algunos móviles quedaba una capa invisible de Klaviyo a pantalla completa: la página no
+        se movía y cualquier toque (p. ej. «Sube tu foto») abría Klaviyo. Al cerrarse, se retira toda capa de Klaviyo que
+        tape la pantalla y se devuelve el scroll. */
+  var klTocado = false, klAbierto = false;
+  document.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('input,textarea')) klTocado = true; }, true);
+  document.addEventListener('focusin', function () { if (klAbierto) setTimeout(klSinTeclado, 0); }, true);
+  function klSinTeclado() {
+    var a = document.activeElement;
+    if (!klTocado && a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.closest('[class*="kl-private"],[class*="klaviyo"],form[data-testid*="klaviyo"],[data-testid*="klaviyo"]')) a.blur();
+  }
+  function klLimpiar() {
+    var vw = window.innerWidth, vh = window.innerHeight, els = document.querySelectorAll('[class*="kl-private"],[class*="klaviyo"]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i], r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+      if (cs.position === 'fixed' && r.width >= vw * 0.8 && r.height >= vh * 0.8) el.style.setProperty('display', 'none', 'important');
+    }
+    [document.documentElement, document.body].forEach(function (n) {
+      if (!n) return;
+      n.classList.remove('klaviyo-prevent-body-scrolling');   // la clase con la que Klaviyo bloquea el scroll
+      if (n.style.overflow === 'hidden') n.style.overflow = '';
+      if (n.style.position === 'fixed') { var t = -parseInt(n.style.top || '0', 10) || 0; n.style.position = ''; n.style.top = ''; if (t) window.scrollTo(0, t); }
+    });
+  }
+  window.addEventListener('klaviyoForms', function (e) {
+    var t = (e.detail || {}).type || '';
+    if (t === 'open') { klTocado = false; klAbierto = true; [0, 120, 400, 900].forEach(function (ms) { setTimeout(klSinTeclado, ms); }); }
+    if (t === 'close') { klAbierto = false; [150, 600, 1500].forEach(function (ms) { setTimeout(klLimpiar, ms); }); }
+  });
   /* true si lo ha abierto; false si no toca (sin permiso de publicidad no hay Klaviyo, o ya lo vio) */
   window.mmPop10 = function () {
     if (!klCargado || pop10Visto()) return false;
