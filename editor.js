@@ -1467,7 +1467,9 @@ function applySelection(){
     /* dorso con entorno: primero se despega y se acerca, luego gira; al volver, al revés
        (gira de cara y después vuelve a su sitio en la pared). Así nunca atraviesa la pared. */
     const flip = !!(on && FACE_BACK && ROOM_CFG.mode !== 'none' && FIT);
-    const show = !!(on && FIT && (flip || TYPING));
+    /* 8-dic (Marc): en el móvil, con entorno, el cuadro que se edita sale siempre por encima del panel (antes solo al
+       escribir): al cambiar la inclinación, el tamaño del texto, la talla o el formato tiene que verse */
+    const show = !!(on && FIT && (flip || TYPING || (ROOM_CFG.mode !== 'none' && (stage.clientWidth || 999) <= 720)));
     p.showing = show;
     if(show){ t = showcasePose(p, sc); z = t.z; }
     if(p.flipA == null){ p.flipA = 0; p.shadowK = 1; }   // gsap solo anima propiedades que ya existen
@@ -1545,7 +1547,7 @@ const hintEl = document.getElementById('pvHint');
 /* En 2D el cuadro está quieto y de frente: con el brillo del aluminio (pensado para cuando se
    gira) salía una mancha de luz blanca encima de la foto y un velo en los de la pared. Mientras
    está fijo de frente se apaga casi todo el reflejo; al girarlo (dorso, 3D) vuelve poco a poco. */
-function flatTarget(p){ return isFlat() && !((p.flipA || 0) > 0.01) ? 1 : 0; }
+function flatTarget(p){ return (isFlat() || p.showing) && !((p.flipA || 0) > 0.01) ? 1 : 0; }   // 8-dic: delante del panel, sin la mancha de brillo
 function applyFlatGloss(p){
   const t = flatTarget(p);
   p.flatK = p.flatK == null ? t : p.flatK + (t - p.flatK)*.12;
@@ -2673,8 +2675,15 @@ document.getElementById('disenoGrid').addEventListener('click', async e => {
 
 /* ═══════════ PANEL DEL PÓSTER ═══════════ */
 const panelEl = document.getElementById('edPanel');
+/* 8-dic (Marc): al tocar la foto, el panel se abre bajo el dedo y el «clic» del mismo toque caía en el botón que
+   aparecía justo ahí. Lo que llegue al panel en el primer medio segundo tras abrirlo no cuenta. */
+let _panelAbierto = 0;
+['click','pointerup'].forEach(ev => document.getElementById('edPanel').addEventListener(ev, e => {
+  if(performance.now() - _panelAbierto < 450){ e.preventDefault(); e.stopPropagation(); }
+}, true));
 function openPanel(){ hideApplyAll();
   panelOpen = true; panelEl.classList.add('open'); stage.classList.add('panel-open');
+  _panelAbierto = performance.now();
   syncConfigUI(); renderThumbs(); applySelection(); layout();
 }
 function closePanel(){ hideApplyAll();
