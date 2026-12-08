@@ -102,7 +102,7 @@ document.addEventListener('DOMContentLoaded', function(){
    2) se ARRANCA al primer gesto (tocar, mover el ratón, teclear, hacer scroll) o, si no toca nada, a los 3 s de cargar (el aviso de cookies ya lo suele arrancar: tocarlo cuenta).
    Al tocar el cuadro para elegir la foto, el 3D arranca mientras elige en la galería. Mismo orden de scripts de siempre. */
 (function(){
-  var S = ['vendor/three.min.js?v=0', 'vendor/gsap.min.js?v=0', 'paredes.js?v=55b5f2f7', 'pruebas-conjuntos.js?v=a18f6355', 'photo-handoff.js?v=219d91be', 'fotos/entornos/entornos.js?v=81bc8dcf', 'dibujos.js?v=99c14e09', 'editor.js?v=08377271', 'editor-abrir.js?v=0', 'carrito.js?v=d8164956', 'app.js?v=c1eb62d9'], ya = false, EV = ['pointerdown','pointermove','touchstart','keydown','wheel','scroll'];
+  var S = ['vendor/three.min.js?v=51b15615', 'vendor/gsap.min.js?v=d7e52d48', 'paredes.js?v=55b5f2f7', 'pruebas-conjuntos.js?v=a18f6355', 'photo-handoff.js?v=3f74b79e', 'fotos/entornos/entornos.js?v=81bc8dcf', 'dibujos.js?v=99c14e09', 'editor.js?v=9a980cce', 'editor-abrir.js?v=18a37cf1', 'carrito.js?v=d8164956', 'app.js?v=c1eb62d9'], ya = false, EV = ['pointerdown','pointermove','touchstart','keydown','wheel','scroll'];
   function arrancar(){
     if(ya) return; ya = true;
     EV.forEach(function(e){ removeEventListener(e, arrancar, true); });
