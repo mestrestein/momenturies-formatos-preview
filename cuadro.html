@@ -66,6 +66,27 @@ document.addEventListener('DOMContentLoaded', function(){   /* los scripts van c
   /* volviendo con «atrás» desde la página siguiente, el navegador puede devolver esta tal cual: se abre otra vez */
   window.addEventListener('pageshow', function(e){ if(e.persisted){ fuera = false; document.documentElement.classList.remove('ed-entrando'); if(!ed.classList.contains('open')) openEditorWithType(defaultType); } });
 });
+/* 8-dic (Aitor) · pop-up del −10 % en el editor: no al entrar, sino a los 30 s de editor a la vista o al intentar salir.
+   El reloj solo corre con la página delante (el rato en la galería del móvil no cuenta) y nunca justo tras elegir foto
+   (se espera 8 s). Al salir: el primer «Salir» abre el pop-up en vez de cerrar; el siguiente ya sale. En el ordenador
+   también salta si el ratón se va hacia arriba (a cerrar la pestaña). mmPop10() está en consent.js. */
+document.addEventListener('DOMContentLoaded', function(){
+  var ed = document.getElementById('editor'), seg = 0, ultFoto = 0, hecho = false;
+  if(!ed) return;
+  /* si aún no hay Klaviyo (no ha aceptado publicidad) se sigue intentando: puede aceptar la barra más tarde */
+  function abrir(){ if(hecho) return false; hecho = !!(window.mmPop10 && window.mmPop10()); return hecho; }
+  document.addEventListener('change', function(e){ if(e.target && e.target.type === 'file') ultFoto = Date.now(); }, true);
+  var reloj = setInterval(function(){
+    if(hecho){ clearInterval(reloj); return; }
+    if(document.hidden || !ed.classList.contains('open')) return;
+    if(++seg >= 30 && Date.now() - ultFoto > 8000) abrir();
+  }, 1000);
+  window.addEventListener('click', function(e){
+    if(hecho || !e.target.closest || !e.target.closest('#edClose')) return;
+    if(abrir()){ e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
+  document.addEventListener('mouseout', function(e){ if(!e.relatedTarget && e.clientY <= 0) abrir(); });
+});
 </script>
 </body>
 </html>

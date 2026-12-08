@@ -213,11 +213,32 @@
     klCargado = true;
     /* 1-dic (Marc): al cerrar el popup de la oferta, Klaviyo dejaba abajo una barra («teaser») que había que cerrar otra vez.
        Fuera: el −10 % sigue en el botón «Consíguelo» de la ficha. */
-    var st = document.createElement('style'); st.textContent = '[class*="kl-teaser-"]{display:none!important}'; document.head.appendChild(st);
+    /* 8-dic (Aitor): con display:none la barra no llega a pintarse, Klaviyo no termina de cerrar el pop-up y deja encima una capa
+       invisible a pantalla completa que bloquea la página (visto en el ordenador). Oculta pero pintada, Klaviyo cierra bien. */
+    var st = document.createElement('style'); st.textContent = '[class*="kl-teaser-"],[class*="kl-teaser-"] *{opacity:0!important;pointer-events:none!important}'; document.head.appendChild(st);
     var s = document.createElement('script'); s.async = true; s.src = 'https://static.klaviyo.com/onsite/js/klaviyo.js?company_id=' + KLAVIYO; document.head.appendChild(s);
     var vc = verContenido();
     if (vc) kl('track', 'Viewed Product', { ProductName: vc.content_name, ProductID: vc.content_ids[0], Categories: [vc.content_category], Price: vc.value || null, URL: location.href });
   }
+  /* 8-dic (Aitor) · pop-up del −10 % (formulario de Klaviyo POP10). En la web sale con sus reglas de Klaviyo (tiempo y scroll),
+     sin cambios. En el editor (cuadro.html) Klaviyo ya no lo saca solo (en Klaviyo: «URL no contiene momenturies.com/cuadro»):
+     lo abre cuadro.html a los 30 s de editor a la vista o al intentar salir, llamando a mmPop10().
+     Una vez abierto, cerrado o enviado en cualquier página (o si ya dejó el correo con «Consíguelo»), no se vuelve a abrir. */
+  var POP10 = 'SeGZpk';
+  function pop10Visto() { try { return localStorage.getItem('mm_pop10') === '1'; } catch (e) { return false; } }
+  function pop10Marcar() { try { localStorage.setItem('mm_pop10', '1'); } catch (e) {} }
+  window.addEventListener('klaviyoForms', function (e) {
+    var d = e.detail || {};
+    if (d.formId === POP10 && /^(open|close|submit|stepSubmit|redirectedToUrl)$/.test(d.type || '')) pop10Marcar();
+  });
+  /* true si lo ha abierto; false si no toca (sin permiso de publicidad no hay Klaviyo, o ya lo vio) */
+  window.mmPop10 = function () {
+    if (!klCargado || pop10Visto()) return false;
+    pop10Marcar();
+    window._klOnsite = window._klOnsite || [];
+    window._klOnsite.push(['openForm', POP10]);
+    return true;
+  };
   /* los eventos de Meta que Klaviyo también quiere (nombres de Klaviyo/Shopify para que valgan sus plantillas de flujos) */
   function aKlaviyo(evento, d) {
     if (!klCargado) return;
@@ -227,6 +248,7 @@
   /* alta en la lista: con la API pública de Klaviyo, sin cookies (la persona escribe su correo y pulsa el botón) */
   function suscribir(email, origen) {
     if (!KLAVIYO || !KLAVIYO_LISTA || !activo || !email) return;
+    pop10Marcar();   // ya tiene su −10 %: el pop-up no vuelve a salir
     try {
       fetch('https://a.klaviyo.com/client/subscriptions?company_id=' + KLAVIYO, {
         method: 'POST', keepalive: true,
