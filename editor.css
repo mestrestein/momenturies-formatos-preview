@@ -120,6 +120,14 @@
 @media(hover:hover){.size-btn.sold-out:hover{border-color:var(--gray2)}}
 .size-btn.sold-out small{text-decoration:line-through}
 .size-soldout{display:block;font-style:normal;font-size:8px;font-weight:600;letter-spacing:.02em;color:#b4462f;margin-top:2px;line-height:1.1}
+/* 8-dic · Clásico M = el más vendido: borde de color y etiqueta encima */
+.size-btn.best{position:relative;border-color:#c2582c}
+.size-btn.best.active{border-color:#c2582c;box-shadow:0 0 0 1px #c2582c}
+.size-best{position:absolute;left:50%;top:-8px;transform:translateX(-50%);white-space:nowrap;background:#c2582c;color:#fff;
+  font-style:normal;font-size:7.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;border-radius:4px;padding:2px 5px;line-height:1.2;pointer-events:none}
+.format-chip.best{border-color:#c2582c}
+.format-chip.best.active{border-color:#c2582c;box-shadow:0 0 0 1px #c2582c}
+.size-grid:has(.size-btn.best){padding-top:6px}
 /* producto: 3 chips (metálico / sobremesa / imán nevera) */
 .ptype-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:16px}
 .ptype-chip{padding:8px 3px;border:1.5px solid var(--gray2);border-radius:4px;background:none;cursor:pointer;text-align:center;font-size:11.5px;font-weight:600;transition:border-color .15s,background .15s,color .15s;color:var(--black);font-family:var(--font-sans)}
@@ -275,6 +283,8 @@
   background:rgba(20,20,20,.45);color:#fff;font-size:11px;font-weight:600;letter-spacing:.2px;cursor:pointer;
   -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);transition:background .15s;font-family:var(--font-sans)}
 @media(hover:hover){.crop-reset:hover{background:rgba(20,20,20,.7)}}
+.crop-orient{display:inline-flex;align-items:center;gap:5px}
+.crop-orient[hidden]{display:none}
 
 /* montaje del colgador (escena en iframe) */
 #hangerFrame{width:100%;height:min(420px,58vh);border:0;border-radius:12px;background:#0B0B0F;display:block}

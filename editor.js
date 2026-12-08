@@ -250,16 +250,13 @@
 
     <div class="format-chips crop-format-chips" id="cropFormatChips"></div>
     <div class="size-grid crop-size-grid" id="cropSizeGrid"></div>
-    <!-- 13-nov (Marc): «Centrar foto» va encima de la foto, medio transparente en la esquina de abajo; como botón aparte
-         empujaba «Listo» fuera de la pantalla -->
+    <!-- 8-dic (Marc): encima de la foto, en vez de «Centrar foto», el botón para girarla: dice «Horizontal» si está
+         en vertical y «Vertical» si está en horizontal. Así fuera la fila Vertical/Horizontal de abajo y «Listo» queda
+         justo debajo del zoom (en el móvil se salía de la pantalla). -->
     <div class="crop-stagebox" id="cropBox"><canvas id="cropCanvas"></canvas>
-      <button type="button" class="crop-reset" id="cropReset"><span class="es">Centrar foto</span><span class="en">Center photo</span></button></div>
+      <button type="button" class="crop-reset crop-orient" id="cropOrient"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><polyline points="21 3 21 9 15 9"/></svg><span id="cropOrientTxt"></span></button></div>
     <p class="crop-quality" id="cropQuality" hidden></p>
     <div class="crop-ctrl">
-      <div class="orient-row">
-        <button class="orient-btn" id="orientV" onclick="setOrientBtn('portrait')"><span class="es">Vertical</span><span class="en">Portrait</span></button>
-        <button class="orient-btn" id="orientH" onclick="setOrientBtn('landscape')"><span class="es">Horizontal</span><span class="en">Landscape</span></button>
-      </div>
       <label class="crop-zoom-lbl">Zoom<input type="range" id="cropZoom" min="100" max="300" value="100"></label>
     </div>
     <button class="mm-done" id="cropDone"><span class="es">Listo</span><span class="en">Done</span></button>
@@ -3321,6 +3318,12 @@ function pickSize(list, wantK){
 const sizeStockTag = s => inStock(s) ? '' : '<em class="size-soldout"><span class="es">Sin existencias</span><span class="en">Out of stock</span></em>';
 const FORMAT_ORDER = ['cuadrado','clasico','retrato'];
 const FORMAT_DEFAULT = 'retrato', SIZE_DEFAULT = 'M';
+/* 8-dic (Marc): el Clásico M (21×29,7) es el que más queremos vender: borde de color y «Más vendido» en la talla, y borde
+   en el formato Clásico, para que el cliente no tenga que pensar qué tamaño coger. Solo en el cuadro metálico. */
+const BEST = { format:'clasico', size:'M' };
+const isBestFmt  = (p, fid) => p.ptype === 'metal' && fid === BEST.format;
+const isBestSize = (p, s) => p.ptype === 'metal' && p.format === BEST.format && s.k === BEST.size;
+const bestTag = '<em class="size-best"><span class="es">Más vendido</span><span class="en">Best seller</span></em>';
 
 const PRODUCTS = {
   metal:  { name:'Cuadro',               short:'Cuadro',   hanger:'iman-pared',
@@ -3483,7 +3486,7 @@ function renderFormats(){
     const f=pr.formats[fid];
     const b=document.createElement('button');
     b.type='button';
-    b.className='format-chip'+(p.format===fid?' active':'');
+    b.className='format-chip'+(p.format===fid?' active':'')+(isBestFmt(p,fid)?' best':'');
     const boxH=20, boxW=Math.max(6,Math.round(boxH*f.ratio));
     b.innerHTML = `<span class="format-chip-shape" style="width:${boxW}px;height:${boxH}px"></span>`
       + `<span class="es">${f.es}</span><span class="en">${f.en}</span>`;
@@ -3506,9 +3509,9 @@ function renderSizes(){
   box.innerHTML='';
   list.forEach(s=>{
     const b=document.createElement('button');
-    b.className='size-btn'+(p.sizeKey===s.k?' active':'');
+    b.className='size-btn'+(p.sizeKey===s.k?' active':'')+(isBestSize(p,s)?' best':'');
     const d=isLand(p)?[s.d[1],s.d[0]]:s.d;
-    b.innerHTML=s.k+`<small>${cm(d[0])}×${cm(d[1])}</small><small class="size-price">${precioTxt(s.price||0)}</small>`+sizeStockTag(s);
+    b.innerHTML=(isBestSize(p,s)&&inStock(s)?bestTag:'')+s.k+`<small>${cm(d[0])}×${cm(d[1])}</small><small class="size-price">${precioTxt(s.price||0)}</small>`+sizeStockTag(s);
     if(!inStock(s)){ b.disabled=true; b.classList.add('sold-out'); b.title='Sin existencias'; }
     b.onclick=()=>{ if(!inStock(s) || p.sizeKey===s.k) return; pushUndo(); applyProductSize(p,s); mmEv('talla', p.format + ' ' + s.k); renderSizes(); syncPanelHead(); layout(); applySelection(); updateTotal(); applyMountVisual(p); offerApplyAll(p); };
     box.appendChild(b);
@@ -3634,8 +3637,12 @@ function drawCropPreview(){
   const cw = cropWindow(p, W*2, H*2);
   x.drawImage(p.srcImg, cw.sx,cw.sy,cw.sw,cw.sh, 0,0,W*2,H*2);
   _cropCache = { kx:(W*2)/cw.sw, ky:(H*2)/cw.sh, maxX:cw.maxX, maxY:cw.maxY };
-  document.getElementById('orientV').classList.toggle('active', !land);
-  document.getElementById('orientH').classList.toggle('active', land);
+  // el botón de girar ofrece la OTRA orientación; en un formato cuadrado no hay nada que girar
+  const ob = document.getElementById('cropOrient');
+  ob.hidden = Math.abs(baseW(p) - baseH(p)) < 1e-6;
+  document.getElementById('cropOrientTxt').innerHTML = land
+    ? '<span class="es">Vertical</span><span class="en">Portrait</span>'
+    : '<span class="es">Horizontal</span><span class="en">Landscape</span>';
   cropZoom.value = Math.round(((p.crop&&p.crop.scale)||1)*100);
   updateCropQuality();
 }
@@ -3659,7 +3666,7 @@ function renderCropFormats(){
     const f=pr.formats[fid];
     const b=document.createElement('button');
     b.type='button';
-    b.className='format-chip'+(p.format===fid?' active':'');
+    b.className='format-chip'+(p.format===fid?' active':'')+(isBestFmt(p,fid)?' best':'');
     const boxH=20, boxW=Math.max(6,Math.round(boxH*f.ratio));
     b.innerHTML = `<span class="format-chip-shape" style="width:${boxW}px;height:${boxH}px"></span>`
       + `<span class="es">${f.es}</span><span class="en">${f.en}</span>`;
@@ -3676,9 +3683,9 @@ function renderCropFormats(){
   list.forEach(s=>{
     const b=document.createElement('button');
     b.type='button';
-    b.className='size-btn'+(p.sizeKey===s.k?' active':'');
+    b.className='size-btn'+(p.sizeKey===s.k?' active':'')+(isBestSize(p,s)?' best':'');
     const d=isLand(p)?[s.d[1],s.d[0]]:s.d;
-    b.innerHTML=s.k+`<small>${cm(d[0])}×${cm(d[1])}</small><small class="size-price">${precioTxt(s.price||0)}</small>`+sizeStockTag(s);
+    b.innerHTML=(isBestSize(p,s)&&inStock(s)?bestTag:'')+s.k+`<small>${cm(d[0])}×${cm(d[1])}</small><small class="size-price">${precioTxt(s.price||0)}</small>`+sizeStockTag(s);
     if(!inStock(s)){ b.disabled=true; b.classList.add('sold-out'); b.title='Sin existencias'; }
     b.onclick=()=>{ if(!inStock(s)) return; applyProductSize(p,s); renderCropFormats(); drawCropPreview(); syncPanelHead(); updateTotal(); applyMountVisual(p); };
     sbox.appendChild(b);
@@ -3706,11 +3713,11 @@ cropZoom.addEventListener('input', ()=>{
   p.crop.scale = (+cropZoom.value)/100;
   applyFrontTexture(selected); drawCropPreview();
 });
-document.getElementById('cropReset').addEventListener('pointerdown', e => e.stopPropagation());   // no empieza a arrastrar la foto
-document.getElementById('cropReset').addEventListener('click', ()=>{
-  const p = POSTERS[selected]; if(!p||!p.srcImg) return;
-  p.crop = {scale:1, fx:0, fy:0, cx:0.5, cy:0.5};
-  applyFrontTexture(selected); drawCropPreview();
+document.getElementById('cropOrient').addEventListener('pointerdown', e => e.stopPropagation());   // no empieza a arrastrar la foto
+document.getElementById('cropOrient').addEventListener('click', ()=>{
+  const p = POSTERS[selected]; if(!p) return;
+  setOrientBtn(isLand(p) ? 'portrait' : 'landscape');
+  renderCropFormats(); drawCropPreview();          // las medidas de las tallas también se giran
 });
 
 /* arrastrar la foto dentro del recuadro de encuadre */
