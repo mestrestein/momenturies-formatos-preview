@@ -619,7 +619,7 @@ const GRUPOS_ENTORNO = [
 const SOBREMESA_SCENES = /^(estanteria-|aparador-|mesita-|escritorio-)/;
 /* 16-oct-2026 · Escenas de nevera: SOLO para el imán (y el imán solo ve estas: un imán no se pega en la pared). */
 const NEVERA_SCENES = /^nevera-/;
-let grupoAbierto = null;
+let grupoAbierto = null;                  // null = el grupo del entorno puesto · '' = todos cerrados (el cliente lo ha cerrado)
 let _numEntorno = 0;                      // contador de la numeración del selector (arriba: renderRoomModal corre ya en el arranque)
 
 /* Zona NÍTIDA de cada foto, en píxeles de la foto (los mismos recortes que usa pared2d.html).
@@ -7744,7 +7744,7 @@ function groupRow(o){
     + '<span class="room-group-meta">' + (o.active ? '<b>' + o.active + '</b> · ' : '') + o.n + ' <span class="es">opciones</span><span class="en">options</span>'
     + (o.dims ? ' · ' + o.dims : '') + '</span>'
     + '<span class="room-group-chev">›</span>';
-  head.onclick = () => { grupoAbierto = o.open ? null : o.id; renderRoomModal(); };
+  head.onclick = () => { grupoAbierto = o.open ? '' : o.id; renderRoomModal(); };   // cerrar: '' y no null, que volvía a abrir el del entorno puesto
   row.appendChild(head);
   if(o.open){
     const grid = document.createElement('div'); grid.className = 'room-group-grid';
@@ -7794,7 +7794,7 @@ function renderRoomModal(){
                  || (ROOM_CFG.mode === 'photo' && ROOM && !ROOM.custom && fotos.find(x => x.id === ROOM.id));
     const dims = (fotos.length ? '<i class="room-dim-mini room-dim-2d">2D</i> ' : '') + (scs.length ? '<i class="room-dim-mini room-dim-3d">3D</i>' : '');
     grid.appendChild(groupRow({
-      id: G.id, open: grupoAbierto === G.id || (!grupoAbierto && !!activa),
+      id: G.id, open: grupoAbierto === G.id || (grupoAbierto === null && !!activa),
       title: '<span class="es">' + G.es + '</span><span class="en">' + G.en + '</span>',
       n: scs.length + fotos.length, dims,
       active: activa ? (activa.es ? (es ? activa.es : activa.en) : activa.name) : '',
