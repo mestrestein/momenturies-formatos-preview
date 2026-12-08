@@ -2463,6 +2463,93 @@ function renderInk(side){
   box.querySelectorAll('button.ink').forEach(b => b.onclick = () => poner(b.dataset.c));
   box.querySelector('input').addEventListener('change', e => poner(e.target.value));
 }
+/* ── 8-dic (Marc): SELECTOR DE COLOR PROPIO ──
+   El «otro color» abría el selector del sistema: en Android es una ventana fea y distinta en cada móvil, en iPhone
+   otra. Ahora sale el mismo en todos: hoja abajo en el móvil (ventanita en PC) con el cuadrado de tono/luz, la barra
+   de colores, el código y los últimos usados. Por dentro sigue siendo el <input type="color"> de siempre: al aceptar
+   se le pone el valor y se lanza su «change», así que lo de dentro (texto, dibujo, aviso del dorso) no cambia. */
+const MMCP = (function(){
+  const KEY = 'mmColoresRecientes';
+  const hsv2hex = (h, s, v) => {
+    const f = n => { const k = (n + h/60) % 6; return Math.round((v - v*s*Math.max(0, Math.min(k, 4 - k, 1))) * 255); };
+    return '#' + [f(5), f(3), f(1)].map(x => x.toString(16).padStart(2, '0')).join('');
+  };
+  const hex2hsv = hex => {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if(!m) return { h:0, s:0, v:0 };
+    const n = parseInt(m[1], 16), r = (n >> 16 & 255)/255, g = (n >> 8 & 255)/255, b = (n & 255)/255;
+    const mx = Math.max(r, g, b), d = mx - Math.min(r, g, b);
+    let h = 0;
+    if(d){ h = mx === r ? ((g - b)/d) % 6 : mx === g ? (b - r)/d + 2 : (r - g)/d + 4; h *= 60; if(h < 0) h += 360; }
+    return { h, s: mx ? d/mx : 0, v: mx };
+  };
+  const recientes = () => { try { const a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a.filter(x => /^#[0-9a-f]{6}$/i.test(x)).slice(0, 8) : []; } catch(_){ return []; } };
+  const guardar = c => { try { localStorage.setItem(KEY, JSON.stringify([c].concat(recientes().filter(x => x.toLowerCase() !== c.toLowerCase())).slice(0, 8))); } catch(_){} };
+  const BASE = ['#1a1a1a','#ffffff','#8a8a8a','#c2582c','#b8860b','#9b2335','#1f3a5f','#2e6b4f','#d4a5a5','#6b4f8a','#e8c547','#3fa7c9'];
+  let el = null, input = null, cur = { h:0, s:0, v:0 };
+  function build(){
+    el = document.createElement('div'); el.className = 'mmcp'; el.hidden = true;
+    el.innerHTML = '<div class="mmcp-card" role="dialog" aria-label="Elegir color">'
+      + '<div class="mmcp-head"><b><span class="es">Elige un color</span><span class="en">Pick a colour</span></b><span class="mmcp-prev"></span></div>'
+      + '<div class="mmcp-sv"><i class="mmcp-sv-dot"></i></div>'
+      + '<div class="mmcp-hue"><i class="mmcp-hue-dot"></i></div>'
+      + '<div class="mmcp-sw"></div>'
+      + '<div class="mmcp-foot"><input class="mmcp-hex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Código del color">'
+      + '<button type="button" class="mmcp-no"><span class="es">Cancelar</span><span class="en">Cancel</span></button>'
+      + '<button type="button" class="mmcp-ok"><span class="es">Usar color</span><span class="en">Use colour</span></button></div></div>';
+    document.body.appendChild(el);
+    const sv = el.querySelector('.mmcp-sv'), hue = el.querySelector('.mmcp-hue');
+    const arrastre = (zona, fn) => {
+      let id = null;
+      const mover = e => { const r = zona.getBoundingClientRect(); fn(Math.max(0, Math.min(1, (e.clientX - r.left)/r.width)), Math.max(0, Math.min(1, (e.clientY - r.top)/r.height))); pintar(); };
+      zona.addEventListener('pointerdown', e => { e.preventDefault(); id = e.pointerId; try{ zona.setPointerCapture(id); }catch(_){} mover(e); });
+      zona.addEventListener('pointermove', e => { if(e.pointerId === id) mover(e); });
+      ['pointerup','pointercancel'].forEach(t => zona.addEventListener(t, () => { id = null; }));
+    };
+    arrastre(sv, (x, y) => { cur.s = x; cur.v = 1 - y; });
+    arrastre(hue, x => { cur.h = x * 359.9; });
+    el.querySelector('.mmcp-hex').addEventListener('input', e => {
+      let v = e.target.value.trim(); if(v[0] !== '#') v = '#' + v;
+      if(/^#[0-9a-f]{6}$/i.test(v)){ cur = hex2hsv(v); pintar(true); }
+    });
+    el.querySelector('.mmcp-no').onclick = cerrar;
+    el.querySelector('.mmcp-ok').onclick = () => {
+      const c = hsv2hex(cur.h, cur.s, cur.v); guardar(c);
+      const i = input; cerrar();
+      if(i){ i.value = c; i.dispatchEvent(new Event('input', { bubbles:true })); i.dispatchEvent(new Event('change', { bubbles:true })); }
+    };
+    el.addEventListener('pointerdown', e => { if(e.target === el) cerrar(); });
+    document.addEventListener('keydown', e => { if(e.key === 'Escape' && el && !el.hidden) cerrar(); });
+  }
+  function muestras(){
+    const box = el.querySelector('.mmcp-sw'), rec = recientes();
+    const fila = (lbl, lista) => lista.length ? '<p><span class="es">' + lbl[0] + '</span><span class="en">' + lbl[1] + '</span></p><div>'
+      + lista.map(c => '<button type="button" style="background:' + c + '" data-c="' + c + '" aria-label="' + c + '"></button>').join('') + '</div>' : '';
+    box.innerHTML = fila(['Últimos que has usado', 'Recently used'], rec) + fila(['Sugeridos', 'Suggested'], BASE);
+    box.querySelectorAll('button').forEach(b => b.onclick = () => { cur = hex2hsv(b.dataset.c); pintar(); });
+  }
+  function pintar(desdeHex){
+    const c = hsv2hex(cur.h, cur.s, cur.v);
+    el.querySelector('.mmcp-sv').style.background = 'linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,' + hsv2hex(cur.h, 1, 1) + ')';
+    const d = el.querySelector('.mmcp-sv-dot'); d.style.left = (cur.s*100) + '%'; d.style.top = ((1 - cur.v)*100) + '%'; d.style.background = c;
+    const hd = el.querySelector('.mmcp-hue-dot'); hd.style.left = (cur.h/360*100) + '%'; hd.style.background = hsv2hex(cur.h, 1, 1);
+    el.querySelector('.mmcp-prev').style.background = c;
+    if(!desdeHex) el.querySelector('.mmcp-hex').value = c.toUpperCase();
+  }
+  function abrir(inp){
+    if(!el) build();
+    input = inp; cur = hex2hsv(inp.value || '#1a1a1a');
+    muestras(); pintar(); el.hidden = false;
+    requestAnimationFrame(() => el.classList.add('open'));
+  }
+  function cerrar(){ if(!el) return; el.classList.remove('open'); el.hidden = true; input = null; }
+  /* cualquier «otro color» del editor abre este en vez del del sistema */
+  document.addEventListener('click', e => {
+    const lab = e.target.closest && e.target.closest('.ink-any'); if(!lab) return;
+    const inp = lab.querySelector('input[type=color]'); if(!inp) return;
+    e.preventDefault(); e.stopPropagation(); abrir(inp);
+  }, true);
+  return { abrir };
+})();
 function renderDeco(side){
   const box = document.getElementById(side + 'DecoBox'), p = POSTERS[selected]; if(!box || !p) return;
   if(!DIBUJOS.length){ box.hidden = true; return; }

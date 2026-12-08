@@ -804,3 +804,26 @@ button,a,label,input,select,textarea,summary,[role=button],[data-quitar],[data-r
 @keyframes coFlota{50%{transform:translateY(-7px)}}
 @keyframes coBrilla{from{background-position:130% 0}to{background-position:-130% 0}}
 @media(prefers-reduced-motion:reduce){.co-esp-marco,.co-esp-marco i{animation:none}}
+
+/* 8-dic · selector de color propio (igual en Android, iPhone y PC) */
+.mmcp{position:fixed;inset:0;z-index:2500;background:rgba(20,18,15,.35);display:flex;align-items:flex-end;justify-content:center}
+.mmcp[hidden]{display:none}
+.mmcp-card{width:100%;max-width:420px;background:#fff;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.2);
+  transform:translateY(24px);opacity:0;transition:transform .22s ease,opacity .22s ease;font-family:var(--font-sans)}
+.mmcp.open .mmcp-card{transform:none;opacity:1}
+@media(min-width:721px){.mmcp{align-items:center}.mmcp-card{border-radius:16px;max-width:360px}}
+.mmcp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:15px}
+.mmcp-prev{width:34px;height:34px;border-radius:50%;border:1.5px solid #d8d3ca;flex:none}
+.mmcp-sv{position:relative;height:170px;border-radius:12px;touch-action:none;cursor:crosshair}
+.mmcp-sv-dot,.mmcp-hue-dot{position:absolute;width:24px;height:24px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.4);transform:translate(-50%,-50%);pointer-events:none}
+.mmcp-hue{position:relative;height:22px;margin:16px 4px 4px;border-radius:11px;touch-action:none;cursor:pointer;
+  background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
+.mmcp-hue-dot{top:50%}
+.mmcp-sw p{margin:12px 0 6px;font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--mid)}
+.mmcp-sw div{display:flex;flex-wrap:wrap;gap:8px}
+.mmcp-sw button{width:30px;height:30px;border-radius:50%;border:1.5px solid #d8d3ca;padding:0;cursor:pointer}
+.mmcp-foot{display:flex;gap:8px;align-items:center;margin-top:16px}
+.mmcp-hex{width:92px;flex:none;border:1.5px solid var(--gray2);border-radius:8px;padding:9px;font:600 16px var(--font-sans);text-transform:uppercase}
+.mmcp-no,.mmcp-ok{flex:1;border-radius:10px;padding:12px 6px;font:700 13px var(--font-sans);cursor:pointer}
+.mmcp-no{background:#fff;border:1.5px solid var(--gray2);color:var(--black)}
+.mmcp-ok{background:var(--black);border:1.5px solid var(--black);color:#fff}

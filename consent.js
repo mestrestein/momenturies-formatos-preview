@@ -437,7 +437,13 @@
     var c = leer();
     if (c && c.ana) cargarGA(); else gaBase();   // 29-nov: GA4 siempre (sin cookies hasta que acepte la analítica)
     seguimiento(!!(c && c.ana));
-    if (!c) return window.top === window ? abrir(false) : undefined;   // 13-nov: dentro de un iframe (3D de la cuenta) el aviso ya sale en la página de fuera
+    /* 8-dic (Marc): el aviso sale a los 3 s, para que en la ficha se vea antes «Sube tu foto». Es legal: hasta que elige
+       no se carga nada que necesite permiso (GA va sin cookies), igual que con el aviso a la vista. Si mientras tanto ya
+       ha elegido (otra pestaña) o lo ha abierto desde «Configurar cookies», no se vuelve a sacar. */
+    if (!c) {
+      if (window.top !== window) return;   // 13-nov: dentro de un iframe (3D de la cuenta) el aviso ya sale en la página de fuera
+      return setTimeout(function () { if (!leer() && !caja) abrir(false); }, 3000);
+    }
     aShopify(c); // quien eligió antes de esto (o en otra pestaña) también llega al checkout con su elección
     if (c.ads) { cargarPixel(); cargarKlaviyo(); }
     if (c.ana) { cargarGA(); cargarClarity(); }
