@@ -65,7 +65,15 @@
     if (gaBaseOk || !GA4 || !activo) return;
     gaBaseOk = true;
     gtag('set', 'ads_data_redaction', true);
-    var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA4; document.head.appendChild(s);
+    /* 8-dic (MOM-47): gtag.js (181 KB) ya no compite con la primera foto: se pide 1 s después de cargar la página, en un
+       rato libre, o antes si la persona toca o hace scroll. Lo que se manda antes espera en dataLayer y sale igual. */
+    var gaPedido = false, pedirGa = function () {
+      if (gaPedido) return; gaPedido = true;
+      var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA4; document.head.appendChild(s);
+    };
+    var gaLuego = function () { setTimeout(function () { (window.requestIdleCallback || setTimeout)(pedirGa, { timeout: 1500 }); }, 1000); };
+    if (document.readyState === 'complete') gaLuego(); else window.addEventListener('load', gaLuego, { once: true });
+    ['pointerdown', 'scroll', 'keydown'].forEach(function (t) { window.addEventListener(t, pedirGa, { once: true, passive: true }); });
     gtag('js', new Date());
     gtag('config', GA4, { cookie_domain: 'momenturies.com', linker: { domains: ['momenturies.com', 'checkout.momenturies.com'] } });
     var vc = verContenido();

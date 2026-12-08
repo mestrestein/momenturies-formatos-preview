@@ -18,9 +18,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <!-- 29-nov: las letras de Google ya no paran el pintado (salen con la del sistema y cambian al llegar) y la primera foto de la galería se pide la primera -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Caveat:wght@600&display=swap" media="print" onload="this.media='all'"/>
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Caveat:wght@600&display=swap"/></noscript>
-<link rel="preload" as="image" href="fotos/pdp/gen-dedicatoria-delante-detras.webp" fetchpriority="high"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" media="print" onload="this.media='all'"/>
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap"/></noscript>
+<!-- 8-dic (MOM-47): la primera foto va escrita en el HTML (abajo, #slides) con su versión según la pantalla -->
+<link rel="preload" as="image" href="fotos/pdp/gen-dedicatoria-delante-detras.webp" imagesrcset="fotos/pdp/sz/gen-dedicatoria-delante-detras-560.webp 560w, fotos/pdp/sz/gen-dedicatoria-delante-detras-760.webp 760w, fotos/pdp/sz/gen-dedicatoria-delante-detras-900.webp 900w, fotos/pdp/gen-dedicatoria-delante-detras.webp 1200w" imagesizes="(max-width:980px) 100vw, 560px" fetchpriority="high"/>
 <!--
   FICHA DEL CUADRO · propuesta de Aitor (20-oct-2026)
   - Página independiente: todo el CSS y el JS van aquí dentro. Fotos nuevas en fotos/pdp/.
@@ -102,6 +103,9 @@ body:not(.resenas-reales) :is(.info .rating,.mini-rev,#regalos,#motivos,.resena-
 .slides{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-behavior:smooth}
 .slides::-webkit-scrollbar{display:none}
 .slide{flex:0 0 100%;height:100%;scroll-snap-align:start;position:relative;background:#eee center/cover no-repeat}
+.slide0{width:100%;height:100%;object-fit:cover;display:block}
+/* 8-dic (MOM-47): lo que queda fuera de la pantalla no se maqueta hasta acercarse (1,3-1,9 s de estilo y maquetación en el móvil) */
+.sec{content-visibility:auto;contain-intrinsic-size:auto 900px}
 .slide .cap{position:absolute;left:16px;bottom:16px;background:rgba(255,253,249,.94);backdrop-filter:blur(6px);border-radius:999px;padding:9px 15px;font-size:13px;font-weight:700;color:var(--brown);box-shadow:0 6px 20px rgba(0,0,0,.12)}
 .stage .arr{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 4px 14px rgba(0,0,0,.14);cursor:pointer;font-size:20px;z-index:3}
 .stage .arr.l{left:12px}.stage .arr.r{right:12px}
@@ -599,7 +603,7 @@ footer a{color:rgba(255,255,255,.8);text-decoration:none;margin-right:16px}
 @media(max-width:980px){.gcap{font-size:15.5px;margin:0 6px}}
 .v3d.esc{background:radial-gradient(70% 60% at 72% 30%,rgba(255,247,232,.95) 0%,rgba(255,247,232,0) 70%),linear-gradient(115deg,#e9dfd1 0%,#f4eee5 45%,#e6dacb 100%)}
 </style>
-<script src="consent.js?v=37f79391" defer></script>
+<script src="consent.js?v=9a24c515" defer></script>
 <!-- SEO:LD (generado por _seo.py) -->
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://momenturies.com/"},{"@type":"ListItem","position":2,"name":"Cuadro metálico","item":"https://momenturies.com/ficha-cuadro.html"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Cuadro metálico con tu foto","description":"Tu foto impresa en aluminio HD que se cuelga con imán, sin agujeros. Formatos cuadrado, clásico y retrato.","image":["https://momenturies.com/fotos/pdp/pack-W85-casa.jpg"],"url":"https://momenturies.com/ficha-cuadro.html","brand":{"@type":"Brand","name":"Momenturies"},"offers":{"@type":"AggregateOffer","priceCurrency":"EUR","lowPrice":"19.99","highPrice":"59.99","offerCount":11,"availability":"https://schema.org/InStock","url":"https://momenturies.com/ficha-cuadro.html","seller":{"@type":"Organization","name":"Momenturies"}}}</script>
@@ -625,7 +629,7 @@ footer a{color:rgba(255,255,255,.8);text-decoration:none;margin-right:16px}
         <span class="count" id="count">1 / 9</span>
         <button class="arr l" type="button" aria-label="Anterior" data-go="-1">‹</button>
         <button class="arr r" type="button" aria-label="Siguiente" data-go="1">›</button>
-        <div class="slides" id="slides"></div>
+        <div class="slides" id="slides"><div class="slide" role="img" aria-label="Por delante, vuestra foto; por detrás, tu dedicatoria. Un regalo que se entiende solo."><img class="slide0" src="fotos/pdp/gen-dedicatoria-delante-detras.webp" srcset="fotos/pdp/sz/gen-dedicatoria-delante-detras-560.webp 560w, fotos/pdp/sz/gen-dedicatoria-delante-detras-760.webp 760w, fotos/pdp/sz/gen-dedicatoria-delante-detras-900.webp 900w, fotos/pdp/gen-dedicatoria-delante-detras.webp 1200w" sizes="(max-width:980px) 100vw, 560px" width="1200" height="1200" alt="" fetchpriority="high" decoding="async"></div></div>
       </div>
       <p class="gcap" id="gcap" aria-live="polite"></p>
     </div>
@@ -736,7 +740,7 @@ footer a{color:rgba(255,255,255,.8);text-decoration:none;margin-right:16px}
 <!-- ═════════════════ 2 · COLGADO MAGNÉTICO ═════════════════ -->
 <section class="sec hang" id="colgado"><div class="c">
   <div class="hang-top">
-    <div class="big"><img src="fotos/pdp/comparativa.webp" alt="Colgar un cuadro con taladro frente al colgado magnético de Momenturies" loading="lazy"/></div>
+    <div class="big"><img src="fotos/pdp/sz/comparativa-760.webp" srcset="fotos/pdp/sz/comparativa-560.webp 560w, fotos/pdp/sz/comparativa-760.webp 760w, fotos/pdp/sz/comparativa-900.webp 900w, fotos/pdp/comparativa.webp 1080w" sizes="(max-width:760px) 92vw, 600px" width="1080" height="1080" alt="Colgar un cuadro con taladro frente al colgado magnético de Momenturies" loading="lazy" decoding="async"/></div>
     <div>
       <p class="tag">Colgado magnético</p>
       <h2 class="h2">Jubila el taladro.<br><em>Para siempre.</em></h2>
@@ -784,7 +788,7 @@ footer a{color:rgba(255,255,255,.8);text-decoration:none;margin-right:16px}
 <!-- ═════════════════ 5 · ALUMINIO VS TRADICIONAL ═════════════════ -->
 <section class="sec" id="vs"><div class="c">
   <div class="center"><p class="tag">La diferencia</p><h2 class="h2">No es un póster con marco.<br><em>Es aluminio HD.</em></h2><p class="lead">La tinta va directa sobre el metal: más color, más brillo y sin marco ni cristal. Toca los puntos.</p></div>
-  <div class="al-foto"><img src="fotos/metal-vs-marco.webp" alt="Cuadro de aluminio frente a una foto enmarcada" loading="lazy"/>
+  <div class="al-foto"><img src="fotos/metal-vs-marco.webp" width="1800" height="771" alt="Cuadro de aluminio frente a una foto enmarcada" loading="lazy" decoding="async"/>
     <button type="button" class="pt" style="left:22%;top:42%" data-t="Un cuadro que dura mucho más|Aluminio rígido, resistente y duradero.">1</button>
     <button type="button" class="pt" style="left:30%;top:66%" data-t="Acabado en alta definición HD|Colores más vivos, nítido y con efecto reflejo.">2</button>
     <button type="button" class="pt" style="left:75%;top:40%" data-t="Pared destrozada|Tu pared llena de agujeros. Cuélgalo sin daños.">3</button>
@@ -890,7 +894,8 @@ const GAL = [
 ];
 const slides = $('#slides'), thumbs = $('#thumbs');
 GAL.forEach((g,i) => {
-  const s = document.createElement('div');
+  const s = i === 0 && slides.firstElementChild ? null : document.createElement('div');   // 8-dic: la 1.ª ya viene en el HTML
+  if(s){
   if(g.t === 'esc'){ s.className = 'slide v3d esc'; s.innerHTML = `<iframe class="esc-f" data-src="${g.src}" title="${g.cap}"></iframe>`; }
   else if(g.t === '3d'){
     s.className = 'slide v3d'; s.id = 'v3d';
@@ -906,6 +911,7 @@ GAL.forEach((g,i) => {
     s.setAttribute('role','img'); s.setAttribute('aria-label', g.cap);
   }
   slides.appendChild(s);
+  }
   const b = document.createElement('button'); b.type = 'button';
   /* miniatura de 240 px (fotos/pdp/mini/, misma foto recortada igual que el botón): antes era la foto grande entera */
   const mini = `url(${g.thumb || g.img.replace('fotos/pdp/', 'fotos/pdp/mini/')})`; if(i < 6) b.style.backgroundImage = mini; else b.dataset.mini = mini; b.setAttribute('aria-label', g.cap);   // 29-nov: las que no se ven, al terminar
@@ -914,10 +920,17 @@ GAL.forEach((g,i) => {
   thumbs.appendChild(b);
 });
 let cur = 0;
-const ponFoto = j => { const s = slides.children[j]; if(s && s.dataset.foto){ s.style.backgroundImage = `url(${s.dataset.foto})`; delete s.dataset.foto; } };
+/* 8-dic (MOM-47): cada foto en la versión más pequeña que cubra la galería en esta pantalla (fotos/pdp/sz/, 560/760/900) */
+const tallaFoto = f => { const w = (slides.clientWidth || 400) * Math.min(devicePixelRatio || 1, 2), t = [560, 760, 900].find(x => x >= w);
+  return t && /^fotos\/pdp\/gen-/.test(f) ? f.replace('fotos/pdp/', 'fotos/pdp/sz/').replace(/\.webp$/, '-' + t + '.webp') : f; };
+const ponFoto = j => { const s = slides.children[j]; if(s && s.dataset.foto){ s.style.backgroundImage = `url(${tallaFoto(s.dataset.foto)})`; delete s.dataset.foto; } };
 /* 6-dic: al terminar de cargar solo las 3 fotos siguientes (las demás, al pasar: markSlide/goSlide). Antes bajaban las 18 (~2,2 MB) aunque no se pasara ninguna */
 const ponTodas = () => { [1, 2, 3].forEach(ponFoto); [...thumbs.children].forEach(b => { if(b.dataset.mini){ b.style.backgroundImage = b.dataset.mini; delete b.dataset.mini; } }); };
-if(document.readyState === 'complete') setTimeout(ponTodas, 0); else addEventListener('load', ponTodas, { once:true });
+/* 8-dic (MOM-47): las 3 siguientes ya no compiten con la primera: 3 s después de cargar, en un rato libre (o antes, al tocar la galería) */
+let _todas = false; const ponTodasYa = () => { if(_todas) return; _todas = true; ponTodas(); };
+const ponTodasLuego = () => setTimeout(() => (window.requestIdleCallback || setTimeout)(ponTodasYa, { timeout:2000 }), 3000);
+if(document.readyState === 'complete') ponTodasLuego(); else addEventListener('load', ponTodasLuego, { once:true });
+['pointerdown','scroll'].forEach(t => slides.addEventListener(t, ponTodasYa, { once:true, passive:true }));
 function goSlide(i){ ponFoto((i + GAL.length) % GAL.length); i = (i + GAL.length) % GAL.length; slides.scrollTo({left: i * slides.clientWidth}); }
 function markSlide(){
   if(Math.round(slides.scrollLeft / slides.clientWidth) === GAL.findIndex(g => g.t === 'esc')){ const e = document.querySelector('.esc-f'); if(e && !e.src) e.src = e.dataset.src; }
@@ -1179,10 +1192,11 @@ $('#comboGrid').innerHTML = COMBOS.map(([w,n,name],i) => `
 })();
 
 </script>
-<script src="photo-handoff.js?v=219d91be"></script>
-<script src="preguntas.js?v=af48c539"></script>
-<script>/* 10-nov: FAQ comunes */ mmPintaFaq({ chips: document.getElementById('faqCats'), lista: document.getElementById('faqList'), grupos: false });</script>
-<script src="carrito.js?v=d8164956"></script><script src="app.js?v=c1eb62d9" defer></script>
+<!-- 8-dic (MOM-47): con defer, no paran el pintado; las preguntas se pintan cuando preguntas.js ya está -->
+<script src="photo-handoff.js?v=219d91be" defer></script>
+<script src="preguntas.js?v=af48c539" defer></script>
+<script>/* 10-nov: FAQ comunes */ document.addEventListener('DOMContentLoaded', () => mmPintaFaq({ chips: document.getElementById('faqCats'), lista: document.getElementById('faqList'), grupos: false }));</script>
+<script src="carrito.js?v=d8164956" defer></script><script src="app.js?v=c1eb62d9" defer></script>
 <script src="lazy-bg.js?v=c4bf2642" defer></script>
 <script src="navidad.js" defer></script>
 </body>
