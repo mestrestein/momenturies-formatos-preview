@@ -20,7 +20,7 @@
 <!-- 29-nov: las letras de Google ya no paran el pintado (salen con la del sistema y cambian al llegar) y la primera foto de la galería se pide la primera -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Caveat:wght@600&display=swap" media="print" onload="this.media='all'"/>
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Caveat:wght@600&display=swap"/></noscript>
-<link rel="preload" as="image" href="fotos/pdp/gen-colgado-segundos-v2.webp" fetchpriority="high"/>
+<link rel="preload" as="image" href="fotos/pdp/gen-dedicatoria-delante-detras.webp" fetchpriority="high"/>
 <!--
   FICHA DEL CUADRO · propuesta de Aitor (20-oct-2026)
   - Página independiente: todo el CSS y el JS van aquí dentro. Fotos nuevas en fotos/pdp/.
@@ -589,7 +589,8 @@ footer a{color:rgba(255,255,255,.8);text-decoration:none;margin-right:16px}
 @media(max-width:980px){.solo-pc-b{display:none}.solo-movil-b{display:block}}
 .info .sub2{font-size:13.5px;line-height:1.5;color:var(--mid);margin-top:8px}
 .info .subir{margin:20px 0 22px}
-.cup-top{margin:0 0 12px}
+.cup-sub{text-align:center;margin:-6px 0 20px}
+@media(max-width:980px){.cup-sub{margin:14px 0 4px}}
 @media(max-width:980px){.bul4{grid-template-rows:auto}.bul4 li:nth-child(4n+1){scroll-snap-align:none}.bul4 li:nth-child(2n+1){scroll-snap-align:start}}
 .subir .cta-foto{font-size:21px;letter-spacing:-.01em}
 @media(max-width:980px){.subir .cta-foto{font-size:20px;padding:19px 16px}}
@@ -617,7 +618,7 @@ footer a{color:rgba(255,255,255,.8);text-decoration:none;margin-right:16px}
 <section class="buy" id="comprar"><div class="c">
   <div>
     <p class="crumbs"><a href="index.html">Inicio</a> / Cuadro</p>
-    <p class="tit-movil">Cuadro metálico premium<small>Colgado magnético, sin agujeros</small></p>
+    <p class="tit-movil">Cuadro metálico HD<small>Colgado magnético, sin agujeros</small></p>
     <div class="gal">
       <div class="thumbs" id="thumbs"></div>
       <div class="stage" id="stage">
@@ -652,10 +653,7 @@ footer a{color:rgba(255,255,255,.8);text-decoration:none;margin-right:16px}
   </div>
 
   <div class="info">
-    <div class="coupon">🏷️ −10 % en tu primer pedido <button type="button" id="cupon">Consíguelo</button></div>
-    <form name="lanzamiento" class="cup-form" id="cupForm" hidden><input type="email" required placeholder="Tu correo" aria-label="Tu correo para recibir el 10 %" autocomplete="email"><button type="submit">Enviar</button></form>
-    <p class="cup-ok" id="cupOk" hidden>✓ ¡Listo! Revisa tu correo y confirma tu suscripción: te llega tu código personal del 10 % (un solo uso).</p>
-    <h1>Cuadro metálico premium<small>Colgado magnético, sin agujeros</small></h1>
+    <h1>Cuadro metálico HD<small>Colgado magnético, sin agujeros</small></h1>
     <p class="sub"><b>Convierte vuestras fotos favoritas en realidad</b>, decora tu hogar con tus <b>cuadros metálicos premium, con colgado magnético incluido</b>.</p>
     <p class="sub2">Elige tus fotos, mira cómo quedan en casa, elige la combinación que quieras desde tu móvil y añádele una dedicatoria especial. Dale vida a vuestro hogar en segundos, sin herramientas, sin agujeros, con imán.</p>
     <!-- 30-nov (Aitor): en ordenador «Sube tu foto» va entre la descripción y las ofertas (en móvil va bajo la galería) -->
@@ -663,6 +661,12 @@ footer a{color:rgba(255,255,255,.8);text-decoration:none;margin-right:16px}
       <p class="subir-pr">Desde <b>19,99 €</b> con imán incluido gratis</p>
       <a class="btn cta-main cta-foto" href="cuadro.html" data-photo-pick>📷 Sube tu foto favorita</a>
       <p class="subir-nota">Míralo en tu pared antes de pagar</p>
+    </div>
+    <!-- 8-dic (Marc): el cupón del −10 % va debajo de «Sube tu foto» (en móvil lo mueve el script de abajo) -->
+    <div class="cup-sub">
+    <div class="coupon">🏷️ −10 % en tu primer pedido <button type="button" id="cupon">Consíguelo</button></div>
+    <form name="lanzamiento" class="cup-form" id="cupForm" hidden><input type="email" required placeholder="Tu correo" aria-label="Tu correo para recibir el 10 %" autocomplete="email"><button type="submit">Enviar</button></form>
+    <p class="cup-ok" id="cupOk" hidden>✓ ¡Listo! Revisa tu correo y confirma tu suscripción: te llega tu código personal del 10 % (un solo uso).</p>
     </div>
 
     <!-- 27-nov (Aitor): primero el tamaño (S, M, XL del clásico) y, al elegirlo, se despliegan sus ofertas -->
@@ -864,11 +868,12 @@ const $ = s => document.querySelector(s);
 const GAL = [
   /* 1-dic (Aitor): orden según lo que piensa quien llega del anuncio (qué es → cómo es → para quién → cómo se cuelga →
      cómo se elige → por qué metal → regalo → casa). Fuera el 3D. Cada foto lleva debajo su frase (cap), misma letra para todas */
-  {img:'fotos/pdp/gen-colgado-segundos-v2.webp', pos:'center 12%', cap:'Tu foto favorita impresa en metal HD, colgada con un imán en segundos.'},
-  {t:'esc', thumb:'fotos/pdp/escena-colgado-cuadro.webp', src:'colgador-scene.html?colgador=iman-pared&poster=fotos/stock/1474552226712-600x800.webp', cap:'Aluminio de 1 mm con acabado brillo: colores vivos y reflejo de galería.'},
+  /* 8-dic (Marc): dedicatoria primera; después colgado en segundos, pared en familia, tradicional vs imán y la escena del imán en 5.º */
   {img:'fotos/pdp/gen-dedicatoria-delante-detras.webp', cap:'Por delante, vuestra foto; por detrás, tu dedicatoria. Un regalo que se entiende solo.'},
+  {img:'fotos/pdp/gen-colgado-segundos-v2.webp', pos:'center 12%', cap:'Tu foto favorita impresa en metal HD, colgada con un imán en segundos.'},
   {img:'fotos/pdp/gen-pared-en-familia.webp', cap:'Dale vida a vuestro hogar: colgad juntos los momentos que más queréis.'},
   {img:'fotos/pdp/gen-colgado-tradicional-vs-iman.webp', cap:'Olvídate del taladro: con el imán se cuelga sin herramientas y sin agujeros.'},
+  {t:'esc', thumb:'fotos/pdp/escena-colgado-cuadro.webp', src:'colgador-scene.html?colgador=iman-pared&poster=fotos/stock/1474552226712-600x800.webp', cap:'Aluminio de 1 mm con acabado brillo: colores vivos y reflejo de galería.'},
   {img:'fotos/pdp/gen-momento-movil-pared-v2.webp', cap:'Del momento al móvil y del móvil a tu pared: lo ves antes de pedirlo.'},
   {img:'fotos/pdp/gen-elige-donde-colgarlo.webp', cap:'Salón, cocina, dormitorio o escritorio: mira cómo queda en cada rincón.'},
   {img:'fotos/pdp/gen-elige-combinacion.webp', cap:'Una, tres o seis fotos: prueba combinaciones y quédate con tu favorita.'},
@@ -969,8 +974,8 @@ $('#cupForm').addEventListener('submit', e => { e.preventDefault(); $('#cupForm'
   bs.forEach(b => b.onclick = () => u.scrollBy({ left:+b.dataset.d * u.clientWidth, behavior:'smooth' }));
   u.addEventListener('scroll', pinta, { passive:true }); addEventListener('resize', pinta); pinta();
 })();
-/* 30-nov (Aitor): en móvil el cupón del −10 % va arriba del todo, antes de las fotos */
-(function(){ if(!matchMedia('(max-width:980px)').matches) return; const g = document.querySelector('.buy .gal'), c = $('#cupon') && $('#cupon').closest('.coupon'); if(!g || !c) return; const w = document.createElement('div'); w.className = 'cup-top'; [c, $('#cupForm'), $('#cupOk')].forEach(x => x && w.appendChild(x)); g.parentNode.insertBefore(w, g); })();
+/* 8-dic (Marc): en móvil el cupón del −10 % va justo debajo de «Sube tu foto» (bajo la galería); antes iba arriba del todo (30-nov) */
+(function(){ if(!matchMedia('(max-width:980px)').matches) return; const w = document.querySelector('.cup-sub'), s = $('#subir'); if(!w || !s) return; s.after(w); })();
 
 /* ═════ PACKS ═════
    Precios = suma de las tallas del conjunto × descuento por cantidad (PACK_TIERS de editor.js:
