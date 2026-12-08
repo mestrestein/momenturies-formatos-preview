@@ -21,6 +21,8 @@
     return;
   }
   if(!ed.classList.contains('open')) openEditorWithType(defaultType);
+  /* 8-dic · lo propio de cada página (sobremesa: ?talla=) justo después de abrir el editor */
+  if(typeof window.MM_TRAS_ABRIR === 'function'){ try{ window.MM_TRAS_ABRIR(); }catch(e){ console.error('MM_TRAS_ABRIR', e); } }
   document.documentElement.classList.remove('ed-entrando');
 
   /* la foto elegida en la imagen fija (antes de que llegara el editor) */
@@ -39,7 +41,7 @@
     fuera = true; document.documentElement.classList.add('ed-entrando');
     var r = null; try{ r = document.referrer && new URL(document.referrer); }catch(e){}
     /* si venimos de otra página de la web (portada, ficha…), se vuelve a ella; si no, a la ficha */
-    if(r && r.origin === location.origin && !/\/(cuadro|iman|producto)\.html$/.test(r.pathname) && history.length > 1) history.back();
+    if(r && r.origin === location.origin && !/\/(cuadro|iman|sobremesa|producto)\.html$/.test(r.pathname) && history.length > 1) history.back();
     else location.href = FICHA;
   }).observe(ed, {attributes:true, attributeFilter:['class']});
   /* volviendo con «atrás» desde la página siguiente, el navegador puede devolver esta tal cual: se abre otra vez */
