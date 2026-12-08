@@ -120,9 +120,10 @@
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 21v-4a3 3 0 0 1 3-3h4"/></svg>
       <span class="es">Tamaño</span><span class="en">Size</span>
     </button>
-    <button class="ed-edit-ic" id="btnEditIc" type="button" title="Editar" hidden>
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-      <span class="es">Editar</span><span class="en">Edit</span>
+    <!-- 8-dic (Marc): «Editar» pasa a «Texto»: abre el mismo panel pero ya bajado hasta el texto -->
+    <button class="ed-edit-ic" id="btnEditIc" type="button" title="Texto" hidden>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+      <span class="es">Texto</span><span class="en">Text</span>
     </button>
     <button class="ed-walls ed-diseno" id="btnDiseno" type="button" title="Añadir un diseño personalizado: cielo, mapa, luna…">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z"/></svg>
@@ -655,6 +656,9 @@ const orbitPivot = new THREE.Group();
 scene.add(orbitPivot);
 orbitPivot.add(group);
 const PIVOT_R = 3;
+/* 8-dic (Marc): cuánto se gira una habitación 3D: lo justo para verla de lado sin salirse de ella (antes hasta ±0,85
+   a los lados y 0,42 hacia abajo, y se veía dónde acababan el suelo y las paredes) */
+const GEO_RY = 0.45, GEO_RX = [-0.05, 0.25];
 /* desplazamiento del grupo (para no tapar el panel) a la distancia de cámara de referencia
    BASEZ. Como la cámara solo hace dolly (se acerca/aleja en línea recta, sin lookAt por
    fotograma), un grupo descentrado se ve arrastrarse hacia el borde al hacer zoom si su
@@ -1553,8 +1557,8 @@ function applyFlatGloss(p){
 }
 function flipToFace(a){ tRy = a + 2*Math.PI*Math.round((cRy-a)/(2*Math.PI)); }
 /* con una pared activa la pose de reposo es de frente (como una foto de la pared) */
-function restRy(){ return WALL ? 0 : REST_RY; }
-function restRx(){ return WALL ? 0 : REST_RX; }
+function restRy(){ return WALL || ROOM_CFG.mode === 'photo' ? 0 : REST_RY; }
+function restRx(){ return WALL || ROOM_CFG.mode === 'photo' ? 0 : REST_RX; }
 
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 function pickHit(mx,my,objs){
@@ -1701,14 +1705,16 @@ canvas.addEventListener('pointermove', e=>{
   if(rowTouch && FREE_RANGE > 0 && FIT){
     rowPanTo(sRow - (e.clientX - sx) * (FIT.visW / (stage.clientWidth || 1)) / FIT.s * (cZ / BASEZ), true);
     tRx = Math.max(-.55, Math.min(.55, sRx + (e.clientY - sy)*.0065));
+    if(isFlat() || ROOM_CFG.mode === 'photo') tRx = 0;                 // 8-dic: en 2D no se inclina
+    else if(ROOM_CFG.mode === 'geo') tRx = Math.max(GEO_RX[0], Math.min(GEO_RX[1], tRx));   // ni se sale de la habitación 3D
     return;
   }
   tRy = sRy+(e.clientX-sx)*.0105;
   tRx = Math.max(-.55,Math.min(.55,sRx+(e.clientY-sy)*.0065));
   if(isFlat()){ tRy = 0; tRx = 0; }                                                                                          // vista 2D: de frente y quieta
   else if(ROOM_CFG.mode !== 'none'){   // sin entorno no hay tope: el cuadro gira entero, como siempre
-    if(ROOM_CFG.mode === 'photo'){ tRy = Math.max(-.16, Math.min(.16, tRy)); tRx = Math.max(-.06, Math.min(.08, tRx)); }   // foto: mirar alrededor (paralaje)
-    else { const _sc = findScene(ROOM_CFG.scene), _r = (BAKED_ROOMS[_sc.id] && BAKED_ROOMS[_sc.id].ry) || [-.85, .85]; tRy = Math.max(_r[0], Math.min(_r[1], tRy)); tRx = Math.max(-.12, Math.min(.42, tRx)); }                           // habitación dibujada: orbitar
+    if(ROOM_CFG.mode === 'photo'){ tRy = 0; tRx = 0; }   // 8-dic: la foto no se gira (antes paralaje de ±0,16 que la torcía)
+    else { const _sc = findScene(ROOM_CFG.scene), _r = (BAKED_ROOMS[_sc.id] && BAKED_ROOMS[_sc.id].ry) || [-.85, .85]; tRy = Math.max(Math.max(_r[0], -GEO_RY), Math.min(Math.min(_r[1], GEO_RY), tRy)); tRx = Math.max(GEO_RX[0], Math.min(GEO_RX[1], tRx)); }                           // habitación dibujada: orbitar
   }
 },{passive:false});
 
@@ -1770,15 +1776,19 @@ function setZoom(z){
   /* 10-nov (Marc): acercar y alejar sin bloqueos. Antes, sobre una foto no se podía acercar más allá de ver
      el mueble (zoomMinMueble) ni alejar más que la foto a lo ancho, y en 3D solo hasta el doble. Ahora se
      acerca hasta tener un cuadro casi a pantalla completa y se aleja hasta ver la foto de la habitación entera. */
-  const [lo, hi] = zoomLimites(foto);
+  const [lo, hi] = zoomLimites(foto || ROOM_CFG.mode === 'photo');   // también la foto del cliente («Mi pared»)
   tZ = Math.max(lo, Math.min(hi, z));
 }
 function zoomLimites(foto){
   /* habitaciones 3D: más lejos de MAXZ se ve dónde acaba el suelo; sin entorno no hay nada que se acabe */
-  if(!foto) return [BASEZ * 0.2, ROOM_CFG.mode === 'none' ? BASEZ * 2.2 : MAXZ];
+  /* 8-dic (Marc): en una habitación 3D tampoco se aleja más que el encuadre de partida (antes hasta MAXZ: se veía la
+     habitación entera desde fuera, como una maqueta) */
+  if(!foto) return [BASEZ * 0.2, ROOM_CFG.mode === 'none' ? BASEZ * 2.2 : BASEZ];
   const gz = group.position.z;
-  const k = FIT && FIT.photoW ? Math.max(FIT.photoW / FIT.visW, FIT.photoH / FIT.visH) : 1;
-  return [gz + (BASEZ - gz) * 0.15, Math.max(BASEZ, gz + (BASEZ - gz) * k * 1.04)];
+  /* 8-dic (Marc): en un entorno 2D no se puede alejar más que el encuadre de partida (la foto tapa el visor justo):
+     antes se alejaba hasta ver la foto entera y quedaban franjas vacías alrededor. Para ver más habitación sigue
+     funcionando el salto a la foto de lejos (arriba, en setZoom). */
+  return [gz + (BASEZ - gz) * 0.15, BASEZ];
 }
 /* 17-oct · tope del zoom sobre una foto nuestra: se puede acercar hasta que la fila `mueble` (el mueble de
    debajo del conjunto) llegaría al borde de abajo del visor; más cerca solo se vería pared lisa. La cámara
@@ -1909,6 +1919,9 @@ function animate(){
   const matting = POSTERS.some(p => Math.abs(flatTarget(p) - (p.flatK ?? -1)) > 1e-3);
   if(SWAP) dirty3D = true;                                     // cambiando de sitio: los demás tiemblan
   if(!moving && !mounting && !matting && !dirty3D) return;     // reposo: ni render ni DOM
+  /* 8-dic (Marc): un entorno 2D (foto) nunca se gira ni se inclina: antes, al cerrar el panel tras acercarse, volvía a
+     la pose de reposo del 3D (girada 0,15) y la foto se quedaba torcida, con un lado más hundido que el otro */
+  if(ROOM_CFG.mode === 'photo'){ tRy = 0; tRx = 0; }
   cRy+=(tRy-cRy)*.09; cRx+=(tRx-cRx)*.09; cZ+=(tZ-cZ)*.1;
   /* pared con salón geométrico: gira la habitación entera; con foto o sin pared: gira cada cuadro sobre sí mismo */
   const orbit = ROOM_CFG.mode !== 'none';   // sin entorno giran los cuadros uno a uno, haya conjunto o no: es la parte simple
@@ -2088,11 +2101,19 @@ document.addEventListener('keydown', e => { if(e.key === 'Escape' && SWAP) swapE
 
 function openPanelOrPick(){
   const p = POSTERS[selected];
-  if(!p || !p.srcImg){ pickMode = p ? 'replace' : 'add'; fileInput.click(); return; }
+  if(!p || !p.srcImg){ pickMode = p ? 'replace' : 'add'; fileInput.click(); return false; }
   openPanel();
+  return true;
 }
-document.getElementById('btnSizeIc').addEventListener('click', openPanelOrPick);
-document.getElementById('btnEditIc').addEventListener('click', openPanelOrPick);
+/* Tamaño: el panel desde arriba (formato y talla) · Texto: el mismo panel, ya bajado hasta el bloque de texto */
+document.getElementById('btnSizeIc').addEventListener('click', () => { if(openPanelOrPick()) panelEl.scrollTop = 0; });
+document.getElementById('btnEditIc').addEventListener('click', () => {
+  if(!openPanelOrPick()) return;
+  requestAnimationFrame(() => {
+    const tb = document.getElementById('txtBlock'); if(!tb) return;
+    panelEl.scrollTop += tb.getBoundingClientRect().top - panelEl.getBoundingClientRect().top - 8;
+  });
+});
 // "probar con una foto de ejemplo": carga una foto local como si el cliente la hubiera subido
 const SAMPLE_PHOTO = 'fotos/stock/1474552226712-620x877.webp';
 document.getElementById('btnSample').addEventListener('click', async ()=>{
@@ -3720,6 +3741,27 @@ document.getElementById('cropOrient').addEventListener('click', ()=>{
   renderCropFormats(); drawCropPreview();          // las medidas de las tallas también se giran
 });
 
+/* 8-dic (Marc): en el iPhone de Aitor la barra de zoom del encuadre no se movía. Con el dedo, las barras del editor
+   (zoom, tamaño e inclinación del texto) se mueven aquí: el valor sale de dónde está el dedo, sin depender de
+   acertar en la bolita ni de que Safari no se quede el gesto para hacer scroll de la ventana. */
+(function(){
+  let el = null;
+  const poner = t => {
+    const r = el.getBoundingClientRect(), min = +el.min || 0, max = +el.max || 100, st = +el.step || 1;
+    const k = Math.max(0, Math.min(1, (t.clientX - r.left) / (r.width || 1)));
+    const v = Math.round((min + k * (max - min)) / st) * st;
+    if(+el.value !== v){ el.value = v; el.dispatchEvent(new Event('input', { bubbles:true })); }
+  };
+  document.addEventListener('touchstart', e => {
+    const t = e.target;
+    if(!(t instanceof HTMLInputElement) || t.type !== 'range' || !t.closest('.editor, .mmodal') || e.touches.length > 1) return;
+    el = t; e.preventDefault(); poner(e.touches[0]);
+  }, { passive:false, capture:true });
+  document.addEventListener('touchmove', e => { if(!el) return; e.preventDefault(); poner(e.touches[0]); }, { passive:false, capture:true });
+  const fin = () => { if(!el) return; el.dispatchEvent(new Event('change', { bubbles:true })); el = null; };
+  document.addEventListener('touchend', fin, { capture:true }); document.addEventListener('touchcancel', fin, { capture:true });
+})();
+
 /* arrastrar la foto dentro del recuadro de encuadre */
 let cropDragId=null, cpx=0, cpy=0;
 const cropBox = document.getElementById('cropBox');
@@ -3766,6 +3808,7 @@ function syncFrontZoneUI(){
   document.querySelectorAll('#frontZoneTabs [data-zone]').forEach(b => { const on = b.dataset.zone === zona; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
   frontSizeRange.value = p.frontMax || 260;
   const rr = document.getElementById('frontRotRange'); if(rr) rr.value = p.frontRot || 0;
+  rotTxt(p.frontRot || 0);
 }
 document.querySelectorAll('#frontZoneTabs [data-zone]').forEach(b => b.addEventListener('click', () => {
   const p = POSTERS[selected]; if(!p) return;
@@ -3775,10 +3818,12 @@ document.querySelectorAll('#frontZoneTabs [data-zone]').forEach(b => b.addEventL
 frontSizeRange.addEventListener('input', () => { const p = POSTERS[selected]; if(!p) return; p.frontMax = +frontSizeRange.value; applyFrontRapido(selected); });
 frontSizeRange.addEventListener('change', () => applyFrontTexture(selected));
 const frontRotRange = document.getElementById('frontRotRange');
+/* 8-dic (Marc): el botón de al lado enseña los grados que lleva (antes ponía siempre «0°»); tocarlo la deja recta */
+function rotTxt(v){ const b = document.getElementById('frontRot0'); if(b) b.textContent = (v > 0 ? '+' : '') + v + '°'; }
 frontRotRange.addEventListener('input', () => {
   const p = POSTERS[selected]; if(!p) return;
   let v = +frontRotRange.value; if(Math.abs(v) <= 2) v = 0;   // cerca de recto, se queda recto
-  p.frontRot = v; applyFrontRapido(selected);
+  p.frontRot = v; rotTxt(v); applyFrontRapido(selected);
 });
 frontRotRange.addEventListener('change', () => { syncFrontZoneUI(); applyFrontTexture(selected); });
 document.getElementById('frontRot0').addEventListener('click', () => { const p = POSTERS[selected]; if(!p) return; p.frontRot = 0; syncFrontZoneUI(); applyFrontTexture(selected); });
