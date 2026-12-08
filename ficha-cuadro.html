@@ -589,7 +589,8 @@ footer a{color:rgba(255,255,255,.8);text-decoration:none;margin-right:16px}
 @media(max-width:980px){.solo-pc-b{display:none}.solo-movil-b{display:block}}
 .info .sub2{font-size:13.5px;line-height:1.5;color:var(--mid);margin-top:8px}
 .info .subir{margin:20px 0 22px}
-.cup-top{margin:0 0 12px}
+.cup-sub{text-align:center;margin:-6px 0 20px}
+@media(max-width:980px){.cup-sub{margin:14px 0 4px}}
 @media(max-width:980px){.bul4{grid-template-rows:auto}.bul4 li:nth-child(4n+1){scroll-snap-align:none}.bul4 li:nth-child(2n+1){scroll-snap-align:start}}
 .subir .cta-foto{font-size:21px;letter-spacing:-.01em}
 @media(max-width:980px){.subir .cta-foto{font-size:20px;padding:19px 16px}}
@@ -617,7 +618,7 @@ footer a{color:rgba(255,255,255,.8);text-decoration:none;margin-right:16px}
 <section class="buy" id="comprar"><div class="c">
   <div>
     <p class="crumbs"><a href="index.html">Inicio</a> / Cuadro</p>
-    <p class="tit-movil">Cuadro metálico premium<small>Colgado magnético, sin agujeros</small></p>
+    <p class="tit-movil">Cuadro metálico HD<small>Colgado magnético, sin agujeros</small></p>
     <div class="gal">
       <div class="thumbs" id="thumbs"></div>
       <div class="stage" id="stage">
@@ -652,10 +653,7 @@ footer a{color:rgba(255,255,255,.8);text-decoration:none;margin-right:16px}
   </div>
 
   <div class="info">
-    <div class="coupon">🏷️ −10 % en tu primer pedido <button type="button" id="cupon">Consíguelo</button></div>
-    <form name="lanzamiento" class="cup-form" id="cupForm" hidden><input type="email" required placeholder="Tu correo" aria-label="Tu correo para recibir el 10 %" autocomplete="email"><button type="submit">Enviar</button></form>
-    <p class="cup-ok" id="cupOk" hidden>✓ ¡Listo! Revisa tu correo y confirma tu suscripción: te llega tu código personal del 10 % (un solo uso).</p>
-    <h1>Cuadro metálico premium<small>Colgado magnético, sin agujeros</small></h1>
+    <h1>Cuadro metálico HD<small>Colgado magnético, sin agujeros</small></h1>
     <p class="sub"><b>Convierte vuestras fotos favoritas en realidad</b>, decora tu hogar con tus <b>cuadros metálicos premium, con colgado magnético incluido</b>.</p>
     <p class="sub2">Elige tus fotos, mira cómo quedan en casa, elige la combinación que quieras desde tu móvil y añádele una dedicatoria especial. Dale vida a vuestro hogar en segundos, sin herramientas, sin agujeros, con imán.</p>
     <!-- 30-nov (Aitor): en ordenador «Sube tu foto» va entre la descripción y las ofertas (en móvil va bajo la galería) -->
@@ -663,6 +661,12 @@ footer a{color:rgba(255,255,255,.8);text-decoration:none;margin-right:16px}
       <p class="subir-pr">Desde <b>19,99 €</b> con imán incluido gratis</p>
       <a class="btn cta-main cta-foto" href="cuadro.html" data-photo-pick>📷 Sube tu foto favorita</a>
       <p class="subir-nota">Míralo en tu pared antes de pagar</p>
+    </div>
+    <!-- 8-dic (Marc): el cupón del −10 % va debajo de «Sube tu foto» (en móvil lo mueve el script de abajo) -->
+    <div class="cup-sub">
+    <div class="coupon">🏷️ −10 % en tu primer pedido <button type="button" id="cupon">Consíguelo</button></div>
+    <form name="lanzamiento" class="cup-form" id="cupForm" hidden><input type="email" required placeholder="Tu correo" aria-label="Tu correo para recibir el 10 %" autocomplete="email"><button type="submit">Enviar</button></form>
+    <p class="cup-ok" id="cupOk" hidden>✓ ¡Listo! Revisa tu correo y confirma tu suscripción: te llega tu código personal del 10 % (un solo uso).</p>
     </div>
 
     <!-- 27-nov (Aitor): primero el tamaño (S, M, XL del clásico) y, al elegirlo, se despliegan sus ofertas -->
@@ -969,8 +973,8 @@ $('#cupForm').addEventListener('submit', e => { e.preventDefault(); $('#cupForm'
   bs.forEach(b => b.onclick = () => u.scrollBy({ left:+b.dataset.d * u.clientWidth, behavior:'smooth' }));
   u.addEventListener('scroll', pinta, { passive:true }); addEventListener('resize', pinta); pinta();
 })();
-/* 30-nov (Aitor): en móvil el cupón del −10 % va arriba del todo, antes de las fotos */
-(function(){ if(!matchMedia('(max-width:980px)').matches) return; const g = document.querySelector('.buy .gal'), c = $('#cupon') && $('#cupon').closest('.coupon'); if(!g || !c) return; const w = document.createElement('div'); w.className = 'cup-top'; [c, $('#cupForm'), $('#cupOk')].forEach(x => x && w.appendChild(x)); g.parentNode.insertBefore(w, g); })();
+/* 8-dic (Marc): en móvil el cupón del −10 % va justo debajo de «Sube tu foto» (bajo la galería); antes iba arriba del todo (30-nov) */
+(function(){ if(!matchMedia('(max-width:980px)').matches) return; const w = document.querySelector('.cup-sub'), s = $('#subir'); if(!w || !s) return; s.after(w); })();
 
 /* ═════ PACKS ═════
    Precios = suma de las tallas del conjunto × descuento por cantidad (PACK_TIERS de editor.js:
