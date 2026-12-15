@@ -82,7 +82,7 @@ window.MM_FICHA = 'ficha-iman.html';
 /* el 3D en dos tiempos (igual que cuadro.html): 1) tras pintar la imagen fija se DESCARGA todo sin ejecutarlo;
    2) se ARRANCA al primer gesto o, si no toca nada, a los 3 s de cargar. Mismo orden de scripts de siempre. */
 (function(){
-  var S = ['vendor/three.min.js?v=51b15615', 'vendor/gsap.min.js?v=d7e52d48', 'photo-handoff.js?v=3f74b79e', 'fotos/entornos/entornos.js?v=81bc8dcf', 'dibujos.js?v=99c14e09', 'editor.js?v=9a980cce', 'editor-abrir.js?v=9cfac278', 'carrito.js?v=d8164956', 'app.js?v=c1eb62d9'], ya = false, EV = ['pointerdown','pointermove','touchstart','keydown','wheel','scroll'];
+  var S = ['vendor/three.min.js?v=51b15615', 'vendor/gsap.min.js?v=d7e52d48', 'photo-handoff.js?v=3f74b79e', 'fotos/entornos/entornos.js?v=81bc8dcf', 'dibujos.js?v=99c14e09', 'editor.js?v=3e6ccbdb', 'editor-abrir.js?v=9cfac278', 'carrito.js?v=d8164956', 'app.js?v=c1eb62d9'], ya = false, EV = ['pointerdown','pointermove','touchstart','keydown','wheel','scroll'];
   function arrancar(){
     if(ya) return; ya = true;
     EV.forEach(function(e){ removeEventListener(e, arrancar, true); });

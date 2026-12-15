@@ -665,6 +665,8 @@ const PIVOT_R = 3;
 /* 8-dic (Marc): cuánto se gira una habitación 3D: lo justo para verla de lado sin salirse de ella (antes hasta ±0,85
    a los lados y 0,42 hacia abajo, y se veía dónde acababan el suelo y las paredes) */
 const GEO_RY = 0.45, GEO_RX = [-0.05, 0.25];
+/* cuánto se puede inclinar la habitación puesta: la suya (rx en BAKED_ROOMS) o la de todas */
+const geoRx = () => (BAKED_ROOMS[findScene(ROOM_CFG.scene).id] || {}).rx || GEO_RX;
 /* desplazamiento del grupo (para no tapar el panel) a la distancia de cámara de referencia
    BASEZ. Como la cámara solo hace dolly (se acerca/aleja en línea recta, sin lookAt por
    fotograma), un grupo descentrado se ve arrastrarse hacia el borde al hacer zoom si su
@@ -1714,7 +1716,7 @@ canvas.addEventListener('pointermove', e=>{
     rowPanTo(sRow - (e.clientX - sx) * (FIT.visW / (stage.clientWidth || 1)) / FIT.s * (cZ / BASEZ), true);
     tRx = Math.max(-.55, Math.min(.55, sRx + (e.clientY - sy)*.0065));
     if(isFlat() || ROOM_CFG.mode === 'photo') tRx = 0;                 // 8-dic: en 2D no se inclina
-    else if(ROOM_CFG.mode === 'geo') tRx = Math.max(GEO_RX[0], Math.min(GEO_RX[1], tRx));   // ni se sale de la habitación 3D
+    else if(ROOM_CFG.mode === 'geo') tRx = Math.max(geoRx()[0], Math.min(geoRx()[1], tRx));   // ni se sale de la habitación 3D
     return;
   }
   tRy = sRy+(e.clientX-sx)*.0105;
@@ -1722,7 +1724,7 @@ canvas.addEventListener('pointermove', e=>{
   if(isFlat()){ tRy = 0; tRx = 0; }                                                                                          // vista 2D: de frente y quieta
   else if(ROOM_CFG.mode !== 'none'){   // sin entorno no hay tope: el cuadro gira entero, como siempre
     if(ROOM_CFG.mode === 'photo'){ tRy = 0; tRx = 0; }   // 8-dic: la foto no se gira (antes paralaje de ±0,16 que la torcía)
-    else { const _sc = findScene(ROOM_CFG.scene), _r = (BAKED_ROOMS[_sc.id] && BAKED_ROOMS[_sc.id].ry) || [-.85, .85]; tRy = Math.max(Math.max(_r[0], -GEO_RY), Math.min(Math.min(_r[1], GEO_RY), tRy)); tRx = Math.max(GEO_RX[0], Math.min(GEO_RX[1], tRx)); }                           // habitación dibujada: orbitar
+    else { const _sc = findScene(ROOM_CFG.scene), _r = (BAKED_ROOMS[_sc.id] && BAKED_ROOMS[_sc.id].ry) || [-.85, .85]; tRy = Math.max(Math.max(_r[0], -GEO_RY), Math.min(Math.min(_r[1], GEO_RY), tRy)); tRx = Math.max(geoRx()[0], Math.min(geoRx()[1], tRx)); }                           // habitación dibujada: orbitar
   }
 },{passive:false});
 
@@ -6645,6 +6647,10 @@ const SCENES = [
   { id:'despacho-real', caja:{ w:560, h:274, d:380 }, es:'Escritorio',   en:'Desk',             des:'mesa de roble y silla',   den:'oak desk and chair',        furnCm:74, gapCm:22, viewCm:340, build:buildDespachoReal },
   { id:'salon-sofa', caja:{ w:800, h:300, d:480 },    es:'Salón sofá',   en:'Sofa',             des:'sofá de bouclé',          den:'bouclé sofa',               furnCm:88, gapCm:20, viewCm:360, build:buildSalonSofa },
   { id:'cocina', caja:{ w:600, h:276, d:400 },        es:'Cocina',        en:'Kitchen',        des:'frentes greige y roble',  den:'greige fronts and oak',  furnCm:92, gapCm:42, viewCm:380, build:buildCocina },
+  /* Cocina marfil en 3D: la de la foto 2D, modelada y horneada en Blender. viewCm: en pantallas verticales (móvil, tableta) se encuadra más cerca,
+     para que nunca se vean a la vez el final del suelo y el del techo (asomaba un hueco claro). Ver también rx en BAKED_ROOMS */
+  { id:'cocina-marfil-3d', caja:{ w:470, h:270, d:900 }, es:'Cocina marfil', en:'Ivory kitchen', des:'isla de piedra y ventanal', den:'stone island and large window',
+    furnCm:130, gapCm:12, get viewCm(){ return Math.round(Math.min(560, 570 * window.innerWidth / window.innerHeight)); }, build:(g,U) => buildCocina(g, U) },
   { id:'cocina-blanca', caja:{ w:600, h:282, d:400 }, es:'Cocina blanca', en:'White kitchen',  des:'frentes blancos y piedra', den:'white fronts and stone', furnCm:92, gapCm:42, viewCm:380,
     build:(g,U) => buildCocina(g, U, { shell:{ wall1:'#f0eeea', wall2:'#e2e0dc', floor1:'#c9c4bb', floor2:'#b5b0a7', side:'#eeece8', skirt:'#e2e0dc' },
                                        run:{ frente:'#f3f1ec', frente2:'#e6e3dd', zocalo:'#b9b5ad', encimera:'piedra' } }) },
@@ -6967,7 +6973,7 @@ function addModel(g, url, o){
    La luz de la pared también va a los cuadros (rooms/<id>/light.webp), con el mismo shader de siempre.
    Si algo no carga, se dibuja la escena antigua (sc.build). */
 const BAKED_ROOMS = {
-  'aparador-alto':{w:420,h:260,wall:'#e9e2d5',floor:'#b69c7b'},'aparador-consola':{w:400,h:255,wall:'#e6e1d8',floor:'#a58c6e'},'cocina':{w:600,h:276,wall:'#e9e4da',floor:'#c0a684'},'cocina-blanca':{w:600,h:282,wall:'#eeece7',floor:'#c0a684'},'cocina-esquina':{w:360,h:272,wall:'#efe9dd',floor:'#b49a78'},'cocina-galeria':{w:340,h:276,wall:'#2f4256',floor:'#bdbab4'},'cocina-negra':{w:600,h:280,wall:'#e7e4de',floor:'#b8b4ab'},'cocina-rincon':{w:360,h:268,wall:'#ebe5d8',floor:'#c7bfb0'},'cocina-terracota':{w:600,h:278,wall:'#eee6da',floor:'#d0c5b4'},'cocina-verde':{w:580,h:272,wall:'#ebe7dd',floor:'#c7bfb0'},'despacho-gamer':{w:560,h:288,wall:'#d9dade',floor:'#8e8a84'},'despacho-gris':{w:560,h:278,wall:'#e9eaea',floor:'#b3ada2'},'despacho-real':{w:560,h:274,wall:'#e9e4dd',floor:'#b39a7c'},'dormitorio':{w:660,h:292,wall:'#e5ded6',floor:'#c0a684'},'dormitorio-boutique':{w:640,h:294,wall:'#e9e1d6',floor:'#a98f70'},'dormitorio-doble':{w:680,h:296,wall:'#eae3d8',floor:'#c0a684'},'dormitorio-juvenil':{w:500,h:262,wall:'#dde2d8',floor:'#c0a684'},'dormitorio-nordico':{w:600,h:280,wall:'#f0eee8',floor:'#d5c6ad'},'escalera-blanca':{w:840,h:302,wall:'#f0ede6',floor:'#b39a78'},'escalera-galeria':{w:520,h:300,wall:'#eeeae1',floor:'#c7b08a'},'escalera-moderna':{w:640,h:296,wall:'#dfdbd5',floor:'#6d6a64'},'escritorio-blanco':{w:560,h:272,wall:'#e9eaea',floor:'#b3ada2'},'escritorio-nogal':{w:560,h:272,wall:'#dfe3d8',floor:'#a98f70'},'escritorio-roble':{w:560,h:272,wall:'#ede8df',floor:'#c0a684'},'estanteria-cima':{w:560,h:270,wall:'#ede7dc',floor:'#c0a684'},'estanteria-hueco':{w:560,h:270,wall:'#ebe4d7',floor:'#ae9273'},'estudio':{w:520,h:266,wall:'#ede8df',floor:'#c0a684'},'mesita-boutique':{w:560,h:270,wall:'#e9ddd1',floor:'#a98f70'},'mesita-nordica':{w:560,h:270,wall:'#f0eee8',floor:'#d5c6ad'},'nevera-acero':{w:420,h:270,wall:'#f2ede3',floor:'#c9a67c'},'nevera-azul':{w:420,h:270,wall:'#3d5a73',floor:'#c9a67c'},'nevera-empotrada':{w:420,h:270,wall:'#ece7dc',floor:'#b8b4ab'},'nevera-menta':{w:420,h:270,wall:'#f1ece2',floor:'#bdbab4'},'nevera-negra':{w:420,h:270,wall:'#efece5',floor:'#c7bfb0'},'nevera-rincon':{w:420,h:270,wall:'#efe7da',floor:'#b49a78'},'nevera-roja':{w:420,h:270,wall:'#efe7da',floor:'#ad6a4a'},'pasillo':{w:372,h:314,wall:'#eeeae2',floor:'#ae9273'},'rincon':{w:540,h:288,wall:'#ebe5dc',floor:'#c0a684',ry:[-.32,.85]},'salon-butacas':{w:600,h:284,wall:'#eee6d8',floor:'#b49a78'},'salon-moderno-gris':{w:640,h:296,wall:'#e4e3e0',floor:'#ab8f70'},'salon-real':{w:640,h:286,wall:'#ebe6dd',floor:'#c0a684'},'salon-sofa':{w:800,h:300,wall:'#ebe5da',floor:'#c0a684'},'terraza-abierta':{w:480,h:268,wall:'#ece2cd',floor:'#a9673f',ry:[-.32,.85]},'terraza-cristal':{w:480,h:280,wall:'#ece4d5',floor:'#c9bda8',ry:[-.32,.85]},'terraza-jardin':{w:490,h:300,wall:'#eee8d8',floor:'#b2997a',ry:[-.32,.85]},'terraza-urbana':{w:480,h:282,wall:'#d9d7d2',floor:'#9e9b93',ry:[-.32,.85]}
+  'aparador-alto':{w:420,h:260,wall:'#e9e2d5',floor:'#b69c7b'},'aparador-consola':{w:400,h:255,wall:'#e6e1d8',floor:'#a58c6e'},'cocina':{w:600,h:276,wall:'#e9e4da',floor:'#c0a684'},'cocina-blanca':{w:600,h:282,wall:'#eeece7',floor:'#c0a684'},'cocina-esquina':{w:360,h:272,wall:'#efe9dd',floor:'#b49a78'},'cocina-galeria':{w:340,h:276,wall:'#2f4256',floor:'#bdbab4'},'cocina-marfil-3d':{w:470,h:270,wall:'#ddd5cb',floor:'#c8a684',get ry(){ const a = window.innerWidth / window.innerHeight; return a > .58 && a < 1.25 ? [-.15,.45] : [-.25,.45]; },get rx(){ return window.innerWidth < window.innerHeight * 1.25 ? [-.05,.08] : [-.05,.12]; },env:{min:[-4.7,0,-.3],max:[2.35,2.7,9],pos:[-.2,1.25,2.3]}},'cocina-negra':{w:600,h:280,wall:'#e7e4de',floor:'#b8b4ab'},'cocina-rincon':{w:360,h:268,wall:'#ebe5d8',floor:'#c7bfb0'},'cocina-terracota':{w:600,h:278,wall:'#eee6da',floor:'#d0c5b4'},'cocina-verde':{w:580,h:272,wall:'#ebe7dd',floor:'#c7bfb0'},'despacho-gamer':{w:560,h:288,wall:'#d9dade',floor:'#8e8a84'},'despacho-gris':{w:560,h:278,wall:'#e9eaea',floor:'#b3ada2'},'despacho-real':{w:560,h:274,wall:'#e9e4dd',floor:'#b39a7c'},'dormitorio':{w:660,h:292,wall:'#e5ded6',floor:'#c0a684'},'dormitorio-boutique':{w:640,h:294,wall:'#e9e1d6',floor:'#a98f70'},'dormitorio-doble':{w:680,h:296,wall:'#eae3d8',floor:'#c0a684'},'dormitorio-juvenil':{w:500,h:262,wall:'#dde2d8',floor:'#c0a684'},'dormitorio-nordico':{w:600,h:280,wall:'#f0eee8',floor:'#d5c6ad'},'escalera-blanca':{w:840,h:302,wall:'#f0ede6',floor:'#b39a78'},'escalera-galeria':{w:520,h:300,wall:'#eeeae1',floor:'#c7b08a'},'escalera-moderna':{w:640,h:296,wall:'#dfdbd5',floor:'#6d6a64'},'escritorio-blanco':{w:560,h:272,wall:'#e9eaea',floor:'#b3ada2'},'escritorio-nogal':{w:560,h:272,wall:'#dfe3d8',floor:'#a98f70'},'escritorio-roble':{w:560,h:272,wall:'#ede8df',floor:'#c0a684'},'estanteria-cima':{w:560,h:270,wall:'#ede7dc',floor:'#c0a684'},'estanteria-hueco':{w:560,h:270,wall:'#ebe4d7',floor:'#ae9273'},'estudio':{w:520,h:266,wall:'#ede8df',floor:'#c0a684'},'mesita-boutique':{w:560,h:270,wall:'#e9ddd1',floor:'#a98f70'},'mesita-nordica':{w:560,h:270,wall:'#f0eee8',floor:'#d5c6ad'},'nevera-acero':{w:420,h:270,wall:'#f2ede3',floor:'#c9a67c'},'nevera-azul':{w:420,h:270,wall:'#3d5a73',floor:'#c9a67c'},'nevera-empotrada':{w:420,h:270,wall:'#ece7dc',floor:'#b8b4ab'},'nevera-menta':{w:420,h:270,wall:'#f1ece2',floor:'#bdbab4'},'nevera-negra':{w:420,h:270,wall:'#efece5',floor:'#c7bfb0'},'nevera-rincon':{w:420,h:270,wall:'#efe7da',floor:'#b49a78'},'nevera-roja':{w:420,h:270,wall:'#efe7da',floor:'#ad6a4a'},'pasillo':{w:372,h:314,wall:'#eeeae2',floor:'#ae9273'},'rincon':{w:540,h:288,wall:'#ebe5dc',floor:'#c0a684',ry:[-.32,.85]},'salon-butacas':{w:600,h:284,wall:'#eee6d8',floor:'#b49a78'},'salon-moderno-gris':{w:640,h:296,wall:'#e4e3e0',floor:'#ab8f70'},'salon-real':{w:640,h:286,wall:'#ebe6dd',floor:'#c0a684'},'salon-sofa':{w:800,h:300,wall:'#ebe5da',floor:'#c0a684'},'terraza-abierta':{w:480,h:268,wall:'#ece2cd',floor:'#a9673f',ry:[-.32,.85]},'terraza-cristal':{w:480,h:280,wall:'#ece4d5',floor:'#c9bda8',ry:[-.32,.85]},'terraza-jardin':{w:490,h:300,wall:'#eee8d8',floor:'#b2997a',ry:[-.32,.85]},'terraza-urbana':{w:480,h:282,wall:'#d9d7d2',floor:'#9e9b93',ry:[-.32,.85]}
 };
 const BAKED_V = '2207a4a4';
 const _bakedTex = {};
@@ -6999,7 +7005,7 @@ const BAKED_VERT = `
   void main(){ vU0 = uv; vU1 = uv1; vec4 w = modelMatrix * vec4(position, 1.0); vP = w.xyz;
     vN = mat3(modelMatrix) * normal; gl_Position = projectionMatrix * viewMatrix * w; }`;
 const BAKED_FRAG = `
-  uniform sampler2D map, lm, env; uniform vec3 color; uniform float rough, metal, spec, alpha, useMap, useLm;
+  uniform sampler2D map, lm, env; uniform float envCaja; uniform mat4 envInv; uniform vec3 envMin, envMax, envPos; uniform vec3 color; uniform float rough, metal, spec, alpha, useMap, useLm;
   varying vec2 vU0, vU1; varying vec3 vN, vP;
   float rnd(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
   void main(){
@@ -7009,7 +7015,11 @@ const BAKED_FRAG = `
     vec3 R = reflect(-V, N);
     vec2 e = vec2(atan(R.z, R.x) / 6.28318 + .5, acos(clamp(R.y, -1., 1.)) / 3.14159);
     vec3 E = texture2D(env, vec2(e.x, 1. - e.y), rough * 7.0).rgb;
-    float lum = dot(L, vec3(.33)), occ = clamp(lum * 1.3, 0., 1.);
+    if(envCaja > .5){ /* refleja la habitación de verdad (panorámica de Blender), corregida por la posición en la sala */
+    vec3 P = (envInv * vec4(vP, 1.)).xyz, D = normalize(mat3(envInv) * R), t = max((envMin - P)/D, (envMax - P)/D);
+    vec3 Q = normalize(P + D * max(0., min(min(t.x, t.y), t.z)) - envPos);
+    E = textureLod(env, vec2(atan(Q.z, Q.x)/6.28318 + .5, acos(clamp(Q.y, -1., 1.))/3.14159), rough * 7.).rgb * 4.; }
+  float lum = dot(L, vec3(.33)), occ = clamp(lum * 1.3, 0., 1.);
     float nv = clamp(dot(N, V), 0., 1.), gl = (1. - rough) * (1. - rough);
     vec3 F0 = mix(vec3(.08 * spec), a, metal);
     vec3 F = F0 + (max(vec3(gl), F0) - F0) * pow(1. - nv, 5.);
@@ -7018,7 +7028,8 @@ const BAKED_FRAG = `
     #include <colorspace_fragment>
     gl_FragColor.rgb += (rnd(gl_FragCoord.xy) - .5) / 255.;       /* sin bandas en los degradados de pared */
   }`;
-function bakedMat(m, base, lmg){
+const ENV_INV = new THREE.Matrix4(), v3 = a => new THREE.Vector3(...(a || [0, 0, 0]));
+function bakedMat(m, base, lmg, caja){
   const u = m.userData || {}, c = u.c || [1, 1, 1];
   if(u.unlit) return new THREE.MeshBasicMaterial({ map: bakedTexture('rooms/tex/' + u.map + '.webp?v=' + BAKED_V), toneMapped:false, side:THREE.DoubleSide, fog:false });
   const hasLm = lmg !== 'glass', a = u.alpha == null ? 1 : u.alpha;
@@ -7028,7 +7039,8 @@ function bakedMat(m, base, lmg){
     uniforms: {
       map: { value: u.map ? bakedTexture('rooms/tex/' + u.map + '.webp?v=' + BAKED_V) : null }, useMap: { value: u.map ? 1 : 0 },
       lm: { value: hasLm ? bakedTexture(base + 'lm_' + lmg + '.webp?v=' + BAKED_V) : null }, useLm: { value: hasLm ? 1 : 0 },
-      env: { value: bakedEnv() }, color: { value: new THREE.Color(c[0], c[1], c[2]) },
+      env: { value: caja ? bakedTexture(base + 'env.webp?v=' + BAKED_V) : bakedEnv() }, envCaja: { value: caja ? 1 : 0 }, envInv: { value: ENV_INV },
+      envMin: { value: v3(caja && caja.min) }, envMax: { value: v3(caja && caja.max) }, envPos: { value: v3(caja && caja.pos) }, color: { value: new THREE.Color(c[0], c[1], c[2]) },
       rough: { value: u.rough == null ? .6 : u.rough }, metal: { value: u.metal || 0 }, spec: { value: u.spec == null ? .5 : u.spec }, alpha: { value: a }
     }
   });
@@ -7086,7 +7098,8 @@ function buildBakedRoom(g, sc, U){
       meshes.forEach(o => {
         const u = o.material.userData || {};
         o.userData.noApoyo = !u.rest;                      // solo la tapa del mueble cuenta para apoyar el Sobremesa
-        o.material = bakedMat(o.material, base, u.lmg);
+        o.material = bakedMat(o.material, base, u.lmg, info.env);
+        if(info.env) o.onBeforeRender = () => { ENV_INV.copy(root.matrixWorld).invert(); };
         o.frustumCulled = false;
       });
       const tex = [];
