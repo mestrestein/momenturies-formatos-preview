@@ -3830,6 +3830,25 @@ function closeCropModal(){ cropModalEl.classList.remove('open'); }
 document.getElementById('edpCrop').addEventListener('click', openCropModal);
 document.getElementById('cropClose').addEventListener('click', closeCropModal);
 document.getElementById('cropDone').addEventListener('click', closeCropModal);
+/* 16-dic · iPhone: alguna ventana (conjuntos, entorno…) se abría sin pintarse hasta que cambiaba otra cosa en la pantalla.
+   Al abrir cualquiera se fuerza el pintado: un fotograma nuevo del 3D y un cambio mínimo de opacidad en la ventana. */
+(function ventanasVisibles(){
+  if(!window.MutationObserver) return;
+  const pinta = el => {
+    void el.offsetHeight;
+    [0, 60, 250, 700].forEach(ms => setTimeout(() => {
+      if(!el.classList.contains('open')) return;
+      dirty3D = true; el.style.opacity = '.999';
+      setTimeout(() => { el.style.opacity = ''; dirty3D = true; }, 34);
+    }, ms));
+  };
+  const abierta = new WeakSet();
+  const mo = new MutationObserver(l => l.forEach(m => {
+    const el = m.target, on = el.classList.contains('open');
+    if(on && !abierta.has(el)){ abierta.add(el); pinta(el); } else if(!on) abierta.delete(el);
+  }));
+  document.querySelectorAll('.mmodal').forEach(el => mo.observe(el, { attributes:true, attributeFilter:['class'] }));
+})();
 
 function setOrientBtn(o){
   const p = POSTERS[selected]; if(!p) return;

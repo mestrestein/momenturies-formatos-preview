@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'"/>
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"/></noscript>
 <link rel="stylesheet" href="pdp.css?v=aa4d2099">
-<link rel="stylesheet" href="editor.css?v=ff739898">
+<link rel="stylesheet" href="editor.css?v=c5724ad0">
 <meta name="theme-color" content="#1c1c1c"/>
 <!-- 30-oct · Esta página es SOLO el editor; la ficha del producto es ficha-iman.html (la ficha vieja que había aquí se borró).
      El editor se abre solo al entrar y, al salir, se vuelve atrás o a la ficha.
@@ -47,7 +47,7 @@
   #edPoster .nota{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));margin:0;text-align:center;font:500 12px/1.4 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8a8379}
   #edPoster.con-foto .nota{color:#1a1a1a;animation:ed-entrando 1.2s ease-in-out infinite alternate}
 </style>
-<script src="consent.js?v=9a24c515" defer fetchpriority="high"></script>
+<script src="consent.js?v=c8e4ccee" defer fetchpriority="high"></script>
 </head>
 <body>
 <div id="edPoster">
@@ -82,7 +82,7 @@ window.MM_FICHA = 'ficha-iman.html';
 /* el 3D en dos tiempos (igual que cuadro.html): 1) tras pintar la imagen fija se DESCARGA todo sin ejecutarlo;
    2) se ARRANCA al primer gesto o, si no toca nada, a los 3 s de cargar. Mismo orden de scripts de siempre. */
 (function(){
-  var S = ['vendor/three.min.js?v=51b15615', 'vendor/gsap.min.js?v=d7e52d48', 'photo-handoff.js?v=3f74b79e', 'fotos/entornos/entornos.js?v=81bc8dcf', 'dibujos.js?v=99c14e09', 'editor.js?v=9f86898a', 'editor-abrir.js?v=9cfac278', 'carrito.js?v=d8164956', 'app.js?v=c1eb62d9'], ya = false, EV = ['pointerdown','pointermove','touchstart','keydown','wheel','scroll'];
+  var S = ['vendor/three.min.js?v=51b15615', 'vendor/gsap.min.js?v=d7e52d48', 'photo-handoff.js?v=3f74b79e', 'fotos/entornos/entornos.js?v=81bc8dcf', 'dibujos.js?v=99c14e09', 'editor.js?v=ba05c791', 'editor-abrir.js?v=9cfac278', 'carrito.js?v=d8164956', 'app.js?v=c1eb62d9'], ya = false, EV = ['pointerdown','pointermove','touchstart','keydown','wheel','scroll'];
   function arrancar(){
     if(ya) return; ya = true;
     EV.forEach(function(e){ removeEventListener(e, arrancar, true); });

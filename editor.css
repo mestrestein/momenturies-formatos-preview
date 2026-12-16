@@ -827,3 +827,15 @@ button,a,label,input,select,textarea,summary,[role=button],[data-quitar],[data-r
 .mmcp-no,.mmcp-ok{flex:1;border-radius:10px;padding:12px 6px;font:700 13px var(--font-sans);cursor:pointer}
 .mmcp-no{background:#fff;border:1.5px solid var(--gray2);color:var(--black)}
 .mmcp-ok{background:var(--black);border:1.5px solid var(--black);color:#fff}
+
+/* 16-dic · iPhone: al tocar «Conjunto» o «Entorno» la ventana se abría pero no se veía (los toques siguientes caían en
+   sus botones). En táctil: sin desenfoque encima del 3D, y cada ventana en su propia capa. Ver también ventanasVisibles() en editor.js */
+.mmodal.open{-webkit-transform:translateZ(0);transform:translateZ(0)}
+@media(hover:none),(pointer:coarse){.mmodal,.ed-tool{-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* 16-dic · mientras no se elige en el aviso de cookies (móvil), tapaba «Listo» y los botones de abajo: el editor termina donde empieza
+   el aviso (--mmck = su alto; lo pone consent.js) */
+@media(max-width:520px){
+  .editor,.co{bottom:var(--mmck,0px)}
+  .mmodal{height:calc(100dvh - var(--mmck,0px))}
+  .mmodal-card{max-height:calc(100dvh - var(--mmck,0px) - 24px)}
+}
