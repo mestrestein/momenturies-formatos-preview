@@ -425,13 +425,19 @@
         elegir(a === 'si', a === 'si');
       });
       document.body.appendChild(caja);
+      if (window.ResizeObserver) new ResizeObserver(altoAviso).observe(caja);
     }
     var c = leer(), ana = document.getElementById('mmckAna');
     document.getElementById('mmckAds').checked = !!(c && c.ads);
     if (ana) ana.checked = !!(c && c.ana);
     caja.classList.toggle('cfg', !!conOpciones);
-    caja.style.display = '';
+    caja.style.display = ''; altoAviso();
     if (!c && !avisoIni) avisoIni = Date.now();   // primera vez (sin elección guardada): se cuenta qué elige; 6-dic: ya no bloquea
+  }
+  /* 16-dic: el alto del aviso en móvil, para que el editor (editor.css) no quede debajo con «Listo» y sus botones tapados */
+  function altoAviso() {
+    var h = caja && caja.style.display !== 'none' && window.innerWidth <= 520 ? caja.offsetHeight : 0;
+    if (h) document.documentElement.style.setProperty('--mmck', h + 'px'); else document.documentElement.style.removeProperty('--mmck');
   }
   function elegir(ads, ana) {
     var antes = leer();
@@ -441,7 +447,7 @@
     }
     ga('cookies_eleccion', { eleccion: ads && ana ? 'aceptar' : !ads && !ana ? 'rechazar' : 'parcial', publicidad: ads ? 'si' : 'no', analitica: ana ? 'si' : 'no' });   // 29-nov: % que acepta
     aShopify(guardar(ads, ana));
-    if (caja) caja.style.display = 'none';
+    if (caja) caja.style.display = 'none'; altoAviso();
     if (ads) { cargarPixel(); cargarKlaviyo(); }
     if (ana) { cargarGA(); cargarClarity(); seguimiento(true); }
     // si retira un permiso con su script ya cargado, se recarga la página para quitarlo
