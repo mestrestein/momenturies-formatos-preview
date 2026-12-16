@@ -8005,7 +8005,8 @@ function renderRoomModal(){
       title: '<span class="es">' + G.es + '</span><span class="en">' + G.en + '</span>',
       n: scs.length + fotos.length, dims,
       active: activa ? (activa.es ? (es ? activa.es : activa.en) : activa.name) : '',
-      cards: fotos.map(photoCard).concat(scs.map(sceneCard)),
+      /* 16-dic (Marc): las salas 3D nuevas (-3d), lo primero de cada grupo; luego las fotos y, al final, las 3D de antes */
+      cards: scs.filter(x => /-3d$/.test(x.id)).map(sceneCard).concat(fotos.map(photoCard), scs.filter(x => !/-3d$/.test(x.id)).map(sceneCard)),
     }));
   });
 }
