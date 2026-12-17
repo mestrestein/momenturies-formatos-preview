@@ -432,6 +432,8 @@
     if (ana) ana.checked = !!(c && c.ana);
     caja.classList.toggle('cfg', !!conOpciones);
     caja.style.display = ''; altoAviso();
+    /* 17-dic: el aviso sale a los 3 s, con seguimiento.js ya cargado: hay que decírselo aquí o no cuenta ni los rechazos ni quien se va sin elegir */
+    if (!c && !avisoIni && window.mmSeguimiento && mmSeguimiento.aviso) mmSeguimiento.aviso(Date.now());
     if (!c && !avisoIni) avisoIni = Date.now();   // primera vez (sin elección guardada): se cuenta qué elige; 6-dic: ya no bloquea
   }
   /* 16-dic: el alto del aviso en móvil, para que el editor (editor.css) no quede debajo con «Listo» y sus botones tapados */
