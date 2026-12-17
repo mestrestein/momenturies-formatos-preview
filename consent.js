@@ -44,6 +44,27 @@
     return c;
   }
 
+  /* 18-dic (Marc): de dónde viene quien compra. Al llegar de fuera (anuncio, bio de Instagram, Google…) se guarda ese
+     origen 7 días (la ventana de clic de Meta) y editor.js lo pone en el carrito: cada pedido de Shopify dice de dónde
+     vino aunque no acepte las cookies, y el Vestuario manda la compra a Meta con el clic del anuncio (fbclid).
+     Las visitas de revisión de Meta (utm sin rellenar o codificadas dos veces) y el equipo (?noseguir=1) no cuentan. */
+  try {
+    var oq = new URLSearchParams(location.search), orig = null;
+    var revision = ['utm_source', 'utm_campaign', 'utm_term', 'utm_content'].some(function (k) { return /\{\{|%[0-9a-f]{2}/i.test(oq.get(k) || ''); });
+    if (activo && !revision) {
+      if (oq.get('utm_source')) orig = { s: oq.get('utm_source'), m: oq.get('utm_medium'), c: oq.get('utm_campaign'), a: oq.get('utm_content') };
+      else if (oq.get('fbclid')) orig = { s: 'meta', m: 'anuncio' };
+      else if (oq.get('gclid')) orig = { s: 'google', m: 'cpc' };
+      else { var rf = document.referrer && new URL(document.referrer).hostname; if (rf && !/(^|\.)momenturies\.com$/.test(rf)) orig = { s: rf.replace(/^www\./, ''), m: 'referido' }; }
+      if (orig) { orig.f = oq.get('fbclid') || null; orig.l = path; orig.t = Date.now(); localStorage.setItem('mm_origen', JSON.stringify(orig)); }
+    }
+  } catch (e) {}
+  window.mmOrigen = function () {
+    try { var o = JSON.parse(localStorage.getItem('mm_origen') || 'null'); return o && Date.now() - o.t < 7 * 864e5 ? o : null; } catch (e) { return null; }
+  };
+  /* para el carrito: si aceptó la publicidad, la compra ya la manda Shopify a Meta y el Vestuario no la repite */
+  window.mmPermisos = function () { var c = leer(); return c ? (c.ads ? 'publicidad' : 'sin_publicidad') + (c.ana ? '+analitica' : '') : 'sin_elegir'; };
+
   /* ═════ GOOGLE ANALYTICS (apagado mientras GA4 esté vacío) ═════ */
   var gaCargado = false;
   if (GA4 && activo) {
