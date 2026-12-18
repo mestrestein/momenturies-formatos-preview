@@ -21,7 +21,29 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" media="print" onload="this.media='all'"/>
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap"/></noscript>
 <!-- 8-dic (MOM-47): la primera foto va escrita en el HTML (abajo, #slides) con su versión según la pantalla -->
-<link rel="preload" as="image" href="fotos/pdp/gen-dedicatoria-delante-detras.webp" imagesrcset="fotos/pdp/sz/gen-dedicatoria-delante-detras-560.webp 560w, fotos/pdp/sz/gen-dedicatoria-delante-detras-760.webp 760w, fotos/pdp/sz/gen-dedicatoria-delante-detras-900.webp 900w, fotos/pdp/gen-dedicatoria-delante-detras.webp 1200w" imagesizes="(max-width:980px) 100vw, 560px" fetchpriority="high"/>
+<script>
+/* 18-dic (MOM-69, punto 4): la ficha según el anuncio. utm_content lleva el nombre del anuncio (NAV-… · Abuelos (…) · …):
+   abuelos, padres o pareja cambian la frase de debajo del título y la primera foto. Sin anuncio, todo como siempre.
+   La primera foto se precarga desde aquí (antes era un <link rel=preload> fijo) para no bajar dos fotos grandes. */
+(function () {
+  var A = {
+    abuelos: { f: 'gen-regalo', sub: 'Que los abuelos os vean cada día', cap: 'Para los abuelos: sus nietos en el salón, cada día, aunque estéis lejos.' },
+    padres: { f: 'gen-te-lo-han-dado-todo', sub: 'Te lo han dado todo: regálales estar juntos cada día', cap: 'El regalo para tus padres: la familia, siempre en su pared.' },
+    pareja: { f: 'gen-dedicatoria-delante-detras', sub: 'Vuestra foto en metal, con tu dedicatoria detrás' }
+  }, k = null;
+  try {
+    var q = new URLSearchParams(location.search), t = ((q.get('utm_content') || '') + ' ' + (q.get('utm_term') || '')).toLowerCase();
+    k = /padres|hija|madre|mam[aá]|pap[aá]/.test(t) ? 'padres' : /abuel|niet/.test(t) ? 'abuelos' : /pareja|novi|aniversario|enamorad/.test(t) ? 'pareja' : null;
+    if (k) sessionStorage.setItem('mm_aud', k); else k = sessionStorage.getItem('mm_aud');
+  } catch (e) {}
+  window.MM_AUD = k && A[k] ? A[k] : null;
+  var f = (window.MM_AUD && MM_AUD.f) || 'gen-dedicatoria-delante-detras', l = document.createElement('link');
+  l.rel = 'preload'; l.as = 'image'; l.href = 'fotos/pdp/' + f + '.webp'; l.setAttribute('fetchpriority', 'high'); l.setAttribute('imagesizes', '(max-width:980px) 100vw, 560px');
+  l.setAttribute('imagesrcset', [560, 760, 900].map(function (w) { return 'fotos/pdp/sz/' + f + '-' + w + '.webp ' + w + 'w'; }).join(', ') + ', fotos/pdp/' + f + '.webp 1200w');
+  document.head.appendChild(l);
+  if (window.MM_AUD) document.documentElement.classList.add('aud-' + k);
+})();
+</script>
 <!--
   FICHA DEL CUADRO · propuesta de Aitor (20-oct-2026)
   - Página independiente: todo el CSS y el JS van aquí dentro. Fotos nuevas en fotos/pdp/.
@@ -585,7 +607,8 @@ footer a{color:rgba(255,255,255,.8);text-decoration:none;margin-right:16px}
 @media(max-width:980px){.subir{margin-top:10px}.subir .cta-foto{font-size:17px;padding:18px 16px}}
 /* 30-nov (Aitor) · aviso de cookies compacto en el móvil. 6-dic: el aviso ya no bloquea (panel abajo, la web se mueve detrás) */
 @media(max-width:520px){
- html .mmck{left:8px;right:8px;bottom:8px;padding:12px 14px 10px;font-size:12.5px;line-height:1.4;border-radius:14px}
+ html .mmck{left:8px;right:8px;padding:12px 14px 10px;font-size:12.5px;line-height:1.4;border-radius:14px}html .mmck:not(.mid){bottom:8px}
+ html .mmck.mid{padding:16px 16px 14px;font-size:13.5px}   /* 18-dic: tarjeta en el centro (consent.js) */
  html .mmck p{margin:0 0 9px;color:#555}
  html .mmck .bs button,html .mmck .gu{padding:11px 12px;font-size:14px}
 }
@@ -603,9 +626,16 @@ footer a{color:rgba(255,255,255,.8);text-decoration:none;margin-right:16px}
 /* 1-dic: frase de cada foto, debajo y con la misma letra para todas */
 .gcap{order:1;margin:2px 4px 0;min-height:2.8em;font-family:var(--serif);font-size:17px;line-height:1.4;color:var(--brown);text-align:center;text-wrap:balance}
 @media(max-width:980px){.gcap{font-size:15.5px;margin:0 6px}}
+/* 18-dic (MOM-69): en el móvil, precio y «Sube tu foto» en la primera pantalla (antes empezaban en 707 px de 664 en el
+   navegador de Instagram): justo debajo de la foto grande; la frase y las miniaturas, después */
+@media(max-width:980px){.buy{padding-top:14px}.tit-movil{font-size:27px;margin-bottom:10px}.tit-movil small{font-size:14px;margin-top:5px}
+.buy .c>div:first-child{display:flex;flex-direction:column}.buy .c>div:first-child>.gal{display:contents}
+.buy .c>div:first-child{min-width:0}.buy .c>div:first-child>*{order:9}.buy .c>div:first-child>.tit-movil{order:1}.buy .c>div:first-child .stage{order:2;width:100%;min-width:0}.buy .c>div:first-child>#subir{order:3;margin-top:10px}
+.buy .c>div:first-child .gcap{order:4;margin-top:16px}.buy .c>div:first-child .thumbs{order:5;margin-top:10px}
+#subir .subir-pr{margin-bottom:0}#subir .cta-foto{margin-top:6px;padding:16px 16px}#subir .subir-nota{margin-top:6px}}
 .v3d.esc{background:radial-gradient(70% 60% at 72% 30%,rgba(255,247,232,.95) 0%,rgba(255,247,232,0) 70%),linear-gradient(115deg,#e9dfd1 0%,#f4eee5 45%,#e6dacb 100%)}
 </style>
-<script src="consent.js?v=29f1d4ff" defer></script>
+<script src="consent.js?v=335fd05b" defer></script>
 <!-- SEO:LD (generado por _seo.py) -->
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://momenturies.com/"},{"@type":"ListItem","position":2,"name":"Cuadro metálico","item":"https://momenturies.com/ficha-cuadro.html"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Cuadro metálico con tu foto","description":"Tu foto impresa en aluminio HD que se cuelga con imán, sin agujeros. Formatos cuadrado, clásico y retrato.","image":["https://momenturies.com/fotos/pdp/pack-W85-casa.jpg"],"url":"https://momenturies.com/ficha-cuadro.html","brand":{"@type":"Brand","name":"Momenturies"},"offers":{"@type":"AggregateOffer","priceCurrency":"EUR","lowPrice":"19.99","highPrice":"59.99","offerCount":11,"availability":"https://schema.org/InStock","url":"https://momenturies.com/ficha-cuadro.html","seller":{"@type":"Organization","name":"Momenturies"}}}</script>
@@ -896,6 +926,15 @@ const GAL = [
   {img:'fotos/pdp/gen-tu-casa-decide-v2.webp', cap:'Tu casa, llena de vida: empieza cada día rodeado de los tuyos.'},
   {img:'fotos/pdp/gen-casita-con-historia.webp', cap:'Una casa bonita pero vacía, o una casa con vuestra historia. Tú eliges.'},
 ];
+/* 18-dic (MOM-69): quien llega de un anuncio de abuelos o padres ve primero su foto (MM_AUD, arriba en <head>) */
+if(window.MM_AUD){
+  const A = window.MM_AUD, ruta = 'fotos/pdp/' + A.f + '.webp', j = GAL.findIndex(g => g.img === ruta);
+  if(j > 0) GAL.unshift(GAL.splice(j, 1)[0]); else if(j < 0) GAL.unshift({img:ruta, cap:A.cap});
+  if(A.cap) GAL[0].cap = A.cap;
+  const im = document.querySelector('.slide0'), sl = im && im.parentNode;
+  if(im && j !== 0){ im.srcset = [560,760,900].map(w => `fotos/pdp/sz/${A.f}-${w}.webp ${w}w`).join(', ') + `, ${ruta} 1200w`; im.src = ruta; sl.setAttribute('aria-label', GAL[0].cap); }
+  const sm = document.querySelector('.tit-movil small'); if(sm && A.sub) sm.textContent = A.sub;
+}
 const slides = $('#slides'), thumbs = $('#thumbs');
 GAL.forEach((g,i) => {
   const s = i === 0 && slides.firstElementChild ? null : document.createElement('div');   // 8-dic: la 1.ª ya viene en el HTML
