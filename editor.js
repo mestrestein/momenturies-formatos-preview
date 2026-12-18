@@ -3256,10 +3256,29 @@ async function shopifyCreateCart(lines, buyerIdentity){
     if(errs && errs.length) throw new Error(errs.map(e=>e.message).join('; '));
     return data.cartCreate.cart;
   };
-  if(!buyerIdentity) return crear({lines});
+  const attributes = atributosOrigen();
+  if(!buyerIdentity) return crear({lines, attributes});
   // si Shopify rechaza algún dato del cliente, el pedido sigue: lo rellenará en la página de pago
-  try{ return await crear({lines, buyerIdentity}); }
-  catch(e){ console.warn('[Momenturies] Carrito sin datos del cliente:', e.message); return crear({lines}); }
+  try{ return await crear({lines, attributes, buyerIdentity}); }
+  catch(e){ console.warn('[Momenturies] Carrito sin datos del cliente:', e.message); return crear({lines, attributes}); }
+}
+/* 18-dic (Marc): de dónde vino el cliente (consent.js → mmOrigen) y qué eligió en el aviso de cookies, en el pedido.
+   Con «_» delante Shopify no lo enseña en el pago; el Vestuario lo lee para la analítica y para mandar la compra a Meta. */
+function atributosOrigen(){
+  const a = [];
+  try{
+    const o = window.mmOrigen && mmOrigen();
+    if(o){
+      a.push({key:'_origen', value:[o.s, o.m, o.c].filter(Boolean).join(' / ').slice(0, 250)});
+      if(o.a) a.push({key:'_anuncio', value:String(o.a).slice(0, 250)});
+      if(o.f) a.push({key:'_fbc', value:`fb.1.${o.t}.${o.f}`.slice(0, 500)});
+      a.push({key:'_entrada', value:`${o.l} · ${new Date(o.t).toISOString().slice(0, 16)}`});
+    } else a.push({key:'_origen', value:'directo'});
+    if(window.mmPermisos) a.push({key:'_cookies', value:mmPermisos()});
+    const fbp = /(?:^|;\s*)_fbp=([^;]*)/.exec(document.cookie);
+    if(fbp) a.push({key:'_fbp', value:decodeURIComponent(fbp[1])});
+  }catch(e){}
+  return a;
 }
 
 /* deja marcado en Shopify el envío exprés si se eligió en el panel (el estándar ya sale por defecto) */

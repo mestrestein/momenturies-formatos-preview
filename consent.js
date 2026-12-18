@@ -33,6 +33,10 @@
     var ns = /[?&]noseguir=([01])/.exec(location.search);
     if (ns) ns[1] === '1' ? localStorage.setItem('mm_noseguir', '1') : localStorage.removeItem('mm_noseguir');
     if (localStorage.getItem('mm_noseguir') && !prueba) activo = false;
+    /* 18-dic (MOM-69, punto 6): las visitas de prueba con un enlace de anuncio (utm con PRUEBA o claude-check) tampoco
+       cuentan, en toda la pestaña: ni píxel, ni GA4, ni contadores propios */
+    if (/[?&]utm_[a-z]+=[^&]*(prueba|claude-check)/i.test(location.search)) sessionStorage.setItem('mm_prueba_utm', '1');
+    if (sessionStorage.getItem('mm_prueba_utm') && !prueba) activo = false;
   } catch (e) {}
 
   function leer() {
@@ -43,6 +47,27 @@
     try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {}
     return c;
   }
+
+  /* 18-dic (Marc): de dónde viene quien compra. Al llegar de fuera (anuncio, bio de Instagram, Google…) se guarda ese
+     origen 7 días (la ventana de clic de Meta) y editor.js lo pone en el carrito: cada pedido de Shopify dice de dónde
+     vino aunque no acepte las cookies, y el Vestuario manda la compra a Meta con el clic del anuncio (fbclid).
+     Las visitas de revisión de Meta (utm sin rellenar o codificadas dos veces) y el equipo (?noseguir=1) no cuentan. */
+  try {
+    var oq = new URLSearchParams(location.search), orig = null;
+    var revision = ['utm_source', 'utm_campaign', 'utm_term', 'utm_content'].some(function (k) { return /\{\{|%[0-9a-f]{2}/i.test(oq.get(k) || ''); });
+    if (activo && !revision) {
+      if (oq.get('utm_source')) orig = { s: oq.get('utm_source'), m: oq.get('utm_medium'), c: oq.get('utm_campaign'), a: oq.get('utm_content') };
+      else if (oq.get('fbclid')) orig = { s: 'meta', m: 'anuncio' };
+      else if (oq.get('gclid')) orig = { s: 'google', m: 'cpc' };
+      else { var rf = document.referrer && new URL(document.referrer).hostname; if (rf && !/(^|\.)momenturies\.com$/.test(rf)) orig = { s: rf.replace(/^www\./, ''), m: 'referido' }; }
+      if (orig) { orig.f = oq.get('fbclid') || null; orig.l = path; orig.t = Date.now(); localStorage.setItem('mm_origen', JSON.stringify(orig)); }
+    }
+  } catch (e) {}
+  window.mmOrigen = function () {
+    try { var o = JSON.parse(localStorage.getItem('mm_origen') || 'null'); return o && Date.now() - o.t < 7 * 864e5 ? o : null; } catch (e) { return null; }
+  };
+  /* para el carrito: si aceptó la publicidad, la compra ya la manda Shopify a Meta y el Vestuario no la repite */
+  window.mmPermisos = function () { var c = leer(); return c ? (c.ads ? 'publicidad' : 'sin_publicidad') + (c.ana ? '+analitica' : '') : 'sin_elegir'; };
 
   /* ═════ GOOGLE ANALYTICS (apagado mientras GA4 esté vacío) ═════ */
   var gaCargado = false;
@@ -148,7 +173,7 @@
       if (avisoIni && mmSeguimiento.aviso) { mmSeguimiento.aviso(avisoIni); if (elegido) mmSeguimiento.eleccion(elegido); }
     };
     if (window.mmSeguimiento) return run();
-    var s = document.createElement('script'); s.src = 'seguimiento.js?v=3'; s.async = true; s.onload = run; document.head.appendChild(s);
+    var s = document.createElement('script'); s.src = 'seguimiento.js?v=4'; s.async = true; s.onload = run; document.head.appendChild(s);
   }
 
   /* ═════ PÍXEL ═════ */
@@ -373,7 +398,7 @@
      En PC, caja abajo a la izquierda (la posición con más respuesta en el estudio de Utz et al., 2019). */
   var CSS = '.mmck{position:fixed;z-index:2147483000;left:16px;bottom:16px;width:380px;max-width:calc(100% - 32px);box-sizing:border-box;background:#fff;color:#1a1a1a;border-radius:16px;' +
     'box-shadow:0 10px 40px rgba(0,0,0,.18),0 0 0 1px rgba(0,0,0,.05);padding:16px 16px 14px;font:14px/1.45 Inter,system-ui,-apple-system,sans-serif}' +
-    '.mmck p{margin:0 0 12px;color:#333}.mmck p a,.mmck p button.cf{color:#1a1a1a;text-decoration:underline;text-underline-offset:2px}' +
+    '.mmck .h{display:block;font-size:16px;margin:0 0 4px;color:#1a1a1a}.mmck p{margin:0 0 12px;color:#333}.mmck p a,.mmck p button.cf{color:#1a1a1a;text-decoration:underline;text-underline-offset:2px}' +
     '.mmck .bs{display:flex;gap:8px}.mmck .bs button{font:600 15px/1 Inter,system-ui,sans-serif;border-radius:999px;cursor:pointer;padding:13px 16px;flex:1 1 0;border:0;background:#1a1a1a;color:#fff}' +
     '.mmck button.cf{background:none;border:0;padding:0;font:inherit;cursor:pointer}' +
     '.mmck .op{border-top:1px solid #eee;margin:0 0 12px;padding-top:10px;display:none}.mmck.cfg .op{display:block}' +
@@ -382,17 +407,20 @@
     '.mmck .fij{flex:0 0 auto;font-size:12px;color:#2e7d32;font-weight:600;margin-top:3px}' +
     '.mmck .gu{display:none;width:100%;margin-top:8px;font:600 15px/1 Inter,system-ui,sans-serif;border-radius:999px;cursor:pointer;padding:13px 16px;border:1.5px solid #1a1a1a;background:#fff;color:#1a1a1a}.mmck.cfg .gu{display:block}' +
     '@media(max-width:520px){.mmck{left:0;right:0;bottom:0;width:auto;max-width:none;border-radius:18px 18px 0 0;padding:16px 16px calc(14px + env(safe-area-inset-bottom))}' +
-    '.mmck.cfg{max-height:80vh;overflow:auto}}';
+    '.mmck.cfg{max-height:80vh;overflow:auto}' +
+    /* 18-dic (MOM-69, punto 2): fuera del editor, en el móvil, tarjeta en el centro (sin fondo oscuro ni bloquear): abajo
+       tapaba el precio y «Sube tu foto», que ahora están en la primera pantalla de la ficha */
+    '.mmck.mid{left:12px;right:12px;bottom:auto;top:50%;transform:translateY(-50%);border-radius:18px;padding:18px 16px 16px;box-shadow:0 18px 60px rgba(0,0,0,.28),0 0 0 1px rgba(0,0,0,.06)}}';
   var en = (document.documentElement.getAttribute('data-lang') || document.documentElement.lang || 'es').slice(0, 2) === 'en';
   var T = en ? {
     t: 'Privacy settings', mas: 'More info', cfg: 'Settings', guardar: 'Save', si: 'Accept', no: 'Reject', fij: 'Always on',
-    p: 'We use our own and third-party cookies to measure the site and our ads.',
+    h: 'Can we measure your visit?', p: 'With your OK we use our own cookies and those of Meta and Google to see which ads work and improve the site.',
     nec: ['Necessary', 'They make the site, the editor and the cart work.'],
     ana: ['Analytics (our own and Google Analytics)', 'They measure how many people visit the site and how they use it, so we can improve it. They don’t collect what you write or your photos.'],
     ads: ['Advertising (Meta and Klaviyo)', 'They measure how well our ads work and, if you gave us your email, let us remind you of what you left in the cart.'], link: 'Cookie settings'
   } : {
     t: 'Configuración de privacidad', mas: 'Más info', cfg: 'Configurar', guardar: 'Guardar', si: 'Aceptar', no: 'Rechazar', fij: 'Siempre activas',
-    p: 'Usamos cookies propias y de terceros para medir la web y nuestros anuncios.',
+    h: '¿Nos dejas medir tu visita?', p: 'Con tu permiso usamos cookies propias y de Meta y Google para saber qué anuncios funcionan y mejorar la web.',
     nec: ['Necesarias', 'Permiten el funcionamiento de la web, el editor y el carrito.'],
     ana: ['Analítica (propia y Google Analytics)', 'Miden cuántas personas visitan la web y cómo la usan, para mejorarla. No recogen lo que escribes ni tus fotos.'],
     ads: ['Publicidad (Meta y Klaviyo)', 'Miden la eficacia de nuestros anuncios y, si nos has dado tu correo, permiten recordarte lo que dejaste en el carrito.'], link: 'Configurar cookies'
@@ -408,9 +436,10 @@
       var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
       caja = document.createElement('div');
       caja.className = 'mmck';
+      if (!document.querySelector('.editor,link[href*="editor.css"]')) caja.className += ' mid';   // en el editor, abajo (--mmck)
       caja.setAttribute('role', 'dialog');
       caja.setAttribute('aria-label', T.t);
-      caja.innerHTML = '<p>' + T.p + ' <a href="cookies.html">' + T.mas + '</a> · <button type="button" class="cf" data-a="cfg">' + T.cfg + '</button></p>' +
+      caja.innerHTML = '<b class="h">' + T.h + '</b><p>' + T.p + ' <a href="cookies.html">' + T.mas + '</a> · <button type="button" class="cf" data-a="cfg">' + T.cfg + '</button></p>' +
         '<div class="op">' + fila(T.nec) + fila(T.ana, 'mmckAna') + fila(T.ads, 'mmckAds') + '</div>' +
         '<div class="bs"><button type="button" data-a="no">' + T.no + '</button><button type="button" data-a="si">' + T.si + '</button></div>' +
         '<button type="button" class="gu" data-a="gu">' + T.guardar + '</button>';
@@ -438,7 +467,7 @@
   }
   /* 16-dic: el alto del aviso en móvil, para que el editor (editor.css) no quede debajo con «Listo» y sus botones tapados */
   function altoAviso() {
-    var h = caja && caja.style.display !== 'none' && window.innerWidth <= 520 ? caja.offsetHeight : 0;
+    var h = caja && caja.style.display !== 'none' && window.innerWidth <= 520 && !/\bmid\b/.test(caja.className) ? caja.offsetHeight : 0;
     if (h) document.documentElement.style.setProperty('--mmck', h + 'px'); else document.documentElement.style.removeProperty('--mmck');
   }
   function elegir(ads, ana) {
@@ -511,7 +540,8 @@
        ha elegido (otra pestaña) o lo ha abierto desde «Configurar cookies», no se vuelve a sacar. */
     if (!c) {
       if (window.top !== window) return;   // 13-nov: dentro de un iframe (3D de la cuenta) el aviso ya sale en la página de fuera
-      return setTimeout(function () { if (!leer() && !caja) abrir(false); }, 3000);
+      /* 18-dic (MOM-69, punto 2): al entrar, no a los 3 s: el 62 % ya se había ido antes de verlo */
+      return abrir(false);
     }
     aShopify(c); // quien eligió antes de esto (o en otra pestaña) también llega al checkout con su elección
     if (c.ads) { cargarPixel(); cargarKlaviyo(); }

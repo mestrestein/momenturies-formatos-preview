@@ -75,19 +75,20 @@
      qué botones pulsa, cuánto tarda en cargar y tipo de pantalla. Sin identificador. Para el rebote se guarda en la pestaña
      (sessionStorage, se borra al cerrarla) solo la página de entrada, y se avisa una vez si ve una segunda página. */
   function estadisticas(interno) {
-    var ini = Date.now(), max = 0, clics = [], hecho = false;
+    var ini = Date.now(), max = 0, maxY = 0, clics = [], hecho = false;
     try {
       if (!interno) { sessionStorage.setItem('mm_ae', path); sessionStorage.removeItem('mm_a2'); }
       else { var e = sessionStorage.getItem('mm_ae'); if (e && !sessionStorage.getItem('mm_a2')) { sessionStorage.setItem('mm_a2', '1'); envia({ a: 3, p: e }); } }
     } catch (x) {}
-    var mide = function () { var h = document.documentElement.scrollHeight - innerHeight; max = Math.max(max, h <= 0 ? 100 : Math.min(100, Math.round((scrollY / h) * 100))); };
+    var mide = function () { var h = document.documentElement.scrollHeight - innerHeight; max = Math.max(max, h <= 0 ? 100 : Math.min(100, Math.round((scrollY / h) * 100))); maxY = Math.max(maxY, scrollY); };
     addEventListener('scroll', mide, { passive: true }); addEventListener('load', mide);
     document.addEventListener('click', function (e) { var el = e.target.closest && e.target.closest('a,button,[role=button],summary'); if (el && clics.length < 15) clics.push(etiqueta(el)); }, true);
     var fin = function () {
       if (hecho || ok) return; hecho = true;   // si ha aceptado la analítica entretanto, ya lo cuenta el seguimiento normal
       var n = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
       envia({ a: 2, p: path, t: Math.round((Date.now() - ini) / 1000), s: max, c: clics, l: n ? Math.round(n.loadEventEnd || n.domContentLoadedEventEnd || 0) : 0,
-        w: innerWidth < 600 ? 'móvil' : innerWidth < 1024 ? 'tablet' : 'ordenador' });
+        w: innerWidth < 600 ? 'móvil' : innerWidth < 1024 ? 'tablet' : 'ordenador',
+        pa: Math.round((maxY / Math.max(1, innerHeight)) * 10) / 10 });   // 18-dic (MOM-69, punto 5): pantallas que baja (el % engaña en páginas largas)
     };
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') fin(); });
     addEventListener('pagehide', fin);
@@ -177,11 +178,17 @@
     eleccion: function (k) { if (vigila) cuentaAviso(k); }
   };
   var vigila = 0, avisoHecho = false, usado = false, soloEleccion = false;
+  /* 18-dic: si sale un momento de la app (pestaña oculta) ya se contaba «sin_elegir» y, si volvía y aceptaba, el «Aceptar» se
+     perdía. Ahora esa elección se cuenta igual y le dice al Vestuario que reste el «sin_elegir»/«navega» que ya mandó (c) */
   function cuentaAviso(k) {
-    if (avisoHecho || !vigila) return;
+    if (!vigila) return;
+    var eleccion = k !== 'sin_elegir';
+    if (avisoHecho && !(eleccion && (avisoHecho === 'sin_elegir' || avisoHecho === 'navega'))) return;
     if (k === 'sin_elegir') { if (soloEleccion) return; if (usado) k = 'navega'; }
-    avisoHecho = true;
+    var antes = avisoHecho; avisoHecho = k;
     try { sessionStorage.setItem('mm_av', k); } catch (e) {}
-    envia({ a: 4, p: path, k: k, t: Math.round((Date.now() - vigila) / 1000) });
+    var b = { a: 4, p: path, k: k, t: Math.round((Date.now() - vigila) / 1000) };
+    if (antes) b.c = antes;
+    envia(b);
   }
 })();
