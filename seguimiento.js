@@ -24,7 +24,7 @@
   /* 29-nov: zona horaria del navegador; detrás de la puerta de Fly el servidor ve París y saca el país de aquí */
   var zona = null; try { zona = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
   /* 29-nov: si esta página ya se contó como anónima (se acepta después de cargar), el primer lote lo dice para descontarla */
-  function vuelca() { if (!ok || !cola.length) return; var c = { v: v, s: s, o: origen, c: anuncio, z: zona, ev: cola.splice(0, 60) }; if (anonYa) { c.ya = anonYa; anonYa = null; } envia(c); }
+  function vuelca() { if (!ok || !cola.length) return; var c = { v: v, s: s, o: origen, c: anuncio, z: zona, ev: cola.splice(0, 60) }; if (anonYa) { c.ya = anonYa; if (pasosYa.length) c.ya.pasos = pasosYa.splice(0); anonYa = null; } envia(c); }
   function ev(t, d) { if (!ok) return; cola.push({ t: t, n: Date.now(), p: path, d: d }); if (cola.length >= 40) vuelca(); }
 
   function deDonde() {
@@ -130,11 +130,13 @@
   window.mmEvento = function (t, d) { if (ok) ev(t, d); else pasoAnonimo(t); };
   /* 6-dic: embudo de quien no acepta cookies (exento, guía AEPD): un contador por día, página y paso, una vez por sesión y
      paso, y si la sesión entró por un anuncio de Meta. Sin identificador: solo marcas en sessionStorage que se borran al cerrar */
+  var pasosYa = [];
   function pasoAnonimo(k) {
     if (!activo || ok || ['editor', 'foto', 'carrito', 'checkout'].indexOf(k) < 0) return;
     try { if (sessionStorage.getItem('mm_p_' + k)) return; sessionStorage.setItem('mm_p_' + k, '1'); } catch (e) { return; }
     var m = 0; try { m = sessionStorage.getItem('mm_ad') ? 1 : 0; } catch (e) {}
     envia({ a: 5, p: path, k: k, m: m });
+    pasosYa.push({ k: k, p: path, m: m, n: Date.now() });   // 22-dic: si luego acepta en esta página, el Vestuario los resta (si no, contaba dos veces)
   }
   /* estado = editor | carrito | checkout: dónde se ha quedado, para el recordatorio */
   window.mmEstado = function (e, r, u) {
