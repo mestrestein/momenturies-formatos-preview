@@ -1845,15 +1845,27 @@ footer{background:#080808;color:var(--white);padding:72px 0 40px;border-top:1px 
 <!-- NEWSLETTER — el formulario llega al Vestuario (lo reenvía el worker de momenturies.com); en local no envía -->
 <section class="newsletter-section">
   <div class="container">
-    <p class="s-tag"><span class="es" id="angleNlTag-es">Aviso de lanzamiento</span><span class="en" id="angleNlTag-en">Launch notice</span></p>
-    <h2 class="s-h2"><span class="es" id="angleNlH2-es">Te avisamos cuando abramos</span><span class="en" id="angleNlH2-en">We'll tell you when we open</span></h2>
-    <p class="s-lead"><span class="es" id="angleNlLead-es">Un solo correo cuando la tienda esté lista, con descuento para los primeros pedidos. Nada más.</span><span class="en" id="angleNlLead-en">One email when the store is live, with a discount for the first orders. Nothing else.</span></p>
-    <form class="nl-form" name="lanzamiento" method="POST">
+    <p class="s-tag"><span class="es" id="angleNlTag-es">Primer pedido</span><span class="en" id="angleNlTag-en">First order</span></p>
+    <h2 class="s-h2"><span class="es" id="angleNlH2-es">Llévate un −10 % en tu primer cuadro</span><span class="en" id="angleNlH2-en">Get 10% off your first piece</span></h2>
+    <p class="s-lead"><span class="es" id="angleNlLead-es">Déjanos tu correo y te mandamos el código.</span><span class="en" id="angleNlLead-en">Leave us your email and we'll send you the code.</span></p>
+    <form class="nl-form" id="nlForm" name="lanzamiento" method="POST">
       <input type="hidden" name="form-name" value="lanzamiento"/>
       <p hidden><label>No rellenar: <input name="bot-field"/></label></p>
       <input type="email" name="email" required placeholder="tu@email.com"/>
-      <button type="submit"><span class="es">Avísame</span><span class="en">Notify me</span></button>
+      <button type="submit" style="white-space:nowrap"><span class="es">Quiero mi −10 %</span><span class="en">Get my 10%</span></button>
     </form>
+    <p class="s-lead" id="nlOk" role="status" hidden style="margin:22px auto 0;color:#fff"><span class="es">✓ ¡Listo! Revisa tu correo y confirma tu suscripción: te llega tu código personal del 10 % (un solo uso).</span><span class="en">✓ Done! Check your inbox and confirm your subscription: you'll get your personal 10% code (single use).</span></p>
+    <script>
+    /* 22-dic: el alta la hace consent.js (Klaviyo, la misma que «Consíguelo» de la ficha). Aquí se queda en la página en vez de
+       ir a la pantalla del Vestuario, que aún dice «Te avisaremos en cuanto abramos»; la nota a los socios se manda igual. */
+    document.getElementById('nlForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var f = e.target;
+      fetch(location.pathname, { method: 'POST', body: new URLSearchParams(new FormData(f)), keepalive: true }).catch(function () {});
+      f.style.display = 'none';
+      document.getElementById('nlOk').hidden = false;
+    });
+    </script>
   </div>
 </section>
 
