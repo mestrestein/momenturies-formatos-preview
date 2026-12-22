@@ -9,7 +9,7 @@
   var ls = function (k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
   if (/[?&]noseguir=1/.test(location.search)) ls('mm_noseguir', '1');
   if (/[?&]noseguir=0/.test(location.search)) { try { localStorage.removeItem('mm_noseguir'); } catch (e) {} }
-  if (ls('mm_noseguir')) activo = false;
+  if (ls('mm_noseguir') || /(^|;\s*)mm_equipo=1/.test(document.cookie)) activo = false;   // 22-dic: mm_equipo la pone el panel del Vestuario
   /* 6-dic: la revisión y vista previa de anuncios de Meta llega con utm sin rellenar ({{campaign.name}}) o codificadas dos veces
      (ABO+TEST+%C2%B7…). No es gente: no se cuenta nada (el 1-dic sumó ~7 «visitas» por anuncio, también de los pausados) */
   try { var qr = new URLSearchParams(location.search); if (['utm_source', 'utm_campaign', 'utm_term', 'utm_content'].some(function (k) { return /\{\{|%[0-9a-f]{2}/i.test(qr.get(k) || ''); })) activo = false; } catch (e) {}
