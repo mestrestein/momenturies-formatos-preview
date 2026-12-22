@@ -308,18 +308,20 @@ body:not(.resenas-reales) :is(.info .rating,.mini-rev,#regalos,#motivos,.resena-
 .prog i.done{background:#ffc79c}
 @keyframes fill{from{transform:translateX(-100%)}to{transform:none}}
 /* móvil con galería dibujado */
-.phone-wrap{aspect-ratio:4/5;background:radial-gradient(90% 80% at 50% 30%,#6b4a2f,#2f1d10);display:grid;place-items:center}
-.phone{height:74%;margin-top:-18%;aspect-ratio:9/19;background:#0e0e0e;border-radius:34px;padding:9px;box-shadow:0 30px 60px rgba(0,0,0,.45),0 0 0 2px #444 inset;transform:rotate(-5deg)}
-.phone .scr{width:100%;height:100%;background:#fff;border-radius:26px;overflow:hidden;display:flex;flex-direction:column}
-.phone .bar1{height:32px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#111;position:relative}
-.phone .bar1::before{content:'';position:absolute;top:7px;width:56px;height:16px;border-radius:10px;background:#0e0e0e}
-.phone .gh{padding:4px 10px 6px;font-size:15px;font-weight:900;color:#111}
-.phone .gh small{display:block;font-size:9px;color:#888;font-weight:600}
+/* 22-dic (Marc): medidas en % del ancho de la tarjeta (cqw), para que la cámara no tape «Recientes» en ningún tamaño;
+   el móvil se funde en oscuro por abajo, donde va el texto */
+.phone-wrap{aspect-ratio:4/5;background:radial-gradient(90% 80% at 50% 30%,#6b4a2f,#2f1d10);position:relative;overflow:hidden;container-type:inline-size}
+.phone-wrap::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(25,14,6,0) 40%,rgba(25,14,6,.96) 66%)}
+.phone{position:absolute;left:19cqw;top:7cqw;width:62cqw;aspect-ratio:9/19;background:#0e0e0e;border-radius:9.5cqw;padding:2.2cqw;box-shadow:0 30px 60px rgba(0,0,0,.45),0 0 0 2px #444 inset;transform:rotate(-4deg)}
+.phone .scr{width:100%;height:100%;background:#fff;border-radius:7.4cqw;overflow:hidden}
+.phone .bar1{height:8.6cqw;position:relative}
+.phone .bar1::before{content:'';position:absolute;top:2.2cqw;left:50%;width:17cqw;height:4.8cqw;margin-left:-8.5cqw;border-radius:3cqw;background:#0e0e0e}
+.phone .gh{padding:.4cqw 4cqw 2cqw;font-size:4.8cqw;line-height:1.2;font-weight:900;color:#111}
+.phone .gh small{display:block;font-size:2.9cqw;color:#777;font-weight:600}
 .phone .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:0 2px}
 .phone .grid i{aspect-ratio:1;background:#ddd center/cover;display:block;position:relative}
 .phone .grid i.sel{outline:3px solid #2f7cf6;outline-offset:-3px}
-.phone .grid i.sel::after{content:'✓';position:absolute;right:3px;bottom:3px;width:15px;height:15px;border-radius:50%;background:#2f7cf6;color:#fff;font-size:9px;font-weight:900;display:grid;place-items:center}
-.phone .use{margin:auto 10px 12px;background:var(--brown);color:#fff;border-radius:12px;font-size:10px;font-weight:800;text-align:center;padding:9px 6px}
+.phone .grid i.sel::after{content:'✓';position:absolute;right:1.4cqw;bottom:1.4cqw;width:5cqw;height:5cqw;border-radius:50%;background:#2f7cf6;color:#fff;font-size:3cqw;font-weight:900;display:grid;place-items:center}
 
 /* ═════════ 2 · COLGADO ═════════ */
 .hang{background:var(--cream)}
@@ -760,7 +762,7 @@ footer a{color:rgba(255,255,255,.8);text-decoration:none;margin-right:16px}
   </div>
   <div class="steps" id="steps">
     <article class="step"><div class="img" data-bg="fotos/stock/ss-Z59RZ5SREK-960x640.webp"></div><div class="txt"><span class="n">1</span><h3>Primero, vivís el momento</h3><p>Una tarde de playa, un cumpleaños, el primer paso del peque. Lo de siempre: lo vives y haces la foto.</p></div></article>
-    <article class="step"><div class="phone-wrap"><div class="phone"><div class="scr"><div class="bar1"></div><div class="gh">Recientes<small>2.418 fotos</small></div><div class="grid" id="phoneGrid"></div><div class="use">Usar en Momenturies</div></div></div></div><div class="txt"><span class="n">2</span><h3>Está en tu galería</h3><p>Junto a otras dos mil. Eliges esa que siempre enseñas cuando alguien te pregunta por el viaje.</p></div></article>
+    <article class="step"><div class="phone-wrap"><div class="phone"><div class="scr"><div class="bar1"></div><div class="gh">Recientes<small>2.418 fotos</small></div><div class="grid" id="phoneGrid"></div></div></div></div><div class="txt"><span class="n">2</span><h3>Está en tu galería</h3><p>Junto a otras dos mil. Eliges esa que siempre enseñas cuando alguien te pregunta por el viaje.</p></div></article>
     <article class="step"><div class="img" data-bg="fotos/pdp/lugar-salon.webp"></div><div class="txt"><span class="n">3</span><h3>La ves en tu casa antes de comprar</h3><p>En el salón, encima de la cama o en el pasillo. Sola o con otras. Pruebas hasta que te convence.</p></div></article>
     <article class="step"><div class="img" data-bg="fotos/pdp/paso-4-colgado.webp"></div><div class="txt"><span class="n">4</span><h3>A tu pared, sin herramientas</h3><p>Pegas la base, acercas el cuadro y el imán hace el resto. Sin taladro, sin polvo y sin pedirle nada a nadie.</p></div></article>
     <article class="step"><div class="img" data-bg="fotos/pdp/paso-5-cambia-familia.webp"></div><div class="txt"><span class="n">5</span><h3>Y con el tiempo, cámbialo</h3><p>Llega otra foto favorita, cambias el sofá o te mudas. Lo despegas, lo mueves y vuelves a empezar.</p></div></article>
