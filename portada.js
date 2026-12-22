@@ -111,10 +111,10 @@ $$('video[data-src]').forEach(v => ioVid ? ioVid.observe(v) : verVideo(v));
 (function(){
   const demo = $('#cfDemo'); if(!demo) return;
   const pant = $('.cf-pant', demo), tit = $('.cf-tit', demo), pasos = $$('#cfPasos li'), dotsEl = $('.cf-dots', demo);
-  const vGal = $('.cf-gal', demo), vSala = $('.cf-sala', demo), vDed = $('.cf-ded', demo), vOk = $('.cf-ok', demo);
+  const vGal = $('.cf-gal', demo), vSala = $('.cf-sala', demo), vDed = $('.cf-ded', demo);
   const room = $('.cf-room', demo), imgA = $('img.a', room), imgB = $('img.b', room), wallEl = $('.cf-wall', room);
   const lab = $('.cf-panel .lab', demo), nom = $('.cf-panel .nom', demo), det = $('.cf-panel .det', demo), chipsEl = $('.cf-chips', demo);
-  const buy = $('.cf-buy', demo), buyPrecio = $('b', buy), tap = $('.cf-tap', demo), card = $('.cf-card', demo), dedTxt = $('.dorso p', demo);
+  const buy = $('.cf-buy', vDed), precios = $$('.cf-buy b', demo), tap = $('.cf-tap', demo), card = $('.cf-card', demo), dedTxt = $('.dorso p', demo), dedPie = $('.dorso small', demo);
 
   const S = 'fotos/stock/';
   const FOTOS = ['1752652011858', '1586498024141', '1557495235', '1758686254601'].map(f => S + f + '-480x640.webp');
@@ -129,8 +129,10 @@ $$('video[data-src]').forEach(v => ioVid ? ioVid.observe(v) : verVideo(v));
     { id:'cocina-marfil-isla', lab:'Cocina', ppc:4.05, ax:640, ay:630, free:[424, 0, 796] },
     { id:'comedor-moderno-vert', lab:'Comedor', ppc:4.25, ax:470, ay:711, free:[224, 0, 896] },
   ];
-  const FW = 941, CROP_Y = 100, CROP_H = 1050;  // la habitación se ve de y=100 a y=1150 (lo de abajo son muebles)
-  const COMBIS = ['W27', 'W20', 'W56', 'W09'].map(pared).filter(Boolean);
+  const FW = 941, FH = 1672;
+  let CROP_Y = 100, CROP_H = 1050;              // la habitación se ve de y=100 a y=1150 (lo de abajo son muebles); en el último paso, entera
+  /* 22-dic (Marc): solo combinaciones con los bordes alineados; las escalonadas, en pequeño, parecían mal colgadas */
+  const COMBIS = ['W08:L', 'W15', 'W09', 'W85'].map(pared).filter(Boolean);
   if(COMBIS.length < 2) return;
 
   /* la galería y las cuatro piezas de la pared */
@@ -147,7 +149,6 @@ $$('video[data-src]').forEach(v => ioVid ? ioVid.observe(v) : verVideo(v));
     thumbs.forEach((i, k) => i.style.backgroundImage = `url(${GAL[k]})`);
     piezas.forEach((i, k) => i.style.backgroundImage = `url(${FOTOS[k]})`);
     card.querySelector('.frente').style.backgroundImage = `url(${FOTOS[0]})`;
-    $$('.cf-ok .caja i', demo).forEach((c, k) => c.style.backgroundImage = `url(${FOTOS[k]})`);
     ROOMS.forEach(r => { const im = new Image(); im.src = `fotos/portada-nueva/${r.id}.webp`; });
   }
   /* en móvil la demo empieza justo debajo del pliegue: además de estar cerca, se espera a que la página
@@ -177,25 +178,36 @@ $$('video[data-src]').forEach(v => ioVid ? ioVid.observe(v) : verVideo(v));
       el.style.width = p.w * ppc / FW * 100 + '%';
       el.style.height = p.h * ppc / CROP_H * 100 + '%';
     });
-    buyPrecio.innerHTML = `${eur(neto(w))}<s>${eur(w.price)}</s>`;
+    precios.forEach(b => b.textContent = eur(neto(w)));
   }
-  let capaB = false;
+  let capaB = false, turno = 0;
   function ponerRoom(k, sinFundido){
-    roomK = k; const src = `fotos/portada-nueva/${ROOMS[k].id}.webp`;
-    if(sinFundido){ imgA.src = src; imgB.style.opacity = 0; capaB = false; return; }
+    roomK = k; const src = `fotos/portada-nueva/${ROOMS[k].id}.webp`, t = ++turno;   // turno: una foto que llega tarde no pisa a la siguiente
+    if(sinFundido){
+      /* sin transición: si no, la pared nueva se veía un momento sobre la habitación de antes */
+      imgB.style.transition = 'none'; imgB.style.opacity = 0; void imgB.offsetWidth; imgB.style.transition = '';
+      imgA.src = src; capaB = false; return;
+    }
     const sig = capaB ? imgA : imgB; sig.src = src;
-    sig.onload = () => { imgB.style.opacity = capaB ? 0 : 1; capaB = !capaB; };
+    sig.onload = () => { if(t !== turno) return; imgB.style.opacity = capaB ? 0 : 1; capaB = !capaB; };
   }
+  /* último paso: la habitación llena la pantalla del móvil */
+  function entera(si){ vSala.classList.toggle('lleno', si); CROP_Y = si ? 0 : 100; CROP_H = si ? FH : 1050; }
+  /* coloca de golpe, sin que los cuadros viajen desde la combinación anterior */
+  function colocarYa(){ wallEl.classList.add('ya'); colocar(); void wallEl.offsetWidth; wallEl.classList.remove('ya'); }
 
-  function chips(lista, on){ chipsEl.innerHTML = lista.map((t, k) => `<span class="${k === on ? 'on' : ''}">${t}</span>`).join(''); return $$('span', chipsEl); }
+  /* cada combinación, con su dibujo a escala (los nombres no cabían) */
+  const dibujo = w => { const m = Math.max(w.width / 34, w.height / 26);
+    return `<svg viewBox="0 0 ${w.width} ${w.height}" width="${(w.width / m).toFixed(1)}" height="${(w.height / m).toFixed(1)}">${w.pieces.map(p => `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}"/>`).join('')}</svg>`; };
+  function chips(on){ chipsEl.innerHTML = COMBIS.map((w, k) => `<span class="${k === on ? 'on' : ''}">${dibujo(w)}</span>`).join(''); return $$('span', chipsEl); }
   function toca(el){
     const a = el.getBoundingClientRect(), b = pant.getBoundingClientRect(), s = b.width / pant.offsetWidth || 1;
     tap.style.left = (a.left + a.width / 2 - b.left) / s + 'px'; tap.style.top = (a.top + a.height / 2 - b.top) / s + 'px';
     tap.classList.remove('toca'); void tap.offsetWidth; tap.classList.add('toca');
   }
-  const vista = v => [vGal, vSala, vDed, vOk].forEach(x => x.classList.toggle('on', x === v));
+  const vista = v => [vGal, vSala, vDed].forEach(x => x.classList.toggle('on', x === v));
 
-  /* los seis pasos: cada uno dice cuánto dura y qué hace (las esperas van en una cola que se puede cortar) */
+  /* los cinco pasos: cada uno dice cuánto dura y qué hace (las esperas van en una cola que se puede cortar) */
   let cola = [];
   const luego = (ms, fn) => cola.push(setTimeout(fn, ms));
   const parar = () => { cola.forEach(clearTimeout); cola = []; };
@@ -208,7 +220,7 @@ $$('video[data-src]').forEach(v => ioVid ? ioVid.observe(v) : verVideo(v));
       luego(3300, () => toca(barra));
     }},
     { t:'Mira cómo queda', ms:3200, run(){
-      combiK = 0; ponerRoom(0, true); colocar(); vista(vSala);
+      combiK = 0; entera(false); ponerRoom(0, true); colocarYa(); vista(vSala);
       lab.textContent = 'Tu pared'; nom.textContent = 'Así queda en tu salón'; det.textContent = '4 fotos · a tamaño real';
       chipsEl.innerHTML = ''; $('.cf-info', demo).style.display = '';
       piezas.forEach(p => p.classList.add('fuera'));
@@ -216,25 +228,29 @@ $$('video[data-src]').forEach(v => ioVid ? ioVid.observe(v) : verVideo(v));
     }},
     { t:'Elige la combinación, mira cómo queda en casa', corto:'Combina y míralo en casa', ms:5600, run(){
       vista(vSala); piezas.forEach(p => p.classList.remove('fuera'));
-      if(roomK){ ponerRoom(0, true); } combiK = 0; colocar();
-      lab.textContent = 'Combinación · ' + ROOMS[0].lab; $('.cf-info', demo).style.display = 'none';
-      const cs = chips(COMBIS.map(w => w.name), 0);
+      entera(false); ponerRoom(0, true); combiK = 0; colocarYa();
+      const rotulo = k => { lab.textContent = COMBIS[k].name; };
+      rotulo(0); $('.cf-info', demo).style.display = 'none';
+      const cs = chips(0);
       [1, 2, 3].forEach((k, n) => luego(800 + n * 1500, () => { if(!COMBIS[k]) return; toca(cs[k]); cs.forEach((c, j) => c.classList.toggle('on', j === k));
-        combiK = k; ponerRoom(k % ROOMS.length); colocar(); lab.textContent = 'Combinación · ' + ROOMS[k % ROOMS.length].lab; }));
+        combiK = k; ponerRoom(k); colocar(); rotulo(k); }));
     }},
-    { t:'Añade tu dedicatoria', ms:4400, run(){
-      vista(vDed); card.classList.remove('atras'); dedTxt.textContent = '';
-      const frase = 'Para mamá,\npor todos los veranos.\n23 · 10 · 2026';
+    { t:'Añade tu dedicatoria', ms:5200, run(){
+      combiK = 0; colocar();                    // el precio es el de la pared que sale al final
+      vista(vDed); card.classList.remove('atras'); dedTxt.textContent = dedPie.textContent = '';
+      /* como en el personalizador: el imán en el centro, la frase en la franja de arriba y la fecha en la de abajo */
+      const frase = 'Para mamá,\npor todos los veranos';
       luego(700, () => card.classList.add('atras'));
       [...frase].forEach((ch, k) => luego(1500 + k * 55, () => { dedTxt.textContent += ch; }));
+      luego(3400, () => { dedPie.textContent = '23 · 10 · 2026'; });
+      luego(4500, () => { toca(buy); buy.classList.add('pulsa'); });
+      luego(4750, () => buy.classList.remove('pulsa'));
     }},
-    { t:'Listo para colgar', ms:3600, run(){
-      vista(vSala); combiK = 0; if(roomK) ponerRoom(0, true); colocar(); lab.textContent = 'Tu pared'; $('.cf-info', demo).style.display = '';
-      nom.textContent = COMBIS[0].name; det.textContent = '4 cuadros · con dedicatoria'; chipsEl.innerHTML = '';
-      vOk.classList.remove('on');
-      luego(500, () => { toca(buy); buy.classList.add('pulsa'); });
-      luego(750, () => buy.classList.remove('pulsa'));
-      luego(1000, () => vista(vOk));
+    /* 22-dic (Marc): termina con la pared puesta y ya, sin pantalla de «listo» */
+    { t:'Listo para colgar', ms:4600, run(){
+      combiK = 0; entera(true); ponerRoom(0, true); colocarYa();
+      piezas.forEach(p => p.classList.add('fuera')); vista(vSala);
+      piezas.forEach((p, k) => luego(500 + k * 320, () => p.classList.remove('fuera')));
     }},
   ];
 
