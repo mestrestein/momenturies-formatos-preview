@@ -146,6 +146,34 @@
     if (!igual) { if (ok) ev('estado', nuevo); else if (ls('mm_push') && ls('mm_v')) envia({ v: ls('mm_v'), s: 'push', ev: [{ t: 'estado', n: Date.now(), p: path, d: nuevo }] }); }
     if (e === 'carrito') invita(); else if (e === 'editor') setTimeout(invita, 25000);
   };
+  /* 22-dic (Marc: «los errores tienen que quedar registrados»): fallos de la web y camino al pago, de todas las visitas.
+     Registro técnico: qué ha pasado, en qué página y en qué navegador. Sin identificador ni nada de lo que escribe o sube el cliente.
+     k: pago_inicia | pago_sale | pago_vuelve | pago_deja | pago_error | subida | diseno | foto | js */
+  var regYa = {}, regN = 0;
+  window.mmRegistra = function (k, m) {
+    if (!activo) return;
+    m = String(m == null ? '' : (m.message || m)).replace(/https?:\/\/[^\s'")]+/g, function (u) { return u.split('?')[0].split('/').pop() || 'url'; })
+      .replace(/[^\s@]+@[^\s@]+\.[^\s@:]+/g, '[correo]').replace(/\d{9,}/g, '#').slice(0, 200);
+    var id = k + m; if (k.indexOf('pago_') && regYa[id]) return;   // el mismo fallo, una vez por página; los pasos del pago, siempre
+    if (++regN > 30) return; regYa[id] = 1;
+    envia({ a: 6, p: path, k: k, m: m });
+  };
+  var RUIDO = /Java object is gone|^Script error|_AutofillCallbackHandler|ResizeObserver loop|Object Not Found Matching Id/;
+  if (activo) {
+    addEventListener('error', function (e) {
+      if (!e.message || RUIDO.test(e.message) || /^(chrome|safari|moz)[\w-]*-extension:/.test(e.filename || '')) return;
+      mmRegistra('js', e.message + ' @' + String(e.filename || '').split('?')[0].split('/').pop() + ':' + e.lineno);
+    });
+    addEventListener('unhandledrejection', function (e) {
+      var r = e.reason, m = r && (r.message || r); if (!m || r.name === 'AbortError' || RUIDO.test(m)) return;
+      mmRegistra('js', 'promesa: ' + m);
+    });
+    /* vuelve de la página de pago (atrás o abriendo otra vez la web en la misma pestaña): cuántos segundos ha estado fuera */
+    var vuelta = function () {
+      try { var t = Number(sessionStorage.getItem('mm_pago')); if (!t) return; sessionStorage.removeItem('mm_pago'); if (Date.now() - t < 36e5) mmRegistra('pago_vuelve', 'a los ' + Math.round((Date.now() - t) / 1000) + ' s'); } catch (e) {}
+    };
+    vuelta(); addEventListener('pageshow', function (e) { if (e.persisted) vuelta(); });
+  }
   window.mmVisitante = function () { return ok || ls('mm_push') ? ls('mm_v') : null; };
 
   window.mmSeguimiento = {

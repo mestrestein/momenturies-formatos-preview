@@ -175,7 +175,7 @@
       if (avisoIni && mmSeguimiento.aviso) { mmSeguimiento.aviso(avisoIni); if (elegido) mmSeguimiento.eleccion(elegido); }
     };
     if (window.mmSeguimiento) return run();
-    var s = document.createElement('script'); s.src = 'seguimiento.js?v=6'; s.async = true; s.onload = run; document.head.appendChild(s);
+    var s = document.createElement('script'); s.src = 'seguimiento.js?v=7'; s.async = true; s.onload = run; document.head.appendChild(s);
   }
 
   /* ═════ PÍXEL ═════ */

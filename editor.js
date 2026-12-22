@@ -2043,6 +2043,7 @@ function ingestFiles(files, mode){
     };
     const noSeAbre = ()=>{
       p.pendingImg=false; if(p.file === file) p.file = null;
+      registra('foto', 'no se abre: ' + (file.type || 'sin tipo') + ', ' + Math.round(file.size / 1024) + ' KB');
       toast('No hemos podido abrir esa foto. Prueba con otra en JPG o PNG');
       if(WALL) syncWallBar();
     };
@@ -2884,11 +2885,15 @@ async function uploadToCloudinary(blob, filename){
 
 /* 24-nov: un corte de la conexión del móvil no puede tumbar el pago: cada archivo se reintenta hasta 2 veces. El aviso
    de «demasiadas subidas» del servidor no se reintenta (no serviría) */
+/* 22-dic: deja constancia de un fallo o de un paso del pago (seguimiento.js). Nunca para lo que se está haciendo */
+function registra(k, m){ try{ if(window.mmRegistra) mmRegistra(k, m); }catch(e){} }
 async function subirArchivo(blob, filename){
   for(let n = 0; ; n++){
     try{ return await uploadToCloudinary(blob, filename); }
     catch(e){
-      if(n >= 2 || /Demasiadas|pesa demasiado|Solo im/.test(e.message || '')) throw e;
+      if(n >= 2 || /Demasiadas|pesa demasiado|Solo im/.test(e.message || '')){
+        registra('subida', filename.split('-')[0] + ' (' + Math.round(blob.size / 1024) + ' KB): ' + e.message); throw e;
+      }
       await new Promise(res => setTimeout(res, 600 * (n + 1)));
     }
   }
@@ -3403,9 +3408,9 @@ async function checkoutWithShopify(buyerIdentity, shipId){
       return disenoParaPedido(originales);
     })
     .then(d => d && fetch(DISENOS_BASE + '/subidas/cambio/diseno', { method:'POST', headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({ datos:d, pagina:location.pathname.split('/').pop() || 'cuadro.html' }) }).then(r => r.ok ? r.json() : null))
+      body:JSON.stringify({ datos:d, pagina:location.pathname.split('/').pop() || 'cuadro.html' }) }).then(r => { if(r.ok) return r.json(); registra('diseno', 'respuesta ' + r.status); return null; }))
     .then(j => j && j.codigo)
-    .catch(e => { console.warn('[Momenturies] Diseño del pedido sin guardar:', e.message); return null; });
+    .catch(e => { console.warn('[Momenturies] Diseño del pedido sin guardar:', e.message); registra('diseno', e.message); return null; });
   const {lines} = await lineasPedido();
   esperaPaso(-1);
   const codigo = await comoMucho(disenoPr, 6000);
@@ -4292,13 +4297,13 @@ window.addEventListener('keydown', e=>{
 
 /* ═══════════ TOAST / NAV ═══════════ */
 let toastTimer=null;
-function toast(msg){
+function toast(msg, ms){
   const el = document.getElementById('toast');
   el.textContent = msg; el.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(()=>el.classList.remove('show'), 2200);
+  toastTimer = setTimeout(()=>el.classList.remove('show'), ms || 2200);
 }
-window.addEventListener('scroll', ()=>{ document.getElementById('nav').classList.toggle('floating', window.scrollY>20); }, {passive:true});
+window.addEventListener('scroll', ()=>{ const n = document.getElementById('nav'); if(n) n.classList.toggle('floating', window.scrollY>20); }, {passive:true});   // 22-dic: en el editor no hay menú y daba error al bajar
 
 /* ═══════════ INIT ═══════════ */
 addPoster();   // empieza vacío: un póster "SUBE TU FOTO" listo para personalizar
@@ -4616,13 +4621,23 @@ function closeCheckout(){
       btn.classList.add('ocupado');
       btn.innerHTML = '<span class="es">Preparando pedido…</span><span class="en">Preparing order…</span>';
       esperaAbrir();
+      /* 22-dic: el camino al pago queda registrado (seguimiento.js, mmRegistra): empieza, sale hacia Shopify, falla o se va antes */
+      const t0 = Date.now(), seg = () => Math.round((Date.now() - t0) / 1000) + ' s', nP = POSTERS.filter(cuenta).length + ' piezas';
+      const deja = () => registra('pago_deja', 'preparando el pedido, a los ' + seg());
+      registra('pago_inicia', nP); addEventListener('pagehide', deja);
       try{
         mmEv('checkout'); if(window.mmEstado) mmEstado('checkout', POSTERS.filter(q => q.srcImg).length + ' piezas');
-        window.location.href = await checkoutWithShopify(null, null);   // correo, dirección y envío, en el pago de Shopify
+        const url = await checkoutWithShopify(null, null);
+        removeEventListener('pagehide', deja);
+        registra('pago_sale', nP + ' · ' + seg());
+        try{ sessionStorage.setItem('mm_pago', String(Date.now())); sessionStorage.setItem('mm_volver', String(Date.now())); }catch(e){}
+        window.location.href = url;   // correo, dirección y envío, en el pago de Shopify
       }catch(err){
         console.error(err);
+        removeEventListener('pagehide', deja);
+        registra('pago_error', err.message + ' · ' + nP + ' · ' + seg() + (navigator.onLine === false ? ' · sin conexión' : ''));
         esperaCerrar();
-        toast('No se ha podido crear el pedido: ' + err.message);
+        toast('No se ha podido crear el pedido: ' + err.message, 7000);   // 22-dic: 7 s; con 2 no daba tiempo a leerlo
         btn.disabled = false; btn.classList.remove('ocupado'); btn.innerHTML = payHtml;
       }
       return;
@@ -4817,6 +4832,18 @@ async function restoreDesign(saved){
     history.replaceState(null, '', location.pathname);
     return;
   }
+
+  /* 22-dic: vuelve atrás desde la página de pago y el navegador ha recargado el editor (los de dentro de Facebook e Instagram lo
+     suelen hacer): antes se encontraba el editor vacío y podía creer que lo había perdido todo. Ahora, su diseño y su carrito */
+  try{
+    const t = Number(sessionStorage.getItem('mm_volver')), nav = performance.getEntriesByType('navigation')[0];
+    sessionStorage.removeItem('mm_volver');
+    if(t && Date.now() - t < 36e5 && nav && nav.type === 'back_forward' && !POSTERS.some(p => p.srcImg)){
+      await restoreDesign(saved);
+      if(POSTERS.some(p => p.srcImg)) openCheckout();
+      return;
+    }
+  }catch(e){ registra('js', 'volver del pago: ' + e.message); }
 
   const n = saved.items.length;
   const bar = document.createElement('div');

@@ -253,12 +253,20 @@ const CONSULTA = `query { customer { firstName emailAddress{emailAddress}
       headers:{ 'Content-Type':'application/json', 'X-Shopify-Storefront-Access-Token':TIENDA.storefrontToken }, body:JSON.stringify({ query, variables }) });
     const j = await r.json(); if(j.errors) throw new Error(j.errors.map(x => x.message).join('; ')); return j.data;
   }
+  /* 22-dic: el camino al pago y sus fallos quedan registrados (seguimiento.js), como en el editor */
+  const registra = (k, m) => { try { if(window.mmRegistra) mmRegistra(k, m); } catch(e){} };
   async function alPago(lines){
+    if(!DEMO) registra('pago_inicia', lines.length + ' piezas · desde la cuenta');
+    try { return await alPagoYa(lines); } catch(e){ if(!DEMO) registra('pago_error', e.message + ' · desde la cuenta'); throw e; }
+  }
+  async function alPagoYa(lines){
     if(DEMO) throw new Error('Esto es un ejemplo: con tu cuenta, este botón te lleva al pago con el pedido ya hecho.');
     if(!TIENDA.storefrontToken) throw new Error('La tienda no está conectada ahora mismo. Prueba en un rato.');
     const input = { lines }; if(EMAIL) input.buyerIdentity = { email:EMAIL };
     const d = await tienda(`mutation($input:CartInput!){ cartCreate(input:$input){ cart{ checkoutUrl } userErrors{ message } } }`, { input });
     const er = d.cartCreate.userErrors; if(er && er.length) throw new Error(er.map(x => x.message).join('; '));
+    registra('pago_sale', lines.length + ' piezas · desde la cuenta');
+    try { sessionStorage.setItem('mm_pago', String(Date.now())); } catch(e){}
     location.href = d.cartCreate.cart.checkoutUrl;
   }
   const linea = (li, attrs) => ({ merchandiseId:li.variantId, quantity:li.quantity || 1, attributes:attrs || li.customAttributes || [] });
@@ -365,7 +373,7 @@ const CONSULTA = `query { customer { firstName emailAddress{emailAddress}
   }
   /* sube a Archivos de la tienda, por el mismo camino que el editor (/subidas/ del Vestuario) */
   async function subir(blob, nombre){
-    const json = async r => { const j = await r.json().catch(() => ({})); if(!r.ok) throw new Error(j.error || 'No se pudo subir la foto'); return j; };
+    const json = async r => { const j = await r.json().catch(() => ({})); if(!r.ok){ registra('subida', 'cuenta, respuesta ' + r.status + ': ' + (j.error || '')); throw new Error(j.error || 'No se pudo subir la foto'); } return j; };
     const p = await json(await fetch('/subidas/preparar', { method:'POST', headers:{ 'Content-Type':'application/json' },
       body:JSON.stringify({ nombre, tipo:blob.type || 'image/jpeg', tamano:blob.size }) }));
     const fd = new FormData(); p.parameters.forEach(x => fd.append(x.name, x.value)); fd.append('file', blob, nombre);
