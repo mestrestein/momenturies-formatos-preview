@@ -33,6 +33,8 @@
     var ns = /[?&]noseguir=([01])/.exec(location.search);
     if (ns) ns[1] === '1' ? localStorage.setItem('mm_noseguir', '1') : localStorage.removeItem('mm_noseguir');
     if (localStorage.getItem('mm_noseguir') && !prueba) activo = false;
+    /* 22-dic (MOM-73): la cookie mm_equipo la pone el Vestuario a quien abre el panel con su sesión: ese navegador no cuenta */
+    if (/(^|;\s*)mm_equipo=1/.test(document.cookie) && !prueba) activo = false;
     /* 18-dic (MOM-69, punto 6): las visitas de prueba con un enlace de anuncio (utm con PRUEBA o claude-check) tampoco
        cuentan, en toda la pestaña: ni píxel, ni GA4, ni contadores propios */
     if (/[?&]utm_[a-z]+=[^&]*(prueba|claude-check)/i.test(location.search)) sessionStorage.setItem('mm_prueba_utm', '1');
@@ -173,7 +175,7 @@
       if (avisoIni && mmSeguimiento.aviso) { mmSeguimiento.aviso(avisoIni); if (elegido) mmSeguimiento.eleccion(elegido); }
     };
     if (window.mmSeguimiento) return run();
-    var s = document.createElement('script'); s.src = 'seguimiento.js?v=4'; s.async = true; s.onload = run; document.head.appendChild(s);
+    var s = document.createElement('script'); s.src = 'seguimiento.js?v=6'; s.async = true; s.onload = run; document.head.appendChild(s);
   }
 
   /* ═════ PÍXEL ═════ */

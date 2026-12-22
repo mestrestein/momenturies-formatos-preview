@@ -4234,13 +4234,6 @@ document.getElementById('addToCart').addEventListener('click', async ()=>{
 
   // foto muy muy pequeña: solo se avisa (no se para la compra; al imprimir se mejora con IA)
   // 10-nov: el aviso de foto pequeña ya sale en el carrito, en su línea
-  // píxel de Meta (consent.js): una vez por cada carrito distinto, aunque abra y cierre el panel
-  const conFoto = POSTERS.filter(cuenta), firma = conFoto.map(p=>p.ptype+':'+p.sizeKey).join('|');
-  if(window.mmTrack && firma !== window.mmCarritoMedido){
-    window.mmCarritoMedido = firma;
-    mmTrack('AddToCart', {value:Math.round(conFoto.reduce((s,p)=>s+(p.price||0),0)*100)/100, currency:'EUR', num_items:conFoto.length,
-      content_type:'product', content_ids:[...new Set(conFoto.map(p=>p.ptype))]});
-  }
   // el carrito es el panel lateral: de ahí se pasa al pago
   openCheckout();
 });
@@ -4562,8 +4555,22 @@ function preconectarPago(){
   });
 }
 
+/* AddToCart (píxel de Meta y GA4, consent.js): una vez por cada carrito distinto en la pestaña. 22-dic: se mide al abrir el
+   carrito, no en «Añadir al carrito»: quien llega desde el carrito de la ficha (?carrito=1) o con pagar() no pasaba por el
+   botón y a Meta le llegaba «Iniciar compra» sin «Añadir al carrito» (visto el 21-dic) */
+function medirCarrito(){
+  const conFoto = POSTERS.filter(cuenta); if(!conFoto.length || !window.mmTrack) return;
+  const firma = conFoto.map(p=>p.ptype+':'+p.sizeKey).join('|');
+  let antes = window.mmCarritoMedido; try{ antes = antes || sessionStorage.getItem('mm_atc'); }catch(e){}
+  if(firma === antes) return;
+  window.mmCarritoMedido = firma; try{ sessionStorage.setItem('mm_atc', firma); }catch(e){}
+  mmTrack('AddToCart', {value:Math.round(conFoto.reduce((s,p)=>s+(p.price||0),0)*100)/100, currency:'EUR', num_items:conFoto.length,
+    content_type:'product', content_ids:[...new Set(conFoto.map(p=>p.ptype))]});
+}
+
 function openCheckout(){
   if(CAMBIO){ cambioGuardar(); return; }   // 19-nov: cambiando un pedido ya pagado, no hay carrito ni pago
+  medirCarrito();
   mmEv('carrito', POSTERS.filter(q => q.srcImg).length + ' piezas');
   if(window.mmEstado) mmEstado('carrito', POSTERS.filter(q => q.srcImg).length + ' piezas');
   const items = POSTERS.filter(p=>p.srcImg);
