@@ -20,28 +20,41 @@
 <!-- 29-nov: las letras de Google ya no paran el pintado (salen con la del sistema y cambian al llegar) y la primera foto de la galería se pide la primera -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" media="print" onload="this.media='all'"/>
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap"/></noscript>
-<!-- 8-dic (MOM-47): la primera foto va escrita en el HTML (abajo, #slides) con su versión según la pantalla -->
+<!-- 22-dic (Aitor): la primera foto o vídeo según el anuncio del que viene (tabla en anuncios-ficha.js). Sustituye al
+     MM_AUD del 18-dic (MOM-69, punto 4), que solo distinguía abuelos, padres y pareja con fotos de la ficha. -->
+<script src="anuncios-ficha.js?v=1"></script>
 <script>
-/* 18-dic (MOM-69, punto 4): la ficha según el anuncio. utm_content lleva el nombre del anuncio (NAV-… · Abuelos (…) · …):
-   abuelos, padres o pareja cambian la frase de debajo del título y la primera foto. Sin anuncio, todo como siempre.
-   La primera foto se precarga desde aquí (antes era un <link rel=preload> fijo) para no bajar dos fotos grandes. */
+/* Decide qué sale primero (window.MM_AD) y lo precarga. Sin anuncio: la foto de siempre (la dedicatoria).
+   El código del anuncio se guarda en la sesión: si vuelve a la ficha desde el editor, la ve igual. */
 (function () {
-  var A = {
-    abuelos: { f: 'gen-regalo', sub: 'Que los abuelos os vean cada día', cap: 'Para los abuelos: sus nietos en el salón, cada día, aunque estéis lejos.' },
-    padres: { f: 'gen-te-lo-han-dado-todo', sub: 'Te lo han dado todo: regálales estar juntos cada día', cap: 'El regalo para tus padres: la familia, siempre en su pared.' },
-    pareja: { f: 'gen-dedicatoria-delante-detras', sub: 'Vuestra foto en metal, con tu dedicatoria detrás' }
-  }, k = null;
+  var T = window.MM_ANUNCIOS || {}, A = T.ANUNCIOS || {}, ad = null, q;
   try {
-    var q = new URLSearchParams(location.search), t = ((q.get('utm_content') || '') + ' ' + (q.get('utm_term') || '')).toLowerCase();
-    k = /padres|hija|madre|mam[aá]|pap[aá]/.test(t) ? 'padres' : /abuel|niet/.test(t) ? 'abuelos' : /pareja|novi|aniversario|enamorad/.test(t) ? 'pareja' : null;
-    if (k) sessionStorage.setItem('mm_aud', k); else k = sessionStorage.getItem('mm_aud');
+    q = new URLSearchParams(location.search);
+    if (q.get('ficha') === 'normal') { sessionStorage.removeItem('mm_ad_ficha'); throw 0; }
+    var txt = q.get('ad') || q.get('utm_content') || '', ang = q.get('ang');
+    var cod = txt.split(/\s*·\s*|\s+/)[0], texto = (txt + ' ' + (q.get('utm_term') || '')).toLowerCase();
+    if (cod && T.ALIAS && T.ALIAS[cod]) cod = T.ALIAS[cod];
+    var base = cod && A[cod];
+    if (base) ad = { codigo: cod, angulo: base.angulo, foto: base.foto, video: base.video, poster: base.poster, titular: base.titular, frase: base.frase, texto: texto };
+    else if (ang && T.PORTADA && T.PORTADA[ang]) ad = { codigo: null, angulo: ang, texto: texto };
+    else if (txt) {
+      (T.PALABRAS || []).some(function (r) { if (r[0].test(texto)) { ad = { codigo: cod || null, angulo: r[1], foto: r[2], texto: texto }; return true; } });
+    }
+    if (ad) sessionStorage.setItem('mm_ad_ficha', JSON.stringify(ad));
+    else if (!txt) ad = JSON.parse(sessionStorage.getItem('mm_ad_ficha') || 'null');
   } catch (e) {}
-  window.MM_AUD = k && A[k] ? A[k] : null;
-  var f = (window.MM_AUD && MM_AUD.f) || 'gen-dedicatoria-delante-detras', l = document.createElement('link');
-  l.rel = 'preload'; l.as = 'image'; l.href = 'fotos/pdp/' + f + '.webp'; l.setAttribute('fetchpriority', 'high'); l.setAttribute('imagesizes', '(max-width:980px) 100vw, 560px');
-  l.setAttribute('imagesrcset', [560, 760, 900].map(function (w) { return 'fotos/pdp/sz/' + f + '-' + w + '.webp ' + w + 'w'; }).join(', ') + ', fotos/pdp/' + f + '.webp 1200w');
+  if (ad && !ad.video && !ad.foto) ad.foto = (T.PORTADA || {})[ad.angulo];
+  window.MM_AD = ad;
+  /* primera foto: ruta sin .webp. Las de fotos/pdp/gen-… y fotos/anuncios/… tienen sus tamaños en sz/ */
+  var f = ad ? (ad.video ? null : ad.foto) : 'fotos/pdp/gen-dedicatoria-delante-detras';
+  var l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.setAttribute('fetchpriority', 'high');
+  if (f) {
+    var sz = f.replace(/^fotos\/(pdp|anuncios)\//, 'fotos/$1/sz/');
+    window.MM_PRIMERA = { src: f + '.webp', srcset: [560, 760, 900].map(function (w) { return sz + '-' + w + '.webp ' + w + 'w'; }).join(', ') + ', ' + f + '.webp 1200w' };
+    l.href = MM_PRIMERA.src; l.setAttribute('imagesrcset', MM_PRIMERA.srcset); l.setAttribute('imagesizes', '(max-width:980px) 100vw, 560px');
+  } else l.href = ad.poster;   // vídeo: se precarga su primer fotograma
   document.head.appendChild(l);
-  if (window.MM_AUD) document.documentElement.classList.add('aud-' + k);
+  if (ad) document.documentElement.classList.add('desde-anuncio', 'ang-' + ad.angulo);
 })();
 </script>
 <!--
@@ -128,6 +141,9 @@ body:not(.resenas-reales) :is(.info .rating,.mini-rev,#regalos,#motivos,.resena-
 .slide0{width:100%;height:100%;object-fit:cover;display:block}
 .slide.vid{background:#1a1612}.slide.vid video{width:100%;height:100%;object-fit:cover;object-position:50% 70%;display:block}
 .vid-son{position:absolute;left:14px;top:14px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(20,18,16,.7);color:#fff;font-size:18px;cursor:pointer;z-index:3}
+.vid-pista{position:absolute;left:64px;top:20px;background:rgba(20,18,16,.7);color:#fff;font:700 13px/1 var(--sans);padding:9px 12px;border-radius:999px;pointer-events:none;z-index:3;animation:pista 1.6s ease-in-out infinite alternate}
+@keyframes pista{to{opacity:.55}}
+.slide.vid video.ad-vid{object-position:50% 50%}
 /* 8-dic (MOM-47): lo que queda fuera de la pantalla no se maqueta hasta acercarse (1,3-1,9 s de estilo y maquetación en el móvil) */
 .sec{content-visibility:auto;contain-intrinsic-size:auto 900px}
 .slide .cap{position:absolute;left:16px;bottom:16px;background:rgba(255,253,249,.94);backdrop-filter:blur(6px);border-radius:999px;padding:9px 15px;font-size:13px;font-weight:700;color:var(--brown);box-shadow:0 6px 20px rgba(0,0,0,.12)}
@@ -661,7 +677,12 @@ footer a{color:rgba(255,255,255,.8);text-decoration:none;margin-right:16px}
         <span class="count" id="count">1 / 9</span>
         <button class="arr l" type="button" aria-label="Anterior" data-go="-1">‹</button>
         <button class="arr r" type="button" aria-label="Siguiente" data-go="1">›</button>
-        <div class="slides" id="slides"><div class="slide" role="img" aria-label="Por delante, vuestra foto; por detrás, tu dedicatoria. Un regalo que se entiende solo."><img class="slide0" src="fotos/pdp/gen-dedicatoria-delante-detras.webp" srcset="fotos/pdp/sz/gen-dedicatoria-delante-detras-560.webp 560w, fotos/pdp/sz/gen-dedicatoria-delante-detras-760.webp 760w, fotos/pdp/sz/gen-dedicatoria-delante-detras-900.webp 900w, fotos/pdp/gen-dedicatoria-delante-detras.webp 1200w" sizes="(max-width:980px) 100vw, 560px" width="1200" height="1200" alt="" fetchpriority="high" decoding="async"></div></div>
+        <div class="slides" id="slides"><div class="slide" role="img" aria-label="Por delante, vuestra foto; por detrás, tu dedicatoria. Un regalo que se entiende solo."><img class="slide0" sizes="(max-width:980px) 100vw, 560px" width="1200" height="1200" alt="" fetchpriority="high" decoding="async"><noscript><img class="slide0" src="fotos/pdp/gen-dedicatoria-delante-detras.webp" width="1200" height="1200" alt=""></noscript></div></div>
+        <script>/* 22-dic: la primera foto o el vídeo del anuncio (MM_AD/MM_PRIMERA, arriba en <head>) */
+        (function(){ var im = document.querySelector('.slide0'), ad = window.MM_AD;
+          if(ad && ad.video){ var s = im.parentNode; s.className = 'slide vid'; s.removeAttribute('role');
+            s.innerHTML = '<video class="ad-vid" src="' + ad.video + '" poster="' + ad.poster + '" autoplay muted loop playsinline preload="auto"></video><button type="button" class="vid-son" aria-label="Activar sonido">🔇</button><span class="vid-pista">🔊 Toca para oírlo</span>'; }
+          else if(window.MM_PRIMERA){ im.srcset = MM_PRIMERA.srcset; im.src = MM_PRIMERA.src; } })();</script>
       </div>
       <p class="gcap" id="gcap" aria-live="polite"></p>
     </div>
@@ -905,36 +926,56 @@ const GAL = [
   /* 1-dic (Aitor): orden según lo que piensa quien llega del anuncio (qué es → cómo es → para quién → cómo se cuelga →
      cómo se elige → por qué metal → regalo → casa). Fuera el 3D. Cada foto lleva debajo su frase (cap), misma letra para todas */
   /* 8-dic (Marc): dedicatoria primera; después colgado en segundos, pared en familia, tradicional vs imán y la escena del imán en 5.º */
-  {img:'fotos/pdp/gen-dedicatoria-delante-detras.webp', cap:'Por delante, vuestra foto; por detrás, tu dedicatoria. Un regalo que se entiende solo.'},
-  {img:'fotos/pdp/gen-colgado-segundos-v2.webp', pos:'center 12%', cap:'Tu foto favorita impresa en metal HD, colgada con un imán en segundos.'},
-  {img:'fotos/pdp/gen-pared-en-familia.webp', cap:'Dale vida a vuestro hogar: colgad juntos los momentos que más queréis.'},
-  {img:'fotos/pdp/gen-colgado-tradicional-vs-iman.webp', cap:'Olvídate del taladro: con el imán se cuelga sin herramientas y sin agujeros.'},
+  {ang:'regalo', img:'fotos/pdp/gen-dedicatoria-delante-detras.webp', cap:'Por delante, vuestra foto; por detrás, tu dedicatoria. Un regalo que se entiende solo.'},
+  {ang:'sin-agujeros', img:'fotos/pdp/gen-colgado-segundos-v2.webp', pos:'center 12%', cap:'Tu foto favorita impresa en metal HD, colgada con un imán en segundos.'},
+  {ang:'emocion', img:'fotos/pdp/gen-pared-en-familia.webp', cap:'Dale vida a vuestro hogar: colgad juntos los momentos que más queréis.'},
+  {ang:'sin-agujeros', img:'fotos/pdp/gen-colgado-tradicional-vs-iman.webp', cap:'Olvídate del taladro: con el imán se cuelga sin herramientas y sin agujeros.'},
   /* 15-dic (MOM-67): vídeo real de 20 s (producto, editor y colgado), 4x5 recortado al cuadrado de la galería */
-  {t:'vid', src:'fotos/pdp/video/ficha-real-4x5.mp4', poster:'fotos/pdp/video/ficha-real-4x5-poster.webp', thumb:'fotos/pdp/mini/video-ficha-real.webp', cap:'Así es de verdad: tu foto en metal, tu dedicatoria detrás y colgado con imán en segundos.'},
-  {t:'esc', thumb:'fotos/pdp/escena-colgado-cuadro.webp', src:'colgador-scene.html?colgador=iman-pared&poster=fotos/stock/1474552226712-600x800.webp', cap:'Aluminio de 1 mm con acabado brillo: colores vivos y reflejo de galería.'},
-  {img:'fotos/pdp/gen-momento-movil-pared-v2.webp', cap:'Del momento al móvil y del móvil a tu pared: lo ves antes de pedirlo.'},
-  {img:'fotos/pdp/gen-elige-donde-colgarlo.webp', cap:'Salón, cocina, dormitorio o escritorio: mira cómo queda en cada rincón.'},
-  {img:'fotos/pdp/gen-elige-combinacion.webp', cap:'Una, tres o seis fotos: prueba combinaciones y quédate con tu favorita.'},
-  {img:'fotos/pdp/gen-metal-para-siempre.webp', cap:'El papel se dobla y se gasta; en metal, tu recuerdo dura para siempre.'},
-  {img:'fotos/pdp/gen-metal-vs-tradicional.webp', cap:'La misma emoción que un póster, con colores que no se apagan y sin cristal.'},
-  {img:'fotos/pdp/gen-paso-a-paso-colgado.webp', cap:'Pega la base, acerca el cuadro y listo. Así de fácil se cuelga y se quita.'},
-  {img:'fotos/pdp/gen-mueve-intercambia.webp', cap:'¿Te apetece otra foto? Intercámbialas cuando quieras, sin volver a colgar nada.'},
-  {img:'fotos/pdp/gen-quita-sin-danos.webp', cap:'Al retirarlo, la pared queda como estaba: sin agujeros ni marcas.'},
-  {img:'fotos/pdp/gen-sin-marco-sin-cristal.webp', cap:'Sin marco ni cristal: más ligero, más moderno y sin nada que se rompa.'},
-  {img:'fotos/pdp/gen-fotos-no-son-para-el-carrete-v2.webp', cap:'Vuestras fotos no son para el carrete: sácalas del móvil y vívelas cada día.'},
-  {img:'fotos/pdp/gen-regalo-cajon.webp', cap:'El regalo que no acaba en un cajón: se cuelga y se disfruta cada día.'},
-  {img:'fotos/pdp/gen-tu-casa-decide-v2.webp', cap:'Tu casa, llena de vida: empieza cada día rodeado de los tuyos.'},
-  {img:'fotos/pdp/gen-casita-con-historia.webp', cap:'Una casa bonita pero vacía, o una casa con vuestra historia. Tú eliges.'},
+  {ang:'sin-agujeros', t:'vid', src:'fotos/pdp/video/ficha-real-4x5.mp4', poster:'fotos/pdp/video/ficha-real-4x5-poster.webp', thumb:'fotos/pdp/mini/video-ficha-real.webp', cap:'Así es de verdad: tu foto en metal, tu dedicatoria detrás y colgado con imán en segundos.'},
+  {ang:'aluminio', t:'esc', thumb:'fotos/pdp/escena-colgado-cuadro.webp', src:'colgador-scene.html?colgador=iman-pared&poster=fotos/stock/1474552226712-600x800.webp', cap:'Aluminio de 1 mm con acabado brillo: colores vivos y reflejo de galería.'},
+  {ang:'movil', img:'fotos/pdp/gen-momento-movil-pared-v2.webp', cap:'Del momento al móvil y del móvil a tu pared: lo ves antes de pedirlo.'},
+  {ang:'lugares', img:'fotos/pdp/gen-elige-donde-colgarlo.webp', cap:'Salón, cocina, dormitorio o escritorio: mira cómo queda en cada rincón.'},
+  {ang:'verlo-antes', img:'fotos/pdp/gen-elige-combinacion.webp', cap:'Una, tres o seis fotos: prueba combinaciones y quédate con tu favorita.'},
+  {ang:'aluminio', img:'fotos/pdp/gen-metal-para-siempre.webp', cap:'El papel se dobla y se gasta; en metal, tu recuerdo dura para siempre.'},
+  {ang:'aluminio', img:'fotos/pdp/gen-metal-vs-tradicional.webp', cap:'La misma emoción que un póster, con colores que no se apagan y sin cristal.'},
+  {ang:'sin-agujeros', img:'fotos/pdp/gen-paso-a-paso-colgado.webp', cap:'Pega la base, acerca el cuadro y listo. Así de fácil se cuelga y se quita.'},
+  {ang:'sin-agujeros', img:'fotos/pdp/gen-mueve-intercambia.webp', cap:'¿Te apetece otra foto? Intercámbialas cuando quieras, sin volver a colgar nada.'},
+  {ang:'sin-agujeros', img:'fotos/pdp/gen-quita-sin-danos.webp', cap:'Al retirarlo, la pared queda como estaba: sin agujeros ni marcas.'},
+  {ang:'aluminio', img:'fotos/pdp/gen-sin-marco-sin-cristal.webp', cap:'Sin marco ni cristal: más ligero, más moderno y sin nada que se rompa.'},
+  {ang:'movil', img:'fotos/pdp/gen-fotos-no-son-para-el-carrete-v2.webp', cap:'Vuestras fotos no son para el carrete: sácalas del móvil y vívelas cada día.'},
+  {ang:'regalo', img:'fotos/pdp/gen-regalo-cajon.webp', cap:'El regalo que no acaba en un cajón: se cuelga y se disfruta cada día.'},
+  {ang:'casa-vacia', img:'fotos/pdp/gen-tu-casa-decide-v2.webp', cap:'Tu casa, llena de vida: empieza cada día rodeado de los tuyos.'},
+  {ang:'casa-vacia', img:'fotos/pdp/gen-casita-con-historia.webp', cap:'Una casa bonita pero vacía, o una casa con vuestra historia. Tú eliges.'},
+  /* 22-dic: solo:true = solo salen a quien llega de un anuncio de su ángulo (antes las ponía MM_AUD para abuelos y padres);
+     si = además, solo si el nombre del anuncio lleva esas palabras (la de los padres no sale en los de pareja) */
+  {ang:'distancia', solo:true, img:'fotos/pdp/gen-regalo.webp', cap:'Para los abuelos: sus nietos en el salón, cada día, aunque estéis lejos.'},
+  {ang:'regalo', solo:true, si:/hij[oa]|padres|madre|mam[aá]|pap[aá]/, img:'fotos/pdp/gen-te-lo-han-dado-todo.webp', cap:'El regalo para tus padres: la familia, siempre en su pared.'},
 ];
-/* 18-dic (MOM-69): quien llega de un anuncio de abuelos o padres ve primero su foto (MM_AUD, arriba en <head>) */
-if(window.MM_AUD){
-  const A = window.MM_AUD, ruta = 'fotos/pdp/' + A.f + '.webp', j = GAL.findIndex(g => g.img === ruta);
-  if(j > 0) GAL.unshift(GAL.splice(j, 1)[0]); else if(j < 0) GAL.unshift({img:ruta, cap:A.cap});
-  if(A.cap) GAL[0].cap = A.cap;
-  const im = document.querySelector('.slide0'), sl = im && im.parentNode;
-  if(im && j !== 0){ im.srcset = [560,760,900].map(w => `fotos/pdp/sz/${A.f}-${w}.webp ${w}w`).join(', ') + `, ${ruta} 1200w`; im.src = ruta; sl.setAttribute('aria-label', GAL[0].cap); }
-  const sm = document.querySelector('.tit-movil small'); if(sm && A.sub) sm.textContent = A.sub;
-}
+/* 22-dic (Aitor): quien llega de un anuncio (MM_AD, arriba en <head>, tabla en anuncios-ficha.js) ve primero su foto o su
+   vídeo; detrás, las fotos de la ficha de su mismo ángulo, luego las de los ángulos cercanos, una de cada duda (imán,
+   metal, verlo antes) y el resto en el orden de siempre. Sin anuncio, todo como siempre (sin las de solo:true). */
+(function(){
+  const ad = window.MM_AD, T = window.MM_ANUNCIOS || {};
+  if(!ad){ for(let i = GAL.length - 1; i >= 0; i--) if(GAL[i].solo) GAL.splice(i, 1); return; }
+  let primera;
+  if(ad.video) primera = {t:'vid', ang:ad.angulo, src:ad.video, poster:ad.poster, thumb:ad.poster.replace(/^fotos\/anuncios\/(.*)-poster\.webp$/, 'fotos/anuncios/mini/$1.webp'), cap:ad.frase || '', propia:true};
+  else {
+    const ruta = ad.foto + '.webp', j = GAL.findIndex(g => g.img === ruta);
+    primera = j >= 0 ? Object.assign({}, GAL[j]) : {img:ruta, ang:ad.angulo, cap:'', propia:true, thumb:ruta.replace('fotos/anuncios/', 'fotos/anuncios/mini/')};
+    if(ad.frase) primera.cap = ad.frase;
+  }
+  const resto = GAL.filter(g => !(primera.img && g.img === primera.img));
+  const usadas = new Set(), sale = [primera];
+  const pon = g => { if(!usadas.has(g)){ usadas.add(g); sale.push(g); } };
+  resto.filter(g => g.ang === ad.angulo && !(g.si && !g.si.test(ad.texto || ''))).forEach(pon);   // su ángulo, entero
+  (T.CERCANOS && T.CERCANOS[ad.angulo] || []).forEach(a => resto.filter(g => g.ang === a && !g.solo).slice(0, 2).forEach(pon));   // 2 de cada cercano
+  (T.DUDAS || []).forEach(a => { if(!sale.some(g => g.ang === a)){ const g = resto.find(x => x.ang === a && !x.solo); if(g) pon(g); } });   // las dudas
+  resto.filter(g => !g.solo).forEach(pon);                                                 // el resto, como siempre
+  GAL.splice(0, GAL.length, ...sale);
+  const tit = ad.titular;
+  if(tit) document.querySelectorAll('.tit-movil small, .info h1 small').forEach(e => e.textContent = tit);
+  const sl = document.querySelector('#slides .slide'); if(sl && primera.cap && !ad.video) sl.setAttribute('aria-label', primera.cap);
+})();
 const slides = $('#slides'), thumbs = $('#thumbs');
 GAL.forEach((g,i) => {
   const s = i === 0 && slides.firstElementChild ? null : document.createElement('div');   // 8-dic: la 1.ª ya viene en el HTML
@@ -967,7 +1008,7 @@ GAL.forEach((g,i) => {
 let cur = 0;
 /* 8-dic (MOM-47): cada foto en la versión más pequeña que cubra la galería en esta pantalla (fotos/pdp/sz/, 560/760/900) */
 const tallaFoto = f => { const w = (slides.clientWidth || 400) * Math.min(devicePixelRatio || 1, 2), t = [560, 760, 900].find(x => x >= w);
-  return t && /^fotos\/pdp\/gen-/.test(f) ? f.replace('fotos/pdp/', 'fotos/pdp/sz/').replace(/\.webp$/, '-' + t + '.webp') : f; };
+  return t && /^fotos\/(pdp\/gen-|anuncios\/)/.test(f) ? f.replace(/^fotos\/(pdp|anuncios)\//, 'fotos/$1/sz/').replace(/\.webp$/, '-' + t + '.webp') : f; };
 const ponFoto = j => { const s = slides.children[j]; if(s && s.dataset.foto){ s.style.backgroundImage = `url(${tallaFoto(s.dataset.foto)})`; delete s.dataset.foto; } };
 /* 6-dic: al terminar de cargar solo las 3 fotos siguientes (las demás, al pasar: markSlide/goSlide). Antes bajaban las 18 (~2,2 MB) aunque no se pasara ninguna */
 const ponTodas = () => { [1, 2, 3].forEach(ponFoto); [...thumbs.children].forEach(b => { if(b.dataset.mini){ b.style.backgroundImage = b.dataset.mini; delete b.dataset.mini; } }); };
@@ -999,6 +1040,14 @@ function markSlide(){
 slides.addEventListener('scroll', () => requestAnimationFrame(markSlide));
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => goSlide(cur + +b.dataset.go));
 markSlide.last = 0; markSlide();
+/* 22-dic: el vídeo del anuncio arranca solo y sin sonido (es lo único que dejan iPhone e Instagram); un toque en el vídeo
+   o en el altavoz lo pone con voz desde el principio. La pista «Toca para oírlo» se va al primer toque o a los 6 s. */
+(function(){ const v = document.querySelector('video.ad-vid'); if(!v) return;
+  const b = v.nextElementSibling, pista = v.parentNode.querySelector('.vid-pista');
+  const quitaPista = () => pista && pista.remove(); setTimeout(quitaPista, 6000);
+  b.addEventListener('click', () => { quitaPista(); if(!v.muted && !b.dataset.ya){ b.dataset.ya = 1; v.currentTime = 0; } });
+  v.addEventListener('click', () => { quitaPista(); if(v.muted){ v.muted = false; v.currentTime = 0; b.textContent = '🔊'; b.dataset.ya = 1; } else { v.muted = true; b.textContent = '🔇'; } v.play().catch(() => {}); });
+})();
 
 const FLIP = 'Ver el dorso con dedicatoria';
 /* visor 3D: el motor real del editor (visor.html).
