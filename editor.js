@@ -2887,9 +2887,16 @@ async function uploadToCloudinary(blob, filename){
    de «demasiadas subidas» del servidor no se reintenta (no serviría) */
 /* 22-dic: deja constancia de un fallo o de un paso del pago (seguimiento.js). Nunca para lo que se está haciendo */
 function registra(k, m){ try{ if(window.mmRegistra) mmRegistra(k, m); }catch(e){} }
+/* 23-dic: como mucho 4 subidas a la vez. Con una pared de 12 salían todas de golpe y el servidor devolvía error */
+const SUBE = { n:0, cola:[] };
+async function conTurno(fn){
+  if(SUBE.n >= 4) await new Promise(res => SUBE.cola.push(res)); else SUBE.n++;
+  try{ return await fn(); }
+  finally{ const sig = SUBE.cola.shift(); if(sig) sig(); else SUBE.n--; }
+}
 async function subirArchivo(blob, filename){
   for(let n = 0; ; n++){
-    try{ return await uploadToCloudinary(blob, filename); }
+    try{ return await conTurno(() => uploadToCloudinary(blob, filename)); }
     catch(e){
       if(n >= 2 || /Demasiadas|pesa demasiado|Solo im/.test(e.message || '')){
         registra('subida', filename.split('-')[0] + ' (' + Math.round(blob.size / 1024) + ' KB): ' + e.message); throw e;
@@ -3225,7 +3232,7 @@ function programarPreparacion(){
     if(!POSTERS.some(cuenta)) return;
     const ir = () => prepararCarrito();   // cada cuadro con foto, aunque el conjunto esté a medias
     if(window.requestIdleCallback) requestIdleCallback(ir, {timeout:3000}); else ir();
-  }, 4000);
+  }, typeof POSTERS !== 'undefined' && POSTERS.filter(cuenta).length > 3 ? 15000 : 4000);   // 23-dic: en paredes, más calma: cada cambio de tamaño volvía a subirlas todas
 }
 /* 21-nov · en un cambio de pedido, el cuadro que el cliente no ha tocado conserva los archivos que ya tiene el pedido
    (el Vestuario los manda al abrir): no se pinta ni se sube nada otra vez */
