@@ -133,6 +133,7 @@ function stepPositions(base, ps, g){
   }
   return R.map(function(r){ return { x:r.x, y:r.y }; });
 }
+window.MOMENTURIES_recolocar = stepPositions;   // 24-dic: la usa ajustarConjunto (editor.js) al girar o cambiar un solo cuadro
 function wallStepAt(base, k){
   var FS = window.MOMENTURIES_FORMAT_SIZES, SI = window.MOMENTURIES_SIZE_INFO, d = parseInt(k, 10), g = base.gap || 3;
   if(window.MOMENTURIES_wallSteps(base).indexOf(d) < 0) return base;
