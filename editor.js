@@ -2699,8 +2699,43 @@ function customWall(pieces){
   pieces.forEach(p => { p.x = Math.round((p.x - x0)*100)/100; p.y = Math.round((p.y - y0)*100)/100; });
   const w = Object.assign({}, WALL, { pieces, n: pieces.length, custom: true,
     width: Math.round(Math.max(...pieces.map(p => p.x + p.w))*10)/10, height: Math.round(Math.max(...pieces.map(p => p.y + p.h))*10)/10 });
-  delete w.base; delete w.vk;
+  delete w.base; delete w.vk; delete w.origen;
+  if(w.mixta && wallSizeKeys(w).length) delete w.mixta;
   return w;
+}
+/* 24-dic (Aitor): al girar un cuadro del conjunto, o cambiarle a él solo el formato o la talla, el conjunto seguía creyendo
+   que era como al principio: las fotos se tapaban unas a otras, la imagen de la pared del pedido salía recortada y al
+   volver del pago se perdía el giro (pedido #1010). Ahora el conjunto se rehace con lo que hay de verdad en cada hueco y
+   los demás se apartan lo justo. Se calcula siempre desde la composición de partida (.origen): si se deshace el giro a
+   mano, vuelve a quedar exactamente igual. Devuelve true si ha cambiado algo. */
+function ajustarConjunto(){
+  if(!WALL || !WALL.pieces || POSTERS.length !== WALL.pieces.length) return false;
+  const pone = p => { const d = sizeOf(p).d, h = isLand(p);
+    return { format: p.ptype === 'nevera' ? 'iman' : p.format, size: p.sizeKey, orient: h ? 'h' : 'v', w: h ? d[1] : d[0], h: h ? d[0] : d[1] }; };
+  const igual = w => w.pieces.every((pc, i) => pc.format === hay[i].format && pc.size === hay[i].size && (pc.orient === 'h') === (hay[i].orient === 'h'));
+  const hay = POSTERS.map(pone);
+  if(igual(WALL)) return false;
+  const de = WALL.custom && !WALL.vk && WALL.origen ? WALL.origen : WALL;
+  if(igual(de)){ WALL = de; return true; }
+  const g = de.gap || (de.fridge ? 1.5 : 3);
+  let pos;
+  if(window.MOMENTURIES_recolocar) pos = window.MOMENTURIES_recolocar(de, de.pieces.map((pc, i) => ({ pc, w:hay[i].w, h:hay[i].h })), g);
+  else {   // paredes.js antiguo en la caché: como «Aplicar a todas», los centros se separan lo que crece el que más
+    let rx = 1, ry = 1;
+    de.pieces.forEach((pc, i) => { rx = Math.max(rx, (hay[i].w + g)/(pc.w + g)); ry = Math.max(ry, (hay[i].h + g)/(pc.h + g)); });
+    pos = de.pieces.map((pc, i) => ({ x:(pc.x + pc.w/2)*rx - hay[i].w/2, y:(pc.y + pc.h/2)*ry - hay[i].h/2 }));
+  }
+  const mixto = wallMixed(de);
+  WALL = customWall(hay.map((q, i) => Object.assign(q, pos[i])));
+  WALL.origen = de;
+  /* de una sola talla y ahora con uno distinto: no es de los que ya nacen mezclando tallas (esos no cambian de formato) */
+  if(!WALL.fridge && !mixto && !wallSizeKeys(WALL).length) WALL.mixta = true;
+  return true;
+}
+/* tras girar o cambiar un cuadro: si hay conjunto, se recoloca, y siempre se guarda */
+function trasCambiarCuadro(){
+  if(ajustarConjunto()){ layout(); syncWallBar(); }
+  _userEdited = true; scheduleSave();
 }
 function removeWallPiece(i){
   mmEv('quitar_cuadro');
@@ -2730,16 +2765,10 @@ function applyToAll(p){
   pushUndo();
   const f = FORMATS[p.format], k = p.sizeKey, sz = f.sizes.find(x => x.k === k);
   if(WALL && !WALL.fridge){
-    /* todas las piezas a la misma forma y medida; los centros se separan lo que crece la pieza más
-       ampliada, así nunca se montan (como paredes.js al cambiar de talla) */
-    const g = WALL.gap || 3;
-    const dims = pc => pc.orient === 'h' ? [sz.d[1], sz.d[0]] : [sz.d[0], sz.d[1]];
-    let rx = 0, ry = 0;
-    WALL.pieces.forEach(pc => { const d = dims(pc); rx = Math.max(rx, (d[0] + g)/(pc.w + g)); ry = Math.max(ry, (d[1] + g)/(pc.h + g)); });
-    const pcs = WALL.pieces.map(pc => { const d = dims(pc);
-      return { format: p.format, size: k, orient: pc.orient, x: (pc.x + pc.w/2)*rx - d[0]/2, y: (pc.y + pc.h/2)*ry - d[1]/2, w: d[0], h: d[1] }; });
-    POSTERS.forEach((q, i) => { if(pcs[i]) applyPieceTo(q, pcs[i]); });
-    WALL = customWall(pcs);
+    /* todas las piezas a la misma forma y medida, cada una con su orientación (24-dic: antes volvían a la del conjunto
+       y, si venía de tener tallas distintas, quedaban demasiado separadas) */
+    POSTERS.forEach(q => applyProductSize(q, sz, p.format));
+    ajustarConjunto();
   } else {
     POSTERS.forEach(q => { if(q !== p && q.ptype === 'metal') applyProductSize(q, pickSize(f.sizes, k), p.format); });
   }
@@ -3655,8 +3684,8 @@ function renderFormats(){
       pushUndo();
       applyProductSize(p, pickSize(f.sizes, SIZE_DEFAULT), fid);
       mmEv('formato', fid);
+      trasCambiarCuadro();
       renderFormats(); renderSizes(); syncPanelHead(); updateTotal(); applyMountVisual(p);
-      if(WALL) layout();
       offerApplyAll(p);
     };
     box.appendChild(b);
@@ -3673,7 +3702,7 @@ function renderSizes(){
     const d=isLand(p)?[s.d[1],s.d[0]]:s.d;
     b.innerHTML=(isBestSize(p,s)&&inStock(s)?bestTag:'')+s.k+`<small>${cm(d[0])}×${cm(d[1])}</small><small class="size-price">${precioTxt(s.price||0)}</small>`+sizeStockTag(s);
     if(!inStock(s)){ b.disabled=true; b.classList.add('sold-out'); b.title='Sin existencias'; }
-    b.onclick=()=>{ if(!inStock(s) || p.sizeKey===s.k) return; pushUndo(); applyProductSize(p,s); mmEv('talla', p.format + ' ' + s.k); renderSizes(); syncPanelHead(); layout(); applySelection(); updateTotal(); applyMountVisual(p); offerApplyAll(p); };
+    b.onclick=()=>{ if(!inStock(s) || p.sizeKey===s.k) return; pushUndo(); applyProductSize(p,s); mmEv('talla', p.format + ' ' + s.k); trasCambiarCuadro(); renderSizes(); syncPanelHead(); layout(); applySelection(); updateTotal(); applyMountVisual(p); offerApplyAll(p); };
     box.appendChild(b);
   });
 }
@@ -3832,7 +3861,10 @@ function renderCropFormats(){
       + `<span class="es">${f.es}</span><span class="en">${f.en}</span>`;
     b.onclick=()=>{
       // si la talla actual (S/M/L…) existe también en el formato nuevo, se mantiene
+      if(p.format===fid) return;
+      if(WALL) pushUndo();
       applyProductSize(p, pickSize(f.sizes, f.sizes.some(x=>x.k===p.sizeKey) ? p.sizeKey : SIZE_DEFAULT), fid);
+      trasCambiarCuadro();
       renderCropFormats(); drawCropPreview(); syncPanelHead(); updateTotal(); applyMountVisual(p);
     };
     box.appendChild(b);
@@ -3847,7 +3879,7 @@ function renderCropFormats(){
     const d=isLand(p)?[s.d[1],s.d[0]]:s.d;
     b.innerHTML=(isBestSize(p,s)&&inStock(s)?bestTag:'')+s.k+`<small>${cm(d[0])}×${cm(d[1])}</small><small class="size-price">${precioTxt(s.price||0)}</small>`+sizeStockTag(s);
     if(!inStock(s)){ b.disabled=true; b.classList.add('sold-out'); b.title='Sin existencias'; }
-    b.onclick=()=>{ if(!inStock(s)) return; applyProductSize(p,s); renderCropFormats(); drawCropPreview(); syncPanelHead(); updateTotal(); applyMountVisual(p); };
+    b.onclick=()=>{ if(!inStock(s) || p.sizeKey===s.k) return; if(WALL) pushUndo(); applyProductSize(p,s); trasCambiarCuadro(); renderCropFormats(); drawCropPreview(); syncPanelHead(); updateTotal(); applyMountVisual(p); };
     sbox.appendChild(b);
   });
 }
@@ -3882,8 +3914,10 @@ document.getElementById('cropDone').addEventListener('click', closeCropModal);
 })();
 
 function setOrientBtn(o){
-  const p = POSTERS[selected]; if(!p) return;
+  const p = POSTERS[selected]; if(!p || p.orient === o) return;
+  if(WALL) pushUndo();
   setOrientation(p, o);
+  trasCambiarCuadro();
   syncConfigUI();
 }
 
@@ -4699,6 +4733,9 @@ function scheduleSave(){
 }
 
 async function saveDesign(){
+  /* 24-dic: un guardado que ya estaba en marcha caía a mitad de recuperar el diseño y dejaba solo las fotos que ya
+     habían vuelto (de 2 cuadros, 1). Lo guardado ya está entero: no se toca hasta terminar */
+  if(_restoring) return;
   const st = store(); if((window.MOMENTURIES_EDITOR||{}).vista || !st) return;
   try{
     const items = POSTERS.filter(p => !p.fuera).filter(p => p.srcImg || p.frontText || p.frontText2 || p.backText || p.backText2 || p.frontDate || p.backDate || p.frontDeco || p.backDeco).map(p => ({
@@ -4733,7 +4770,8 @@ async function saveDesign(){
       pared: WALL ? WALL.name : null, faltan: WALL ? POSTERS.length - conFoto.length : 0 };
     if(window.mmEstado && conFoto.length) mmEstado('editor', conFoto.length + ' piezas');
     _hayGuardado = true;
-    await st.put(SAVE_KEY, { v:1, at:Date.now(), cuenta:_cuentaVin, items, resumen, wall: WALL ? WALL.id : null, wallSize: WALL ? (WALL.vk || null) : null, fridgeWall: WALL && WALL.fridge ? WALL : null, scene: ROOM_CFG.mode === 'geo' ? ROOM_CFG.scene : null });
+    await st.put(SAVE_KEY, { v:1, at:Date.now(), cuenta:_cuentaVin, items, resumen, wall: WALL ? WALL.id : null, wallSize: WALL ? (WALL.vk || null) : null, fridgeWall: WALL && WALL.fridge ? WALL : null, customWall: WALL && WALL.custom && !WALL.fridge ? WALL : null, scene: ROOM_CFG.mode === 'geo' ? ROOM_CFG.scene : null,
+      sala: ROOM_CFG.mode === 'photo' && ROOM && !ROOM.custom && ROOM_BY_USER ? ROOM.id : null });   // 24-dic: la habitación que eligió, que al volver se perdía
   }catch(e){ /* sin sitio o sin permiso: el editor sigue funcionando igual */ }
 }
 
@@ -4755,9 +4793,10 @@ async function restoreDesign(saved){
   try{
     const st = store();
     const savedWall = saved.fridgeWall && saved.fridgeWall.pieces ? saved.fridgeWall
+      : saved.customWall && saved.customWall.pieces ? saved.customWall   // 24-dic: con algún cuadro girado, cambiado o quitado
       : saved.wall && findWall(saved.wall) ? wallAt(findWall(saved.wall), saved.wallSize) : null;
     if(saved.scene){ ROOM_BY_USER = true; ROOM = null; ROOM_CFG.mode = 'geo'; ROOM_CFG.scene = findScene(saved.scene).id; VIEW = '3d'; }
-    if(savedWall) applyWall(savedWall, {quiet:true, keepOrder:!!savedWall.fridge});
+    if(savedWall) applyWall(savedWall, {quiet:true, keepOrder:!!(savedWall.fridge || savedWall.custom)});
     for(let k = 0; k < saved.items.length; k++){
       const it = saved.items[k];
       const p = savedWall ? (POSTERS[it.slot] || POSTERS[k]) : (k === 0 ? POSTERS[0] : addPoster());
@@ -4770,7 +4809,12 @@ async function restoreDesign(saved){
         const fmt = pr.formats ? (pr.formats[it.format] ? it.format : FORMAT_DEFAULT) : null;
         const list = pr.formats ? pr.formats[fmt].sizes : pr.sizes;
         applyProductSize(p, pickSize(list, list.some(s => s.k === it.sizeKey) ? it.sizeKey : (pr.formats ? SIZE_DEFAULT : pr.def)), fmt);
-      } else if(PRODUCTS.metal.mounts.includes(it.mount)) p.mount = it.mount;
+      } else {
+        if(PRODUCTS.metal.mounts.includes(it.mount)) p.mount = it.mount;
+        /* 24-dic: guardados de antes, o pedidos, con un cuadro de otra talla que la del conjunto: manda la del cuadro */
+        const sz = !savedWall.fridge && it.ptype === 'metal' && FORMATS[it.format] && FORMATS[it.format].sizes.find(s => s.k === it.sizeKey);
+        if(sz && inStock(sz) && (p.format !== it.format || p.sizeKey !== it.sizeKey)) applyProductSize(p, sz, it.format);
+      }
       Object.assign(p, {
         frontText2:it.frontText2||'', backText2:it.backText2||'', frontMax:it.frontMax||260, frontRot:it.frontRot||0,
         frontColor:it.frontColor, frontDeco:it.frontDeco||'', frontDecoPos:it.frontDecoPos, frontDecoSize:it.frontDecoSize,
@@ -4794,7 +4838,7 @@ async function restoreDesign(saved){
             img.onload = () => {
               p.srcImg = img;
               p.crop = {scale:it.crop.scale, fx:it.crop.fx, fy:it.crop.fy, cx:it.crop.cx, cy:it.crop.cy};
-              if(!savedWall && p.orient !== it.orient) setOrientation(p, it.orient); else applyFrontTexture(i);
+              if(it.orient && !(savedWall && savedWall.fridge) && p.orient !== it.orient) setOrientation(p, it.orient); else applyFrontTexture(i);
               URL.revokeObjectURL(url); res();
             };
             img.onerror = () => { URL.revokeObjectURL(url); res(); };
@@ -4804,6 +4848,8 @@ async function restoreDesign(saved){
       }
       applyBackText(i); applyMountVisual(p);
     }
+    if(savedWall) ajustarConjunto();
+    if(saved.sala && !saved.scene){ const s = PHOTO_ROOMS.find(x => x.id === saved.sala); if(s && (!WALL || roomFits(s, WALL))){ ROOM_BY_USER = true; if(ROOM !== s) setRoom(s, true); } }
     _hayGuardado = true;
     layout(); renderThumbs(); applySelection(); syncConfigUI(); updateTotal();
     if(savedWall) syncWallBar();
@@ -4910,7 +4956,7 @@ async function apiDisenos(accion, cuerpo){
   if(!r.ok) throw new Error(j.error || 'No se ha podido guardar');
   return j;
 }
-function huellaCuenta(){ return JSON.stringify(POSTERS.filter(p => p.srcImg).map(p => huellaArte(p))) + (WALL ? WALL.id + (WALL.vk || '') : ''); }
+function huellaCuenta(){ return JSON.stringify(POSTERS.filter(p => p.srcImg).map(p => huellaArte(p))) + (WALL ? WALL.id + (WALL.vk || '') + (WALL.custom ? WALL.width + 'x' + WALL.height : '') : ''); }
 function nombreDiseno(){
   const n = POSTERS.filter(p => p.srcImg).length;
   const f = new Date().toLocaleDateString('es-ES', { day:'numeric', month:'short' });
@@ -7387,12 +7433,12 @@ const wallAt = window.MOMENTURIES_wallAt || (w => w);
 const wallSizeKeys = window.MOMENTURIES_wallSizeKeys || (() => []);
 const HUECOS = window.MOMENTURIES_HUECOS || [];
 const huecoOf = window.MOMENTURIES_huecoOf || (() => '');
-function wallKOf(w){ return w.vk || w.pieces[0].size; }
+function wallKOf(w){ return w.mixta ? '' : w.vk || w.pieces[0].size; }   // 24-dic · mixta: ninguna talla marcada
 /* 4-nov: conjunto que mezcla tallas: no se cambia el formato, todos suben o bajan a la vez y la figura se mantiene */
-function wallMixed(w){ return !!w && !w.fridge && !wallSizeKeys(w).length; }
+function wallMixed(w){ return !!w && !w.fridge && !w.mixta && !wallSizeKeys(w).length; }
 function wallScales(w){ return (window.MOMENTURIES_wallSteps ? window.MOMENTURIES_wallSteps(w) : []).map(d => d ? wallAt(w, (d > 0 ? '+' : '') + d) : (w.base || w)); }
 const wallCm = w => cm(w.width) + '×' + cm(w.height);
-function wallSizes(w){ return w.fridge ? [] : wallSizeKeys(w).map(k => wallAt(w, k)); }     // [] si mezcla tallas (o es de nevera)
+function wallSizes(w){ if(w.mixta) return w.origen ? wallSizes(w.origen) : []; return w.fridge ? [] : wallSizeKeys(w).map(k => wallAt(w, k)); }     // [] si mezcla tallas (o es de nevera)
 function wallPieceDims(w){ const d = FORMATS[w.pieces[0].format].sizes.find(s => s.k === wallKOf(w)).d; return cm(d[0]) + ' × ' + cm(d[1]); }
 /* la talla pedida (o la suya) si hay existencias, y si no la más cercana que tenga · qué versión
    se enseña en cada hueco. Las dos viven en paredes.js; aquí mandan las existencias de FORMATS. */
@@ -7400,7 +7446,7 @@ function wallPick(w, k){ return window.MOMENTURIES_wallPick ? window.MOMENTURIES
 function wallForHueco(w, h){ return window.MOMENTURIES_wallForHueco ? window.MOMENTURIES_wallForHueco(w, h, wallInStock) : w; }
 function setWallSize(k){
   if(!WALL || wallKOf(WALL) === k) return;
-  const v = wallAt(WALL, k);
+  const v = wallAt(WALL.mixta && WALL.origen ? WALL.origen : WALL, k);
   if(!wallInStock(v)) return;
   applyWall(v, {quiet:true, keepRoom:true, sizeChange:true});
   toast((wallMixed(v) ? 'Todos los cuadros cambian a la vez. ' : 'Cuadros de ' + wallPieceDims(v) + ' cm. ') + 'El conjunto ocupa ' + cm(v.width) + ' × ' + cm(v.height) + ' cm');
