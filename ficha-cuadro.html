@@ -929,6 +929,8 @@ const GAL = [
      cómo se elige → por qué metal → regalo → casa). Fuera el 3D. Cada foto lleva debajo su frase (cap), misma letra para todas */
   /* 8-dic (Marc): dedicatoria primera; después colgado en segundos, pared en familia, tradicional vs imán y la escena del imán en 5.º */
   {ang:'regalo', img:'fotos/pdp/gen-dedicatoria-delante-detras.webp', cap:'Por delante, vuestra foto; por detrás, tu dedicatoria. Un regalo que se entiende solo.'},
+  /* 23-dic (MOM-77, Aitor): dos vídeos más, alternados con las fotos (2.º y 10.º) */
+  {ang:'sin-agujeros', t:'vid', src:'fotos/pdp/video/ficha-colgado-claudia-marc-1x1.mp4', poster:'fotos/pdp/video/ficha-colgado-claudia-marc-1x1-poster.webp', thumb:'fotos/pdp/mini/video-ficha-colgado-claudia-marc.webp', cap:'Limpia, pega el protector, pon el imán y cuelga tu cuadro. Sin taladro y sin agujeros.'},
   {ang:'sin-agujeros', img:'fotos/pdp/gen-colgado-segundos-v2.webp', pos:'center 12%', cap:'Tu foto favorita impresa en metal HD, colgada con un imán en segundos.'},
   {ang:'emocion', img:'fotos/pdp/gen-pared-en-familia.webp', cap:'Dale vida a vuestro hogar: colgad juntos los momentos que más queréis.'},
   {ang:'sin-agujeros', img:'fotos/pdp/gen-colgado-tradicional-vs-iman.webp', cap:'Olvídate del taladro: con el imán se cuelga sin herramientas y sin agujeros.'},
@@ -937,6 +939,7 @@ const GAL = [
   {ang:'aluminio', t:'esc', thumb:'fotos/pdp/escena-colgado-cuadro.webp', src:'colgador-scene.html?colgador=iman-pared&poster=fotos/stock/1474552226712-600x800.webp', cap:'Aluminio de 1 mm con acabado brillo: colores vivos y reflejo de galería.'},
   {ang:'movil', img:'fotos/pdp/gen-momento-movil-pared-v2.webp', cap:'Del momento al móvil y del móvil a tu pared: lo ves antes de pedirlo.'},
   {ang:'lugares', img:'fotos/pdp/gen-elige-donde-colgarlo.webp', cap:'Salón, cocina, dormitorio o escritorio: mira cómo queda en cada rincón.'},
+  {ang:'verlo-antes', t:'vid', src:'fotos/pdp/video/ficha-pared-6-cuadros-1x1.mp4', poster:'fotos/pdp/video/ficha-pared-6-cuadros-1x1-poster.webp', thumb:'fotos/pdp/mini/video-ficha-pared-6-cuadros.webp', cap:'De la pared vacía a tu pared favorita: diséñala en el móvil y cuélgala con imanes.'},
   {ang:'verlo-antes', img:'fotos/pdp/gen-elige-combinacion.webp', cap:'Una, tres o seis fotos: prueba combinaciones y quédate con tu favorita.'},
   {ang:'aluminio', img:'fotos/pdp/gen-metal-para-siempre.webp', cap:'El papel se dobla y se gasta; en metal, tu recuerdo dura para siempre.'},
   {ang:'aluminio', img:'fotos/pdp/gen-metal-vs-tradicional.webp', cap:'La misma emoción que un póster, con colores que no se apagan y sin cristal.'},
@@ -973,6 +976,8 @@ const GAL = [
   (T.CERCANOS && T.CERCANOS[ad.angulo] || []).forEach(a => resto.filter(g => g.ang === a && !g.solo).slice(0, 2).forEach(pon));   // 2 de cada cercano
   (T.DUDAS || []).forEach(a => { if(!sale.some(g => g.ang === a)){ const g = resto.find(x => x.ang === a && !x.solo); if(g) pon(g); } });   // las dudas
   resto.filter(g => !g.solo).forEach(pon);                                                 // el resto, como siempre
+  /* 23-dic (MOM-77): nunca dos vídeos seguidos: entre uno y otro entra la siguiente foto */
+  for(let i = 1; i < sale.length; i++) if(sale[i].t === 'vid' && sale[i-1].t === 'vid'){ const j = sale.findIndex((g, k) => k > i && g.t !== 'vid'); if(j > 0) sale.splice(i, 0, sale.splice(j, 1)[0]); }
   GAL.splice(0, GAL.length, ...sale);
   const tit = ad.titular;
   if(tit) document.querySelectorAll('.tit-movil small, .info h1 small').forEach(e => e.textContent = tit);
@@ -982,7 +987,7 @@ const slides = $('#slides'), thumbs = $('#thumbs');
 GAL.forEach((g,i) => {
   const s = i === 0 && slides.firstElementChild ? null : document.createElement('div');   // 8-dic: la 1.ª ya viene en el HTML
   if(s){
-  if(g.t === 'vid'){ s.className = 'slide vid'; s.innerHTML = `<video data-src="${g.src}" poster="${g.poster}" muted loop playsinline preload="none" aria-label="${g.cap}"></video><button type="button" class="vid-son" aria-label="Activar sonido">🔇</button>`; }
+  if(g.t === 'vid'){ s.className = 'slide vid'; s.innerHTML = `<video data-src="${g.src}" data-poster="${g.poster}" muted loop playsinline preload="none" aria-label="${g.cap}"></video><button type="button" class="vid-son" aria-label="Activar sonido">🔇</button>`; }
   else if(g.t === 'esc'){ s.className = 'slide v3d esc'; s.innerHTML = `<iframe class="esc-f" data-src="${g.src}" title="${g.cap}"></iframe>`; }
   else if(g.t === '3d'){
     s.className = 'slide v3d'; s.id = 'v3d';
@@ -1011,7 +1016,8 @@ let cur = 0;
 /* 8-dic (MOM-47): cada foto en la versión más pequeña que cubra la galería en esta pantalla (fotos/pdp/sz/, 560/760/900) */
 const tallaFoto = f => { const w = (slides.clientWidth || 400) * Math.min(devicePixelRatio || 1, 2), t = [560, 760, 900].find(x => x >= w);
   return t && /^fotos\/(pdp\/gen-|anuncios\/)/.test(f) ? f.replace(/^fotos\/(pdp|anuncios)\//, 'fotos/$1/sz/').replace(/\.webp$/, '-' + t + '.webp') : f; };
-const ponFoto = j => { const s = slides.children[j]; if(s && s.dataset.foto){ s.style.backgroundImage = `url(${tallaFoto(s.dataset.foto)})`; delete s.dataset.foto; } };
+/* 23-dic: la portada de cada vídeo también espera a que esté cerca (antes se bajaban todas al entrar) */
+const ponFoto = j => { const s = slides.children[j], v = s && s.querySelector('video[data-poster]'); if(v){ v.poster = v.dataset.poster; v.removeAttribute('data-poster'); } if(s && s.dataset.foto){ s.style.backgroundImage = `url(${tallaFoto(s.dataset.foto)})`; delete s.dataset.foto; } };
 /* 6-dic: al terminar de cargar solo las 3 fotos siguientes (las demás, al pasar: markSlide/goSlide). Antes bajaban las 18 (~2,2 MB) aunque no se pasara ninguna */
 const ponTodas = () => { [1, 2, 3].forEach(ponFoto); [...thumbs.children].forEach(b => { if(b.dataset.mini){ b.style.backgroundImage = b.dataset.mini; delete b.dataset.mini; } }); };
 /* 8-dic (MOM-47): las 3 siguientes ya no compiten con la primera: 3 s después de cargar, en un rato libre (o antes, al tocar la galería) */
