@@ -10,6 +10,7 @@
   if (/[?&]noseguir=1/.test(location.search)) ls('mm_noseguir', '1');
   if (/[?&]noseguir=0/.test(location.search)) { try { localStorage.removeItem('mm_noseguir'); } catch (e) {} }
   if (ls('mm_noseguir') || /(^|;\s*)mm_equipo=1/.test(document.cookie)) activo = false;   // 22-dic: mm_equipo la pone el panel del Vestuario
+  if (navigator.webdriver && !/[?&]fbtest=1/.test(location.search)) activo = false;   // 23-dic: navegador automático (nuestras pruebas): no es un cliente
   /* 6-dic: la revisión y vista previa de anuncios de Meta llega con utm sin rellenar ({{campaign.name}}) o codificadas dos veces
      (ABO+TEST+%C2%B7…). No es gente: no se cuenta nada (el 1-dic sumó ~7 «visitas» por anuncio, también de los pausados) */
   try { var qr = new URLSearchParams(location.search); if (['utm_source', 'utm_campaign', 'utm_term', 'utm_content'].some(function (k) { return /\{\{|%[0-9a-f]{2}/i.test(qr.get(k) || ''); })) activo = false; } catch (e) {}
@@ -155,7 +156,7 @@
     m = String(m == null ? '' : (m.message || m)).replace(/https?:\/\/[^\s'")]+/g, function (u) { return u.split('?')[0].split('/').pop() || 'url'; })
       .replace(/[^\s@]+@[^\s@]+\.[^\s@:]+/g, '[correo]').replace(/\d{9,}/g, '#').slice(0, 200);
     var id = k + m; if (k.indexOf('pago_') && regYa[id]) return;   // el mismo fallo, una vez por página; los pasos del pago, siempre
-    if (++regN > 30) return; regYa[id] = 1;
+    if (k.indexOf('pago_') && ++regN > 30) return; regYa[id] = 1;   // 23-dic: los pasos del pago, siempre, aunque haya muchos fallos
     envia({ a: 6, p: path, k: k, m: m });
   };
   var RUIDO = /Java object is gone|^Script error|_AutofillCallbackHandler|ResizeObserver loop|Object Not Found Matching Id/;
