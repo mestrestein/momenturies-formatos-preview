@@ -36,12 +36,15 @@ window.MM_ANUNCIOS = {
     'NAV-V2v5':          { angulo:'emocion', video:'fotos/anuncios/nav-v2v5.mp4', poster:'fotos/anuncios/nav-v2v5-poster.webp', titular:'Una pared que crece con ellos', frase:'Sus primeros años, fuera del móvil y en vuestra pared.' },
     'NAV-V7v6':          { angulo:'regalo', video:'fotos/anuncios/nav-v7v6.mp4', poster:'fotos/anuncios/nav-v7v6-poster.webp', titular:'Lo que de verdad quieren', frase:'Te lo han dado todo: regálales estar juntos cada día.' },
     'NAV-V11b':          { angulo:'verlo-antes', video:'fotos/anuncios/nav-v11b.mp4', poster:'fotos/anuncios/nav-v11b-poster.webp', titular:'Míralo en tu pared antes', frase:'Sube tu foto y mira cómo queda en tu pared antes de pagar nada.' },
+    /* 25-dic: relevo del anuncio de colgado, con el vídeo real que ya está en la ficha (MOM-77) */
+    'ENE-CM':            { angulo:'sin-agujeros', video:'fotos/pdp/video/ficha-colgado-claudia-marc-1x1-v2.mp4', poster:'fotos/pdp/video/ficha-colgado-claudia-marc-1x1-poster.webp', titular:'Cuélgalo con un imán', frase:'Limpia, pega el protector, pon el imán y cuelga tu cuadro. Sin taladro y sin agujeros.' },
     /* sin creativo propio: solo ángulo y textos (sale primero la foto de la ficha de su ángulo) */
     'NAV-C-PADRES':      { angulo:'emocion', titular:'Crecen tan rápido', frase:'Sus primeros años, fuera del móvil y en vuestra pared.' }
   },
 
   /* otros nombres del mismo creativo (versiones b, copias…) */
-  ALIAS: { 'NAV-I-GELb':'NAV-I-GEL', 'NAV-I-DEDICATORIAb':'NAV-I-DEDICATORIA', 'NAV-F572':'NAV-F572b', 'NAV-V11':'NAV-V11b', 'NAV-V7v5':'NAV-V7v6' },
+  ALIAS: { 'NAV-I-GELb':'NAV-I-GEL', 'NAV-I-DEDICATORIAb':'NAV-I-DEDICATORIA', 'NAV-F572':'NAV-F572b', 'NAV-V11':'NAV-V11b', 'NAV-V7v5':'NAV-V7v6',
+           'ENE-NIETO':'NAV-I-NIETO', 'ENE-DEDICATORIA':'NAV-I-DEDICATORIA', 'ENE-V11':'NAV-V11b' },
 
   /* anuncio que no está en la tabla: ángulo por palabras de su nombre (de arriba abajo, gana la primera).
      El tercer valor, si lo hay, es la foto de la ficha que sale primero (si no, la de PORTADA de su ángulo). */

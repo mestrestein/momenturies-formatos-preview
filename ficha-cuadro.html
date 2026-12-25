@@ -22,7 +22,7 @@
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap"/></noscript>
 <!-- 22-dic (Aitor): la primera foto o vídeo según el anuncio del que viene (tabla en anuncios-ficha.js). Sustituye al
      MM_AUD del 18-dic (MOM-69, punto 4), que solo distinguía abuelos, padres y pareja con fotos de la ficha. -->
-<script src="anuncios-ficha.js?v=1"></script>
+<script src="anuncios-ficha.js?v=2"></script>
 <script>
 /* Decide qué sale primero (window.MM_AD) y lo precarga. Sin anuncio: la foto de siempre (la dedicatoria).
    El código del anuncio se guarda en la sesión: si vuelve a la ficha desde el editor, la ve igual. */
@@ -969,7 +969,7 @@ const GAL = [
     primera = j >= 0 ? Object.assign({}, GAL[j]) : {img:ruta, ang:ad.angulo, cap:'', propia:true, thumb:ruta.replace('fotos/anuncios/', 'fotos/anuncios/mini/')};
     if(ad.frase) primera.cap = ad.frase;
   }
-  const resto = GAL.filter(g => !(primera.img && g.img === primera.img));
+  const resto = GAL.filter(g => !(primera.img && g.img === primera.img) && !(primera.src && g.src === primera.src));   // 25-dic: ni la foto ni el vídeo del anuncio salen dos veces
   const usadas = new Set(), sale = [primera];
   const pon = g => { if(!usadas.has(g)){ usadas.add(g); sale.push(g); } };
   resto.filter(g => g.ang === ad.angulo && !(g.si && !g.si.test(ad.texto || ''))).forEach(pon);   // su ángulo, entero
