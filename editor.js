@@ -3523,7 +3523,7 @@ function pickSize(list, wantK){
 }
 const sizeStockTag = s => inStock(s) ? '' : '<em class="size-soldout"><span class="es">Sin existencias</span><span class="en">Out of stock</span></em>';
 const FORMAT_ORDER = ['cuadrado','clasico','retrato'];
-const FORMAT_DEFAULT = 'retrato', SIZE_DEFAULT = 'M';
+const FORMAT_DEFAULT = 'clasico', SIZE_DEFAULT = 'M';   // 28-dic (Marc): el editor abre en Clásico M (21×29,7), antes en Retrato M
 /* 8-dic (Marc): el Clásico M (21×29,7) es el que más queremos vender: borde de color y «Más vendido» en la talla, y borde
    en el formato Clásico, para que el cliente no tenga que pensar qué tamaño coger. Solo en el cuadro metálico. */
 const BEST = { format:'clasico', size:'M' };
@@ -4524,7 +4524,7 @@ document.addEventListener('click', e => {
 function coRenderSum(){
   const box = coEl('coSum'); if(!box) return;
   const items = POSTERS.filter(p=>p.srcImg);
-  const envio = coShipCost();
+  const envio = coSubtotal() > 0 ? coShipCost() : 0;   // 28-dic (MOM-97): el envío, a la vista y sumado; sin dirección todavía, el de la península
   const lines = items.map(p=>{
     const pr = prodOf(p), k = POSTERS.indexOf(p);
     const mount = pr.mounts ? ' · ' + (MOUNTS[mountOf(p)]||{}).label : '';
@@ -4544,11 +4544,12 @@ function coRenderSum(){
     ${dto ? `<div class="co-sum-row"><span><span class="es">Subtotal</span><span class="en">Subtotal</span></span><span>${eur(coGross())}</span></div>
     <div class="co-sum-row co-sum-dto"><span><span class="es">Combinación de ${packPieces()} cuadros</span><span class="en">Set of ${packPieces()} prints</span> &minus;${packPct()}%</span><span>&minus;${eur(dto)}</span></div>` : ''}
     <div class="co-sum-row"><span><span class="es">${dto ? 'Subtotal con descuento' : 'Subtotal'}</span><span class="en">${dto ? 'Discounted subtotal' : 'Subtotal'}</span></span><span>${eur(coSubtotal())}</span></div>
-    <div class="co-sum-row"><span><span class="es">Envío</span><span class="en">Shipping</span></span><span><span class="es">${coSubtotal() >= 60 ? 'Gratis' : 'Se elige al pagar'}</span><span class="en">${coSubtotal() >= 60 ? 'Free' : 'Chosen at checkout'}</span></span></div>
-    <div class="co-sum-row total"><span>Total</span><span>${eur(coSubtotal())}<small><span class="es">IVA incl.</span><span class="en">VAT incl.</span></small></span></div>`;
+    <div class="co-sum-row"><span><span class="es">Envío${envio ? ' a la península' : ''}</span><span class="en">Shipping${envio ? ' to mainland Spain' : ''}</span></span><span>${envio ? eur(envio) : '<span class="es">Gratis</span><span class="en">Free</span>'}</span></div>
+    ${envio ? `<small class="co-envio-nota"><span class="es">Baleares, Canarias, Ceuta y Melilla: ${eur(SHIPPING.ESI[0].price)}. Otros países: lo verás al pagar.</span><span class="en">Balearic and Canary Islands, Ceuta and Melilla: ${eur(SHIPPING.ESI[0].price)}. Other countries: shown at checkout.</span></small>` : ''}
+    <div class="co-sum-row total"><span>Total</span><span>${eur(coSubtotal() + envio)}<small><span class="es">IVA incl.</span><span class="en">VAT incl.</span></small></span></div>`;
   { const pay = coEl('coPay'); if(pay) pay.disabled = !POSTERS.some(cuenta); }   // todo quitado: no se puede pagar
   const ft = coEl('coFootTotal');
-  if(ft) ft.innerHTML = `<span><span class="es">Total</span><span class="en">Total</span> <small><span class="es">IVA incluido · envío ${coSubtotal() >= 60 ? 'gratis' : 'al pagar'}</span><span class="en">VAT included · shipping ${coSubtotal() >= 60 ? 'free' : 'at checkout'}</span></small></span><b>${eur(coSubtotal())}</b>`;
+  if(ft) ft.innerHTML = `<span><span class="es">Total</span><span class="en">Total</span> <small><span class="es">IVA incluido · envío ${envio ? 'incluido' : 'gratis'}</span><span class="en">VAT included · ${envio ? 'shipping included' : 'free shipping'}</span></small></span><b>${eur(coSubtotal() + envio)}</b>`;
 }
 
 function coOpen(name){
@@ -4662,15 +4663,40 @@ function preconectarPago(){
 /* AddToCart (píxel de Meta y GA4, consent.js): una vez por cada carrito distinto en la pestaña. 22-dic: se mide al abrir el
    carrito, no en «Añadir al carrito»: quien llega desde el carrito de la ficha (?carrito=1) o con pagar() no pasaba por el
    botón y a Meta le llegaba «Iniciar compra» sin «Añadir al carrito» (visto el 21-dic) */
+const firmaCarrito = () => POSTERS.filter(cuenta).map(p=>p.ptype+':'+p.sizeKey).join('|');
 function medirCarrito(){
   const conFoto = POSTERS.filter(cuenta); if(!conFoto.length || !window.mmTrack) return;
-  const firma = conFoto.map(p=>p.ptype+':'+p.sizeKey).join('|');
+  const firma = firmaCarrito();
   let antes = window.mmCarritoMedido; try{ antes = antes || sessionStorage.getItem('mm_atc'); }catch(e){}
   if(firma === antes) return;
   window.mmCarritoMedido = firma; try{ sessionStorage.setItem('mm_atc', firma); }catch(e){}
   mmTrack('AddToCart', {value:Math.round(conFoto.reduce((s,p)=>s+(p.price||0),0)*100)/100, currency:'EUR', num_items:conFoto.length,
     content_type:'product', content_ids:[...new Set(conFoto.map(p=>p.ptype))]});
 }
+
+/* ═══════════ CARRITO GUARDADO (28-dic-2026, MOM-90) ═══════════
+   El diseño solo vivía en el navegador donde se hizo: quien diseñaba dentro de Instagram y abría el correo de carrito en
+   otra app encontraba el editor vacío. Ahora, al abrir el carrito, consent.js pide este enlace SOLO si la persona aceptó la
+   publicidad (sin eso no hay correo): se guarda el diseño en el Vestuario y el enlace va a Klaviyo con «Added to Cart».
+   El mismo carrito conserva su código aunque cambie el diseño. Si algo falla, el correo sale con el enlace de siempre. */
+var _carritoCod = null;
+window.mmEnlaceCarrito = async function(){
+  if(CAMBIO || !(SHOPIFY.domain && SHOPIFY.storefrontToken)) return null;
+  try{ _carritoCod = _carritoCod || localStorage.getItem('mm_carrito_cod'); }catch(e){}
+  const originales = {};
+  await Promise.all(POSTERS.filter(cuenta).map(async p => { originales[p.uid] = await subirOriginal(p); }));
+  /* Shopify aún procesando la foto: da un id en vez de su dirección, y el servidor no lo admite */
+  if(Object.values(originales).some(u => !/^https:/.test(u || ''))) return null;
+  const datos = await disenoParaPedido(originales);
+  if(!datos) return null;
+  const pagina = location.pathname.split('/').pop() || 'cuadro.html';
+  const r = await fetch(DISENOS_BASE + '/subidas/cambio/carrito', { method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({ codigo:_carritoCod, datos, pagina }) });
+  if(!r.ok) throw new Error('respuesta ' + r.status);
+  _carritoCod = (await r.json()).codigo;
+  try{ localStorage.setItem('mm_carrito_cod', _carritoCod); }catch(e){}
+  return 'https://momenturies.com/' + pagina + '?recuperar=' + _carritoCod;
+};
 
 function openCheckout(){
   if(CAMBIO){ cambioGuardar(); return; }   // 19-nov: cambiando un pedido ya pagado, no hay carrito ni pago
@@ -4930,6 +4956,7 @@ async function restoreDesign(saved){
   if(_q.get('foto') === '1') return;   // viene con foto nueva
   if(_q.get('diseno')) return;         // abre un diseño de la cuenta (abrirDisenoCuenta)
   if(_q.get('cambio')) return;         // 19-nov · cambia un pedido ya hecho (abrirCambioPedido)
+  if(_q.get('recuperar')) return;      // 28-dic · viene del correo de carrito (abrirCarritoGuardado)
   let saved;
   try{ saved = await st.get(SAVE_KEY); }catch(e){ return; }
   if(!saved || !saved.items || !saved.items.length) return;
@@ -5313,6 +5340,63 @@ setTimeout(async function abrirCambioPedido(){   // en el siguiente turno, como 
   }
 }, 0);
 
+/* 28-dic (MOM-90) · cuadro.html?recuperar=<código>, el botón del correo de carrito: baja el diseño guardado, lo deja como
+   suyo en este navegador y abre el carrito. Si en este navegador ya hay uno igual de nuevo o más, vale el de aquí. */
+setTimeout(async function abrirCarritoGuardado(){
+  const codigo = new URLSearchParams(location.search).get('recuperar');
+  if(!codigo) return;
+  const api = async (accion, cuerpo) => {
+    const r = await fetch(DISENOS_BASE + '/subidas/cambio/' + accion, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(Object.assign({ codigo }, cuerpo)) });
+    if(r.ok) return accion === 'carrito-foto' ? r.blob() : r.json();
+    const e = new Error('respuesta ' + r.status); e.caducado = r.status === 410; throw e;
+  };
+  tapaCambio('Abriendo tu diseño…');
+  openEditor();
+  try{
+    const st = store();
+    if(!st) throw new Error('sin almacén');
+    const r = await api('carrito-abrir'), datos = r.datos, aqui = location.pathname.split('/').pop() || 'cuadro.html';
+    if(r.pagina && r.pagina !== aqui){ location.replace(r.pagina + location.search); return; }
+    let aqui_ = null; try{ aqui_ = await st.get(SAVE_KEY); }catch(e){}
+    if(aqui_ && aqui_.items && aqui_.items.some(it => it.photo) && (aqui_.at || 0) >= (datos.at || 0) && Date.now() - aqui_.at < SAVE_TTL){
+      await restoreDesign(aqui_);
+    } else {
+      const cola = datos.items.filter(it => it.fotoRef), total = cola.length, ids = [];
+      let n = 0;
+      const bajar = async () => {
+        while(cola.length){
+          const it = cola.shift(), blob = await api('carrito-foto', { ref:it.fotoRef });
+          it.photo = 'photo:' + it.uid; ids.push(it.uid);
+          await st.put(it.photo, await fotoABytes(new File([blob], 'foto-' + it.uid, { type:blob.type || 'image/jpeg' })));
+          tapaCambio('Cargando tus fotos… ' + (++n) + ' de ' + total);
+        }
+      };
+      await Promise.all(Array.from({ length:Math.min(4, total) }, bajar));   // 4 a la vez
+      datos.at = Date.now(); datos.cuenta = null;
+      await st.put(SAVE_KEY, datos);
+      _savedBlobs = new Set(ids);
+      await restoreDesign(datos);
+      if(datos.entorno && !datos.scene) try{ aplicarEntorno(datos.entorno); }catch(e){}
+      _carritoCod = codigo; try{ localStorage.setItem('mm_carrito_cod', codigo); }catch(e){}
+    }
+    history.replaceState(null, '', location.pathname);
+    tapaCambio(null);
+    if(POSTERS.some(p => p.srcImg)){
+      /* es el mismo carrito que ya se midió: no cuenta otra vez como «Added to Cart» (y no vuelve a entrar en los correos) */
+      window.mmCarritoMedido = firmaCarrito(); try{ sessionStorage.setItem('mm_atc', window.mmCarritoMedido); }catch(e){}
+      openCheckout();
+    }
+  }catch(e){
+    console.warn('[Momenturies] Abrir el carrito guardado:', e);
+    if(!e.caducado) registra('diseno', 'recuperar carrito: ' + e.message);
+    tapaCambio(null); _restoring = false;
+    history.replaceState(null, '', location.pathname);
+    hojaCuenta(e.caducado
+      ? '<h3>Este enlace ha caducado</h3><p>Guardamos los diseños 30 días. Vuelve a subir tu foto y en un minuto lo tienes otra vez.</p>'
+      : '<h3>No hemos podido abrir tu diseño</h3><p>Prueba otra vez en un momento. Si sigue sin abrirse, respóndenos al correo y te ayudamos.</p>', [['Vale', 'cuenta-hoja-si', null]]);
+  }
+}, 0);
+
 /* para carrito.js: en una página con editor, el diseño de ahora mismo se abre sin recargar */
 window.MOMENTURIES_EDITOR_VIVO = {
   hay: () => POSTERS.some(p => p.srcImg),
@@ -5431,7 +5515,20 @@ let fridgeAdd = true;
 const wallModalEl = document.getElementById('wallModal');
 const editorRootEl = document.getElementById('editor');
 
+/* 28-dic (MOM-93) · «Escalera de cinco» sube hacia la derecha, pero en las fotos de escalera clásica y rústica la escalera
+   sube hacia la izquierda: ahí el conjunto se pone en espejo. Se cambian las piezas de WALL, así que la imagen de la pared
+   y las medidas del pedido salen igual que lo que ve el cliente. En cualquier otro entorno vuelve a como es. */
+const SUBE_A_LA_IZQUIERDA = /^escalera-(clasica|rustica)/;
+function espejoEscalera(){
+  if(!WALL || WALL.id !== 'W78') return;
+  const pide = ROOM_CFG.mode === 'photo' && !!ROOM && !ROOM.custom && SUBE_A_LA_IZQUIERDA.test(ROOM.id);
+  if(pide === !!WALL.espejo) return;
+  const w = Object.assign({}, WALL, { espejo:pide, pieces:WALL.pieces.map(pc => Object.assign({}, pc, { x:Math.round((WALL.width - pc.x - pc.w)*100)/100 })) });
+  if(!w.custom) w.base = WALL.base || WALL;   // al cambiar de talla se parte siempre del original
+  WALL = w;
+}
 function layoutWall(){
+  espejoEscalera();
   const W = WALL.width, H = WALL.height;
   COMP_U = { w:W*CM, h:H*CM };
   WALL.pieces.forEach((pc, i) => {
