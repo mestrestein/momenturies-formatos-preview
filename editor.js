@@ -4524,7 +4524,7 @@ document.addEventListener('click', e => {
 function coRenderSum(){
   const box = coEl('coSum'); if(!box) return;
   const items = POSTERS.filter(p=>p.srcImg);
-  const envio = coSubtotal() > 0 ? coShipCost() : 0;   // 28-dic (MOM-97): el envío, a la vista y sumado; sin dirección todavía, el de la península
+  const gratis = coSubtotal() >= SHIPPING.ES[0].free;   // 28-dic (Marc): los 5 € no se enseñan en el carrito; se dice desde cuánto es gratis
   const lines = items.map(p=>{
     const pr = prodOf(p), k = POSTERS.indexOf(p);
     const mount = pr.mounts ? ' · ' + (MOUNTS[mountOf(p)]||{}).label : '';
@@ -4544,12 +4544,11 @@ function coRenderSum(){
     ${dto ? `<div class="co-sum-row"><span><span class="es">Subtotal</span><span class="en">Subtotal</span></span><span>${eur(coGross())}</span></div>
     <div class="co-sum-row co-sum-dto"><span><span class="es">Combinación de ${packPieces()} cuadros</span><span class="en">Set of ${packPieces()} prints</span> &minus;${packPct()}%</span><span>&minus;${eur(dto)}</span></div>` : ''}
     <div class="co-sum-row"><span><span class="es">${dto ? 'Subtotal con descuento' : 'Subtotal'}</span><span class="en">${dto ? 'Discounted subtotal' : 'Subtotal'}</span></span><span>${eur(coSubtotal())}</span></div>
-    <div class="co-sum-row"><span><span class="es">Envío${envio ? ' a la península' : ''}</span><span class="en">Shipping${envio ? ' to mainland Spain' : ''}</span></span><span>${envio ? eur(envio) : '<span class="es">Gratis</span><span class="en">Free</span>'}</span></div>
-    ${envio ? `<small class="co-envio-nota"><span class="es">Baleares, Canarias, Ceuta y Melilla: ${eur(SHIPPING.ESI[0].price)}. Otros países: lo verás al pagar.</span><span class="en">Balearic and Canary Islands, Ceuta and Melilla: ${eur(SHIPPING.ESI[0].price)}. Other countries: shown at checkout.</span></small>` : ''}
-    <div class="co-sum-row total"><span>Total</span><span>${eur(coSubtotal() + envio)}<small><span class="es">IVA incl.</span><span class="en">VAT incl.</span></small></span></div>`;
+    <div class="co-sum-row"><span>${gratis ? '<span class="es">Envío</span><span class="en">Shipping</span>' : `<span class="es">Envío gratis en compras de ${SHIPPING.ES[0].free} € o más</span><span class="en">Free shipping on orders of €${SHIPPING.ES[0].free} or more</span>`}</span>${gratis ? '<span><span class="es">Gratis</span><span class="en">Free</span></span>' : ''}</div>
+    <div class="co-sum-row total"><span>Total</span><span>${eur(coSubtotal())}<small><span class="es">IVA incl.</span><span class="en">VAT incl.</span></small></span></div>`;
   { const pay = coEl('coPay'); if(pay) pay.disabled = !POSTERS.some(cuenta); }   // todo quitado: no se puede pagar
   const ft = coEl('coFootTotal');
-  if(ft) ft.innerHTML = `<span><span class="es">Total</span><span class="en">Total</span> <small><span class="es">IVA incluido · envío ${envio ? 'incluido' : 'gratis'}</span><span class="en">VAT included · ${envio ? 'shipping included' : 'free shipping'}</span></small></span><b>${eur(coSubtotal() + envio)}</b>`;
+  if(ft) ft.innerHTML = `<span><span class="es">Total</span><span class="en">Total</span> <small><span class="es">IVA incluido · envío ${gratis ? 'gratis' : 'al pagar'}</span><span class="en">VAT included · shipping ${gratis ? 'free' : 'at checkout'}</span></small></span><b>${eur(coSubtotal())}</b>`;
 }
 
 function coOpen(name){
