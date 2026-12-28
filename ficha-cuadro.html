@@ -1126,7 +1126,7 @@ function ponTalla(t){
     p.gross = p.n > 1 ? p.n * t.unit : 0;
     if(p.gross){ p.pct = pct(p.n); p.price = Math.round(p.gross * (100 - p.pct)) / 100; p.save = Math.round((p.gross - p.price) * 100) / 100; p.cta = 'Diseña tu pared →'; }
     else { p.price = t.unit; }
-    p.href = t.k === 'M' || p.n === 1 ? p.base : p.base + '&talla=' + t.k;
+    p.href = p.n === 1 ? p.base + '?formato=clasico&talla=' + t.k : t.k === 'M' ? p.base : p.base + '&talla=' + t.k;   // 28-dic: con 1 cuadro la talla se perdía
   });
 }
 const tallasEl = $('#tallas');
@@ -1143,6 +1143,11 @@ tallasEl.addEventListener('click', e => {
   $('#packsRef').textContent = `Precios del tamaño ${talla.k} (${talla.d}), con las mismas composiciones`;
   $('#packsWrap').hidden = false; renderTallas(); renderPacks();
   $('#stTit').textContent = `1 cuadro · ${talla.k}`; $('#stPr').textContent = eur(talla.unit);
+  /* 28-dic: si la ha tocado el cliente (no la M que sale puesta), todos los botones de esta página van con esa talla */
+  if(e.isTrusted){
+    document.querySelectorAll('a[data-photo-pick]').forEach(a => a.setAttribute('href', PACKS[0].href));
+    $('#ctaMain').href = $('#stCta').href = PACKS[0].href;
+  }
 });
 ponTalla(TALLAS[1]); renderTallas();
 const packsEl = $('#packs');
