@@ -2063,7 +2063,8 @@ function ingestFiles(files, mode){
   const added = imgs.length - skipped;
   if(skipped && !added) toast('La pared ya está completa: toca un cuadro para cambiar su foto');
   else if(skipped)      toast(added + (added>1?' fotos añadidas':' foto añadida') + ' · la pared no tiene más huecos');
-  else toast(imgs.length>1 ? imgs.length+' fotos añadidas ✓' : 'Foto aplicada ✓');
+  /* 28-dic: con una sola foto se abre el encuadre y este aviso caía justo encima de «Listo» y lo tapaba; la foto ya se ve */
+  else if(WALL || imgs.length>1 || mode!=='replace') toast(imgs.length>1 ? imgs.length+' fotos añadidas ✓' : 'Foto aplicada ✓');
   if(WALL) syncWallBar();
 }
 
@@ -3274,6 +3275,20 @@ function variantIdOf(p){
   return s.variantIds ? s.variantIds[mountOf(p)] : s.variantId;
 }
 
+/* 28-dic (MOM-87): los variantId llegan de Shopify al cargar (sincronizarConShopify, que se añade al publicar). Si el
+   cliente paga antes de que lleguen, o esa lectura falló, se piden otra vez en lugar de dar error. */
+async function esperaVariantes(piezas){
+  const faltan = () => piezas.some(p => !variantIdOf(p));
+  if(!faltan() || typeof sincronizarConShopify !== 'function') return;
+  for(let i = 0; i < 4 && faltan(); i++){
+    if(i) await new Promise(r => setTimeout(r, 700 * i));
+    await Promise.race([sincronizarConShopify(), new Promise(r => setTimeout(r, 7000))]);
+  }
+}
+/* y sin esperar al pago: si a los pocos segundos no han llegado, o al volver la conexión, se reintenta por detrás */
+setTimeout(() => { if(typeof POSTERS !== 'undefined') esperaVariantes(POSTERS); }, 6000);
+window.addEventListener('online', () => { if(typeof POSTERS !== 'undefined') esperaVariantes(POSTERS); });
+
 async function shopifyGraphQL(query, variables){
   const r = await fetch(`https://${SHOPIFY.domain}/api/2025-01/graphql.json`, {
     method:'POST',
@@ -3351,6 +3366,7 @@ async function lineasPedidoYa(){
      En un cambio de pedido, los cuadros sin tocar reutilizan sus archivos y no se sube nada de ellos. */
   const piezasP = POSTERS.filter(cuenta);   // las quitadas del carrito (en gris) no van al pedido
   const reus = piezasP.map(archivosReutilizables);
+  const variantesPr = esperaVariantes(piezasP);   // 28-dic: a la vez que se preparan los archivos
   esperaPaso(0, piezasP.length);
   let hechas = 0;
   const artes = piezasP.map((p, i) => {
@@ -3364,6 +3380,7 @@ async function lineasPedidoYa(){
   const paredPr = paredAntes ? Promise.resolve(paredAntes) : prepararPared().catch(e => { console.warn('[Momenturies] Imagen de la pared sin subir:', e.message); return null; });
   await Promise.all(artes);
   const paredUrl = await comoMucho(paredPr, 5000);
+  await variantesPr;
   for(const [i, p] of piezasP.entries()){
     const variantId = variantIdOf(p);
     if(!variantId) throw new Error(`Falta el variantId de Shopify para ${prodOf(p).name} ${p.sizeKey}${p.ptype==='metal' ? ' / '+mountOf(p) : ''}`);
@@ -3818,7 +3835,17 @@ function drawCropPreview(){
   const ratio = Math.min(baseW(p), baseH(p)) / Math.max(baseW(p), baseH(p));
   const LONG = 372, SHORT = Math.round(LONG * ratio);
   const bW = land?LONG:SHORT, bH = land?SHORT:LONG;          // preview grande (va en su propia ventana)
-  const k  = Math.min(1, Math.max(200, window.innerWidth-88)/bW);   // que quepa en móvil sin deformarse
+  /* 28-dic (MOM-96): también a lo alto. Con una foto vertical en una pantalla baja (el navegador de Instagram), «Listo»
+     quedaba fuera de la vista. Se mide lo que ocupa el resto de la ventana y la foto se queda con lo que sobra. */
+  const tarjeta = cropModalEl.querySelector('.mmodal-card');
+  let altoMax = LONG;
+  if(tarjeta && cropModalEl.classList.contains('open')){
+    const caja = document.getElementById('cropBox');
+    cropCanvas.style.height = '0px';
+    const resto = tarjeta.scrollHeight - caja.offsetHeight;
+    altoMax = Math.max(170, cropModalEl.clientHeight - 24 - resto - 4);
+  }
+  const k  = Math.min(1, Math.max(200, window.innerWidth-88)/bW, altoMax/bH);   // que quepa en móvil sin deformarse
   const W  = Math.round(bW*k), H = Math.round(bH*k);
   cropCanvas.width=W*2; cropCanvas.height=H*2;               // 2x para nitidez
   cropCanvas.style.width=W+'px'; cropCanvas.style.height=H+'px';
@@ -3890,6 +3917,37 @@ function openCropModal(){
   drawCropPreview();
 }
 function closeCropModal(){ cropModalEl.classList.remove('open'); }
+window.addEventListener('resize', () => { if(cropModalEl.classList.contains('open')) drawCropPreview(); });
+
+/* 28-dic (MOM-96) · «atrás» en el móvil: cierra la ventana abierta (encuadre, conjuntos, entorno, panel, carrito…) y solo
+   sale del editor si no hay ninguna. Al abrir la primera se añade un paso al historial; se queda puesto aunque la ventana se
+   cierre con su botón, y si entonces se vuelve atrás sin nada abierto, se sigue hacia atrás de verdad. */
+(function atrasCierraVentanas(){
+  if(window.top !== window || (window.MOMENTURIES_EDITOR||{}).vista || !window.MutationObserver) return;
+  const pila = [];
+  const puesta = () => !!(history.state && history.state.mmVentana);
+  const pone = () => { if(!puesta()) history.pushState({ mmVentana:1 }, ''); };
+  /* pasos que hay que retroceder para salir del editor (lo usa editor-abrir.js al pulsar «Salir») */
+  window.MM_PASOS_SALIR = () => puesta() ? 2 : 1;
+  const cierra = el => {
+    if(el.id === 'edPanel') closePanel();
+    else if(el.id === 'coRoot') closeCheckout();
+    else { const b = el.querySelector('.mmodal-head .edp-icon'); if(b) b.click(); else el.classList.remove('open'); }
+  };
+  const mira = el => {
+    const i = pila.indexOf(el), on = el.classList.contains('open');
+    if(on && i < 0){ pila.push(el); pone(); } else if(!on && i >= 0) pila.splice(i, 1);
+  };
+  const mo = new MutationObserver(l => l.forEach(m => mira(m.target)));
+  document.querySelectorAll('.mmodal, #edPanel, #coRoot').forEach(el => { mo.observe(el, { attributes:true, attributeFilter:['class'] }); mira(el); });
+  window.addEventListener('popstate', () => {
+    if(puesta()) return;   // ha vuelto hacia delante
+    const el = pila.filter(x => x.classList.contains('open')).pop();
+    if(!el){ history.back(); return; }
+    cierra(el);
+    if(pila.some(x => x !== el && x.classList.contains('open'))) pone();
+  });
+})();
 document.getElementById('edpCrop').addEventListener('click', openCropModal);
 document.getElementById('cropClose').addEventListener('click', closeCropModal);
 document.getElementById('cropDone').addEventListener('click', closeCropModal);
@@ -4678,7 +4736,9 @@ function closeCheckout(){
         removeEventListener('pagehide', deja);
         registra('pago_error', err.message + ' · ' + nP + ' · ' + seg() + (navigator.onLine === false ? ' · sin conexión' : ''));
         esperaCerrar();
-        toast('No se ha podido crear el pedido: ' + err.message, 7000);   // 22-dic: 7 s; con 2 no daba tiempo a leerlo
+        toast(/variantId|Failed to fetch|Load failed|NetworkError/i.test(err.message)
+          ? 'No hemos podido conectar con la tienda. Tu diseño sigue aquí: espera unos segundos y pulsa otra vez'
+          : 'No se ha podido crear el pedido: ' + err.message, 7000);   // 22-dic: 7 s; con 2 no daba tiempo a leerlo
         btn.disabled = false; btn.classList.remove('ocupado'); btn.innerHTML = payHtml;
       }
       return;
@@ -7993,6 +8053,16 @@ window.MOMENTURIES_openWall = function(id, k){
   if(w){ applyWall(w); return; }
   const p = POSTERS[selected], s = PRODUCTS.nevera.sizes.find(x => x.k === qs.get('talla'));
   if(p && s && !p.srcImg){ applyProductSize(p, s); layout(); updateTotal(); syncConfigUI(); }
+})();
+/* 28-dic · ficha del Cuadro: cuadro.html?formato=clasico&talla=S abre el editor con ese cuadro. Antes, con 1 solo cuadro, la
+   talla elegida en la ficha se perdía y salía siempre el retrato M. */
+(function tallaEntry(){
+  const qs = new URLSearchParams(location.search), f = FORMATS[qs.get('formato')], k = qs.get('talla');
+  if(!f || !k || qs.get('pared') || qs.get('encuadre') || qs.get('anadir') || isFridgeMode()) return;
+  const s = f.sizes.find(x => x.k === k); if(!inStock(s)) return;
+  if(!editorOpen) openEditorWithType('metal');
+  const p = POSTERS[selected];
+  if(p && prodOf(p).formats && !p.srcImg){ applyProductSize(p, s, f.id); layout(); updateTotal(); syncConfigUI(); }
 })();
 /* ?entorno=geo → salón geométrico (versión 1) · ?entorno=<id> → esa foto de entorno */
 /* ?entorno=salon|dormitorio (escenas dibujadas). Los ids viejos de foto (salon-claro, aparador,

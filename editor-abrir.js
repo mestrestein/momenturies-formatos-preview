@@ -41,7 +41,7 @@
     fuera = true; document.documentElement.classList.add('ed-entrando');
     var r = null; try{ r = document.referrer && new URL(document.referrer); }catch(e){}
     /* si venimos de otra página de la web (portada, ficha…), se vuelve a ella; si no, a la ficha */
-    if(r && r.origin === location.origin && !/\/(cuadro|iman|sobremesa|producto)\.html$/.test(r.pathname) && history.length > 1) history.back();
+    if(r && r.origin === location.origin && !/\/(cuadro|iman|sobremesa|producto)\.html$/.test(r.pathname) && history.length > 1) history.go(-(window.MM_PASOS_SALIR ? window.MM_PASOS_SALIR() : 1));
     else location.href = FICHA;
   }).observe(ed, {attributes:true, attributeFilter:['class']});
   /* volviendo con «atrás» desde la página siguiente, el navegador puede devolver esta tal cual: se abre otra vez */
