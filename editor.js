@@ -5158,7 +5158,11 @@ function barraCambio(pedido){
   document.querySelectorAll('.cambio-barra').forEach(x => x.remove());
   const b = document.createElement('div');
   b.className = 'cambio-barra';
-  b.style.cssText = 'position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:10050;max-width:calc(100% - 32px);background:#111;color:#fff;padding:9px 16px;border-radius:99px;font:600 13.5px/1.35 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25);text-align:center';
+  /* 28-dic: en el móvil y la tableta tapaba «Guardar cambios»: ahí va debajo de la cabecera y se quita solo. Nunca se lleva los toques */
+  const estrecha = matchMedia('(max-width:900px)').matches;
+  b.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);z-index:10050;pointer-events:none;background:#111;color:#fff;padding:9px 16px;font:600 13.5px/1.35 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25);text-align:center;'
+    + (estrecha ? 'top:64px;width:calc(100% - 32px);box-sizing:border-box;border-radius:14px' : 'top:12px;max-width:calc(100% - 32px);border-radius:99px');
+  if(estrecha) setTimeout(() => b.remove(), 9000);
   b.innerHTML = '<span class="es">Estás cambiando tu pedido ' + pedido + '. Cambia lo que quieras y pulsa «Guardar cambios».</span><span class="en">You are changing your order ' + pedido + '. Change anything and press “Save changes”.</span>';
   document.body.appendChild(b);
 }
@@ -5178,7 +5182,7 @@ async function cambioGuardar(){
       ? `<h3>Tu pedido nuevo cuesta ${eur(d)} más</h3><p>Pagaste ${eur(pre.pagado)} y con los cambios son ${eur(pre.nuevo)}. Al confirmar te llevamos a pagar solo la diferencia.</p>`
       : d < 0
         ? `<h3>Tu pedido nuevo cuesta ${eur(-d)} menos</h3><p>Pagaste ${eur(pre.pagado)} y con los cambios son ${eur(pre.nuevo)}. Te devolvemos ${eur(-d)} a tu tarjeta en unos días.</p>`
-        : `<h3>¿Guardamos los cambios?</h3><p>${pre.mismosProductos ? 'Son los mismos cuadros, solo cambian las fotos.' : 'Cuesta lo mismo que pagaste.'} No tienes que pagar nada.</p>`;
+        : `<h3>¿Guardamos los cambios?</h3><p>${pre.mismosProductos ? 'Son los mismos cuadros, con las fotos y los textos que has dejado.' : 'Cuesta lo mismo que pagaste.'} No tienes que pagar nada.</p>`;
     hojaCuenta(html + '<p>Imprimiremos tu pedido con estos cambios.</p>',
       [[d > 0 ? 'Confirmar y pagar ' + eur(d) : 'Guardar cambios', 'cuenta-hoja-si', () => cambioConfirmar(piezas, originales)],
        ['Seguir cambiando', 'cuenta-hoja-no', null]]);
@@ -5297,6 +5301,8 @@ setTimeout(async function abrirCambioPedido(){   // en el siguiente turno, como 
     updateTotal();
     tapaCambio(null);
     toast('Aquí está tu pedido ' + r.pedido + (r.nombre ? ', ' + r.nombre : ''));
+    /* 28-dic · …?cambio=…&detras=1: directo a la frase de detrás, para quien pide añadir una dedicatoria */
+    if(new URLSearchParams(location.search).get('detras')) setTimeout(() => { document.getElementById('btnEditIc').click(); setFace(true); }, 600);
   }catch(e){
     console.warn('[Momenturies] Abrir pedido para cambiarlo:', e);
     tapaCambio(null);
