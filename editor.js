@@ -4662,9 +4662,10 @@ function preconectarPago(){
 /* AddToCart (píxel de Meta y GA4, consent.js): una vez por cada carrito distinto en la pestaña. 22-dic: se mide al abrir el
    carrito, no en «Añadir al carrito»: quien llega desde el carrito de la ficha (?carrito=1) o con pagar() no pasaba por el
    botón y a Meta le llegaba «Iniciar compra» sin «Añadir al carrito» (visto el 21-dic) */
+const firmaCarrito = () => POSTERS.filter(cuenta).map(p=>p.ptype+':'+p.sizeKey).join('|');
 function medirCarrito(){
   const conFoto = POSTERS.filter(cuenta); if(!conFoto.length || !window.mmTrack) return;
-  const firma = conFoto.map(p=>p.ptype+':'+p.sizeKey).join('|');
+  const firma = firmaCarrito();
   let antes = window.mmCarritoMedido; try{ antes = antes || sessionStorage.getItem('mm_atc'); }catch(e){}
   if(firma === antes) return;
   window.mmCarritoMedido = firma; try{ sessionStorage.setItem('mm_atc', firma); }catch(e){}
@@ -5373,7 +5374,11 @@ setTimeout(async function abrirCarritoGuardado(){
     }
     history.replaceState(null, '', location.pathname);
     tapaCambio(null);
-    if(POSTERS.some(p => p.srcImg)) openCheckout();
+    if(POSTERS.some(p => p.srcImg)){
+      /* es el mismo carrito que ya se midió: no cuenta otra vez como «Added to Cart» (y no vuelve a entrar en los correos) */
+      window.mmCarritoMedido = firmaCarrito(); try{ sessionStorage.setItem('mm_atc', window.mmCarritoMedido); }catch(e){}
+      openCheckout();
+    }
   }catch(e){
     console.warn('[Momenturies] Abrir el carrito guardado:', e);
     if(!e.caducado) registra('diseno', 'recuperar carrito: ' + e.message);
