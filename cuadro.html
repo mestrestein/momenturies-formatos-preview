@@ -74,26 +74,29 @@ document.getElementById('edPosterFile').addEventListener('change', function(e){
 });
 window.MOMENTURIES_EDITOR = { product: 'metal', lock: true };
 window.MM_FICHA = 'ficha-cuadro.html';
-/* 8-dic (Aitor) · pop-up del −10 % en el editor: no al entrar, sino a los 30 s de editor a la vista o al intentar salir.
-   El reloj solo corre con la página delante (el rato en la galería del móvil no cuenta) y nunca justo tras elegir foto
-   (se espera 8 s). Al salir: el primer «Salir» abre el pop-up en vez de cerrar; el siguiente ya sale. En el ordenador
+/* 8-dic (Aitor) · pop-up del −10 % en el editor: no al entrar, sino al intentar salir o, desde el 28-dic (MOM-87), cuando la
+   persona ya tiene su foto puesta y lleva 40 s sin tocar nada: antes saltaba justo al terminar de encuadrar y lo cerraban.
+   El reloj solo corre con la página delante y sin ventanas abiertas (encuadre, conjunto, texto, carrito). Al salir: el primer «Salir» abre el pop-up en vez de cerrar; el siguiente ya sale. En el ordenador
    también salta si el ratón se va hacia arriba (a cerrar la pestaña). mmPop10() está en consent.js. */
 document.addEventListener('DOMContentLoaded', function(){
   /* 8-dic (Marc): con el editor en dos pasos, #editor llega después (con el 3D): se busca cada vez */
-  var seg = 0, ultFoto = 0, hecho = false, edEl = function(){ return document.getElementById('editor'); };
+  var seg = 0, hecho = false, edEl = function(){ return document.getElementById('editor'); };
   /* si aún no hay Klaviyo (no ha aceptado publicidad) se sigue intentando: puede aceptar la barra más tarde */
   function abrir(){ if(hecho) return false; hecho = !!(window.mmPop10 && window.mmPop10()); return hecho; }
-  document.addEventListener('change', function(e){ if(e.target && e.target.type === 'file') ultFoto = Date.now(); }, true);
+  ['pointerdown','pointermove','keydown','wheel','change'].forEach(function(t){ window.addEventListener(t, function(){ seg = 0; }, {capture:true, passive:true}); });
+  function ocupado(){ return !!document.querySelector('.mmodal.open,#edPanel.open,#coRoot.open'); }
+  function conFoto(){ try { return POSTERS.some(function(p){ return p.srcImg; }); } catch(e){ return false; } }
   var reloj = setInterval(function(){
     if(hecho){ clearInterval(reloj); return; }
     var ed = edEl(); if(document.hidden || !ed || !ed.classList.contains('open')) return;
-    if(++seg >= 30 && Date.now() - ultFoto > 8000 && !document.querySelector('.mmodal.open')) abrir();   /* 16-dic: nunca encima de una ventana abierta (entorno, conjunto…) */
+    if(ocupado() || !conFoto()){ seg = 0; return; }   /* 16-dic: nunca encima de una ventana abierta */
+    if(++seg >= 40) abrir();
   }, 1000);
   window.addEventListener('click', function(e){
     if(hecho || !e.target.closest || !e.target.closest('#edClose')) return;
     if(abrir()){ e.preventDefault(); e.stopImmediatePropagation(); }
   }, true);
-  document.addEventListener('mouseout', function(e){ if(!e.relatedTarget && e.clientY <= 0) abrir(); });
+  document.addEventListener('mouseout', function(e){ if(!e.relatedTarget && e.clientY <= 0 && !ocupado()) abrir(); });
 });
 </script>
 <script>
@@ -102,7 +105,7 @@ document.addEventListener('DOMContentLoaded', function(){
    2) se ARRANCA al primer gesto (tocar, mover el ratón, teclear, hacer scroll) o, si no toca nada, a los 3 s de cargar (el aviso de cookies ya lo suele arrancar: tocarlo cuenta).
    Al tocar el cuadro para elegir la foto, el 3D arranca mientras elige en la galería. Mismo orden de scripts de siempre. */
 (function(){
-  var S = ['vendor/three.min.js?v=51b15615', 'vendor/gsap.min.js?v=d7e52d48', 'paredes.js?v=bf579f62', 'pruebas-conjuntos.js?v=a18f6355', 'photo-handoff.js?v=3f74b79e', 'fotos/entornos/entornos.js?v=81bc8dcf', 'dibujos.js?v=99c14e09', 'editor.js?v=ee39eecf', 'editor-abrir.js?v=97bb3614', 'carrito.js?v=d8164956', 'app.js?v=c1eb62d9'], ya = false, EV = ['pointerdown','pointermove','touchstart','keydown','wheel','scroll'];
+  var S = ['vendor/three.min.js?v=51b15615', 'vendor/gsap.min.js?v=d7e52d48', 'paredes.js?v=bf579f62', 'pruebas-conjuntos.js?v=a18f6355', 'photo-handoff.js?v=a0474509', 'fotos/entornos/entornos.js?v=81bc8dcf', 'dibujos.js?v=99c14e09', 'editor.js?v=ee39eecf', 'editor-abrir.js?v=97bb3614', 'carrito.js?v=d8164956', 'app.js?v=c1eb62d9'], ya = false, EV = ['pointerdown','pointermove','touchstart','keydown','wheel','scroll'];
   function arrancar(){
     if(ya) return; ya = true;
     EV.forEach(function(e){ removeEventListener(e, arrancar, true); });
