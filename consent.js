@@ -308,8 +308,20 @@
   /* los eventos de Meta que Klaviyo también quiere (nombres de Klaviyo/Shopify para que valgan sus plantillas de flujos) */
   function aKlaviyo(evento, d) {
     if (!klCargado) return;
-    if (evento === 'AddToCart') kl('track', 'Added to Cart', { $value: d.value, AddedItemProductName: d.content_name || (d.content_ids || []).join(', '),
-      AddedItemProductID: (d.content_ids || [])[0], AddedItemQuantity: d.num_items, ItemNames: d.content_ids || [], CheckoutURL: location.href, URL: location.href });
+    if (evento !== 'AddToCart') return;
+    /* 28-dic (MOM-90): en el editor, el enlace que abre este mismo diseño en cualquier navegador (editor.js). Se espera 8 s
+       como mucho; si no llega, o la persona se va antes, el evento sale con el enlace de siempre */
+    var hecho = false, manda = function (enlace) {
+      if (hecho) return; hecho = true;
+      removeEventListener('pagehide', sinEnlace);
+      kl('track', 'Added to Cart', { $value: d.value, AddedItemProductName: d.content_name || (d.content_ids || []).join(', '),
+        AddedItemProductID: (d.content_ids || [])[0], AddedItemQuantity: d.num_items, ItemNames: d.content_ids || [],
+        CheckoutURL: enlace || location.href, URL: location.href, EnlaceCarrito: enlace || location.origin + location.pathname + '?carrito=1' });
+    }, sinEnlace = function () { manda(null); };
+    if (!window.mmEnlaceCarrito) { manda(null); return; }
+    addEventListener('pagehide', sinEnlace);
+    setTimeout(sinEnlace, 8000);
+    window.mmEnlaceCarrito().then(manda, sinEnlace);
   }
   /* alta en la lista: con la API pública de Klaviyo, sin cookies (la persona escribe su correo y pulsa el botón) */
   function suscribir(email, origen) {
