@@ -4672,6 +4672,30 @@ function medirCarrito(){
     content_type:'product', content_ids:[...new Set(conFoto.map(p=>p.ptype))]});
 }
 
+/* ═══════════ CARRITO GUARDADO (28-dic-2026, MOM-90) ═══════════
+   El diseño solo vivía en el navegador donde se hizo: quien diseñaba dentro de Instagram y abría el correo de carrito en
+   otra app encontraba el editor vacío. Ahora, al abrir el carrito, consent.js pide este enlace SOLO si la persona aceptó la
+   publicidad (sin eso no hay correo): se guarda el diseño en el Vestuario y el enlace va a Klaviyo con «Added to Cart».
+   El mismo carrito conserva su código aunque cambie el diseño. Si algo falla, el correo sale con el enlace de siempre. */
+var _carritoCod = null;
+window.mmEnlaceCarrito = async function(){
+  if(CAMBIO || !(SHOPIFY.domain && SHOPIFY.storefrontToken)) return null;
+  try{ _carritoCod = _carritoCod || localStorage.getItem('mm_carrito_cod'); }catch(e){}
+  const originales = {};
+  await Promise.all(POSTERS.filter(cuenta).map(async p => { originales[p.uid] = await subirOriginal(p); }));
+  /* Shopify aún procesando la foto: da un id en vez de su dirección, y el servidor no lo admite */
+  if(Object.values(originales).some(u => !/^https:/.test(u || ''))) return null;
+  const datos = await disenoParaPedido(originales);
+  if(!datos) return null;
+  const pagina = location.pathname.split('/').pop() || 'cuadro.html';
+  const r = await fetch(DISENOS_BASE + '/subidas/cambio/carrito', { method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({ codigo:_carritoCod, datos, pagina }) });
+  if(!r.ok) throw new Error('respuesta ' + r.status);
+  _carritoCod = (await r.json()).codigo;
+  try{ localStorage.setItem('mm_carrito_cod', _carritoCod); }catch(e){}
+  return 'https://momenturies.com/' + pagina + '?recuperar=' + _carritoCod;
+};
+
 function openCheckout(){
   if(CAMBIO){ cambioGuardar(); return; }   // 19-nov: cambiando un pedido ya pagado, no hay carrito ni pago
   medirCarrito();
@@ -4930,6 +4954,7 @@ async function restoreDesign(saved){
   if(_q.get('foto') === '1') return;   // viene con foto nueva
   if(_q.get('diseno')) return;         // abre un diseño de la cuenta (abrirDisenoCuenta)
   if(_q.get('cambio')) return;         // 19-nov · cambia un pedido ya hecho (abrirCambioPedido)
+  if(_q.get('recuperar')) return;      // 28-dic · viene del correo de carrito (abrirCarritoGuardado)
   let saved;
   try{ saved = await st.get(SAVE_KEY); }catch(e){ return; }
   if(!saved || !saved.items || !saved.items.length) return;
@@ -5304,6 +5329,59 @@ setTimeout(async function abrirCambioPedido(){   // en el siguiente turno, como 
     CAMBIO = null;
     updateTotal();
     hojaCuenta(`<h3>No hemos podido abrir tu pedido</h3><p>${String(e.message || e)}</p><p>Si sigue sin abrirse, respóndenos al correo y te ayudamos.</p>`, [['Vale', 'cuenta-hoja-si', null]]);
+  }
+}, 0);
+
+/* 28-dic (MOM-90) · cuadro.html?recuperar=<código>, el botón del correo de carrito: baja el diseño guardado, lo deja como
+   suyo en este navegador y abre el carrito. Si en este navegador ya hay uno igual de nuevo o más, vale el de aquí. */
+setTimeout(async function abrirCarritoGuardado(){
+  const codigo = new URLSearchParams(location.search).get('recuperar');
+  if(!codigo) return;
+  const api = async (accion, cuerpo) => {
+    const r = await fetch(DISENOS_BASE + '/subidas/cambio/' + accion, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(Object.assign({ codigo }, cuerpo)) });
+    if(r.ok) return accion === 'carrito-foto' ? r.blob() : r.json();
+    const e = new Error('respuesta ' + r.status); e.caducado = r.status === 410; throw e;
+  };
+  tapaCambio('Abriendo tu diseño…');
+  openEditor();
+  try{
+    const st = store();
+    if(!st) throw new Error('sin almacén');
+    const r = await api('carrito-abrir'), datos = r.datos, aqui = location.pathname.split('/').pop() || 'cuadro.html';
+    if(r.pagina && r.pagina !== aqui){ location.replace(r.pagina + location.search); return; }
+    let aqui_ = null; try{ aqui_ = await st.get(SAVE_KEY); }catch(e){}
+    if(aqui_ && aqui_.items && aqui_.items.some(it => it.photo) && (aqui_.at || 0) >= (datos.at || 0) && Date.now() - aqui_.at < SAVE_TTL){
+      await restoreDesign(aqui_);
+    } else {
+      const cola = datos.items.filter(it => it.fotoRef), total = cola.length, ids = [];
+      let n = 0;
+      const bajar = async () => {
+        while(cola.length){
+          const it = cola.shift(), blob = await api('carrito-foto', { ref:it.fotoRef });
+          it.photo = 'photo:' + it.uid; ids.push(it.uid);
+          await st.put(it.photo, await fotoABytes(new File([blob], 'foto-' + it.uid, { type:blob.type || 'image/jpeg' })));
+          tapaCambio('Cargando tus fotos… ' + (++n) + ' de ' + total);
+        }
+      };
+      await Promise.all(Array.from({ length:Math.min(4, total) }, bajar));   // 4 a la vez
+      datos.at = Date.now(); datos.cuenta = null;
+      await st.put(SAVE_KEY, datos);
+      _savedBlobs = new Set(ids);
+      await restoreDesign(datos);
+      if(datos.entorno && !datos.scene) try{ aplicarEntorno(datos.entorno); }catch(e){}
+      _carritoCod = codigo; try{ localStorage.setItem('mm_carrito_cod', codigo); }catch(e){}
+    }
+    history.replaceState(null, '', location.pathname);
+    tapaCambio(null);
+    if(POSTERS.some(p => p.srcImg)) openCheckout();
+  }catch(e){
+    console.warn('[Momenturies] Abrir el carrito guardado:', e);
+    if(!e.caducado) registra('diseno', 'recuperar carrito: ' + e.message);
+    tapaCambio(null); _restoring = false;
+    history.replaceState(null, '', location.pathname);
+    hojaCuenta(e.caducado
+      ? '<h3>Este enlace ha caducado</h3><p>Guardamos los diseños 30 días. Vuelve a subir tu foto y en un minuto lo tienes otra vez.</p>'
+      : '<h3>No hemos podido abrir tu diseño</h3><p>Prueba otra vez en un momento. Si sigue sin abrirse, respóndenos al correo y te ayudamos.</p>', [['Vale', 'cuenta-hoja-si', null]]);
   }
 }, 0);
 
