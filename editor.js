@@ -4524,7 +4524,7 @@ document.addEventListener('click', e => {
 function coRenderSum(){
   const box = coEl('coSum'); if(!box) return;
   const items = POSTERS.filter(p=>p.srcImg);
-  const envio = coShipCost();
+  const envio = coSubtotal() > 0 ? coShipCost() : 0;   // 28-dic (MOM-97): el envío, a la vista y sumado; sin dirección todavía, el de la península
   const lines = items.map(p=>{
     const pr = prodOf(p), k = POSTERS.indexOf(p);
     const mount = pr.mounts ? ' · ' + (MOUNTS[mountOf(p)]||{}).label : '';
@@ -4544,11 +4544,12 @@ function coRenderSum(){
     ${dto ? `<div class="co-sum-row"><span><span class="es">Subtotal</span><span class="en">Subtotal</span></span><span>${eur(coGross())}</span></div>
     <div class="co-sum-row co-sum-dto"><span><span class="es">Combinación de ${packPieces()} cuadros</span><span class="en">Set of ${packPieces()} prints</span> &minus;${packPct()}%</span><span>&minus;${eur(dto)}</span></div>` : ''}
     <div class="co-sum-row"><span><span class="es">${dto ? 'Subtotal con descuento' : 'Subtotal'}</span><span class="en">${dto ? 'Discounted subtotal' : 'Subtotal'}</span></span><span>${eur(coSubtotal())}</span></div>
-    <div class="co-sum-row"><span><span class="es">Envío</span><span class="en">Shipping</span></span><span><span class="es">${coSubtotal() >= 60 ? 'Gratis' : 'Se elige al pagar'}</span><span class="en">${coSubtotal() >= 60 ? 'Free' : 'Chosen at checkout'}</span></span></div>
-    <div class="co-sum-row total"><span>Total</span><span>${eur(coSubtotal())}<small><span class="es">IVA incl.</span><span class="en">VAT incl.</span></small></span></div>`;
+    <div class="co-sum-row"><span><span class="es">Envío${envio ? ' a la península' : ''}</span><span class="en">Shipping${envio ? ' to mainland Spain' : ''}</span></span><span>${envio ? eur(envio) : '<span class="es">Gratis</span><span class="en">Free</span>'}</span></div>
+    ${envio ? `<small class="co-envio-nota"><span class="es">Baleares, Canarias, Ceuta y Melilla: ${eur(SHIPPING.ESI[0].price)}. Otros países: lo verás al pagar.</span><span class="en">Balearic and Canary Islands, Ceuta and Melilla: ${eur(SHIPPING.ESI[0].price)}. Other countries: shown at checkout.</span></small>` : ''}
+    <div class="co-sum-row total"><span>Total</span><span>${eur(coSubtotal() + envio)}<small><span class="es">IVA incl.</span><span class="en">VAT incl.</span></small></span></div>`;
   { const pay = coEl('coPay'); if(pay) pay.disabled = !POSTERS.some(cuenta); }   // todo quitado: no se puede pagar
   const ft = coEl('coFootTotal');
-  if(ft) ft.innerHTML = `<span><span class="es">Total</span><span class="en">Total</span> <small><span class="es">IVA incluido · envío ${coSubtotal() >= 60 ? 'gratis' : 'al pagar'}</span><span class="en">VAT included · shipping ${coSubtotal() >= 60 ? 'free' : 'at checkout'}</span></small></span><b>${eur(coSubtotal())}</b>`;
+  if(ft) ft.innerHTML = `<span><span class="es">Total</span><span class="en">Total</span> <small><span class="es">IVA incluido · envío ${envio ? 'incluido' : 'gratis'}</span><span class="en">VAT included · ${envio ? 'shipping included' : 'free shipping'}</span></small></span><b>${eur(coSubtotal() + envio)}</b>`;
 }
 
 function coOpen(name){
@@ -5431,7 +5432,20 @@ let fridgeAdd = true;
 const wallModalEl = document.getElementById('wallModal');
 const editorRootEl = document.getElementById('editor');
 
+/* 28-dic (MOM-93) · «Escalera de cinco» sube hacia la derecha, pero en las fotos de escalera clásica y rústica la escalera
+   sube hacia la izquierda: ahí el conjunto se pone en espejo. Se cambian las piezas de WALL, así que la imagen de la pared
+   y las medidas del pedido salen igual que lo que ve el cliente. En cualquier otro entorno vuelve a como es. */
+const SUBE_A_LA_IZQUIERDA = /^escalera-(clasica|rustica)/;
+function espejoEscalera(){
+  if(!WALL || WALL.id !== 'W78') return;
+  const pide = ROOM_CFG.mode === 'photo' && !!ROOM && !ROOM.custom && SUBE_A_LA_IZQUIERDA.test(ROOM.id);
+  if(pide === !!WALL.espejo) return;
+  const w = Object.assign({}, WALL, { espejo:pide, pieces:WALL.pieces.map(pc => Object.assign({}, pc, { x:Math.round((WALL.width - pc.x - pc.w)*100)/100 })) });
+  if(!w.custom) w.base = WALL.base || WALL;   // al cambiar de talla se parte siempre del original
+  WALL = w;
+}
 function layoutWall(){
+  espejoEscalera();
   const W = WALL.width, H = WALL.height;
   COMP_U = { w:W*CM, h:H*CM };
   WALL.pieces.forEach((pc, i) => {
