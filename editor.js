@@ -3523,7 +3523,7 @@ function pickSize(list, wantK){
 }
 const sizeStockTag = s => inStock(s) ? '' : '<em class="size-soldout"><span class="es">Sin existencias</span><span class="en">Out of stock</span></em>';
 const FORMAT_ORDER = ['cuadrado','clasico','retrato'];
-const FORMAT_DEFAULT = 'retrato', SIZE_DEFAULT = 'M';
+const FORMAT_DEFAULT = 'clasico', SIZE_DEFAULT = 'M';   // 28-dic (Marc): el editor abre en Clásico M (21×29,7), antes en Retrato M
 /* 8-dic (Marc): el Clásico M (21×29,7) es el que más queremos vender: borde de color y «Más vendido» en la talla, y borde
    en el formato Clásico, para que el cliente no tenga que pensar qué tamaño coger. Solo en el cuadro metálico. */
 const BEST = { format:'clasico', size:'M' };
