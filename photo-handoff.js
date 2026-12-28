@@ -75,10 +75,24 @@
     var links = [].slice.call(document.querySelectorAll('[data-photo-pick]'));
     if (!links.length || !window.indexedDB) return;
 
+    /* 28-dic (MOM-87): dentro de Instagram hubo quien pulsó «Sube tu foto» 3 veces y nunca llegó al editor. El campo ya no va
+       con display:none (hay navegadores de apps que no lo abren así); al segundo toque sin foto sale un enlace directo al
+       editor; mientras se prepara la foto se dice, y si guardarla no termina en 25 s se entra igual. */
     var input = document.createElement('input');
-    input.type = 'file'; input.accept = 'image/*'; input.multiple = true; input.hidden = true;
+    input.type = 'file'; input.accept = 'image/*'; input.multiple = true; input.tabIndex = -1; input.setAttribute('aria-hidden', 'true');
+    input.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none';
     document.body.appendChild(input);
-    var dest = 'cuadro.html';
+    var dest = 'cuadro.html', sinFoto = 0, ayuda = null, en = /^en/i.test(document.documentElement.lang || '');
+
+    function cartel(html) {
+      if (!ayuda) {
+        ayuda = document.createElement('div'); ayuda.setAttribute('role', 'status'); ayuda.id = 'mmFotoAyuda';
+        ayuda.style.cssText = 'position:fixed;left:16px;right:16px;top:84px;z-index:90;max-width:420px;margin:0 auto;padding:14px 18px;border-radius:14px;background:#1a1a1a;color:#fff;font:500 15px/1.4 Inter,system-ui,sans-serif;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)';
+        document.body.appendChild(ayuda);
+      }
+      ayuda.innerHTML = html; ayuda.hidden = false;
+    }
+    function quitar() { if (ayuda) ayuda.hidden = true; links.forEach(function (a) { a.classList.remove('is-loading'); }); }
 
     links.forEach(function (a) {
       a.addEventListener('click', function (e) {
@@ -86,16 +100,25 @@
         dest = a.getAttribute('href') || dest;
         input.value = '';
         input.click();
+        if (++sinFoto >= 2) {
+          cartel((en ? "Can't open your photos? " : '¿No se abre tu galería? ') + '<a style="color:#fff;font-weight:700;text-decoration:underline">' + (en ? 'Go to the editor and add it there' : 'Entra en el editor y súbela desde allí') + '</a>');
+          ayuda.querySelector('a').href = dest;
+        }
       });
     });
+    window.addEventListener('pageshow', function (e) { if (e.persisted) { sinFoto = 0; quitar(); } });   // al volver atrás, los botones funcionan otra vez
 
     input.addEventListener('change', function () {
       var files = [].slice.call(input.files || []);
       if (!files.length) return;
+      sinFoto = 0;
       links.forEach(function (a) { a.classList.add('is-loading'); });
+      cartel(en ? 'Getting your photo ready…' : 'Preparando tu foto…');
+      var ido = false, ir = function (u) { if (!ido) { ido = true; location.href = u; } };
+      setTimeout(function () { ir(dest); }, 25000);
       API.put(files)
-        .then(function () { location.href = dest + (dest.indexOf('?') < 0 ? '?' : '&') + 'foto=1'; })
-        .catch(function () { location.href = dest; });   // si IndexedDB falla, se va igual
+        .then(function () { ir(dest + (dest.indexOf('?') < 0 ? '?' : '&') + 'foto=1'); })
+        .catch(function () { ir(dest); });   // si IndexedDB falla, se va igual
     });
   });
 })();
