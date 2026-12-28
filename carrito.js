@@ -4,7 +4,7 @@
    piezas y precios. Aquí solo se lee ese resumen; para pagar o seguir se vuelve al editor
    (cuadro.html?carrito=1 / ?retomar=1), o se abre directamente si la página ya lo tiene cargado. */
 (function () {
-  var ENVIO_GRATIS = 60;
+  var ENVIO_GRATIS = 60, ENVIO_PENINSULA = 5;   // 28-dic (MOM-97): el mismo que en editor.js y en Shopify
   var DB = 'momenturies', STORE = 'handoff', KEY = 'design', TTL = 30 * 24 * 3600e3;
 
   function leer() {
@@ -134,7 +134,8 @@
       '</div><div class="mc-foot">' +
       '<div class="mc-fila"><span>Subtotal</span><span>' + eur(r.bruto) + '</span></div>' +
       (r.dto > 0 ? '<div class="mc-fila dto"><span>Descuento por ' + n + ' piezas (-' + r.pct + ' %)</span><span>-' + eur(r.dto) + '</span></div>' : '') +
-      '<div class="mc-fila tot"><span>Total</span><span>' + eur(r.total) + '</span></div>' +
+      (r.total > 0 ? '<div class="mc-fila"><span>Envío' + (falta > 0 ? ' a la península' : '') + '</span><span>' + (falta > 0 ? eur(ENVIO_PENINSULA) : 'Gratis') + '</span></div>' : '') +
+      '<div class="mc-fila tot"><span>Total</span><span>' + eur(r.total + (r.total > 0 && falta > 0 ? ENVIO_PENINSULA : 0)) + '</span></div>' +
       (r.faltan > 0 ? '' : '<button class="mc-btn" type="button" data-ir="pagar">Finalizar compra →</button>') +
       '<button class="mc-btn' + (r.faltan > 0 ? '' : ' o') + '" type="button" data-ir="editar">' + (r.faltan > 0 ? 'Terminar mi pared →' : 'Seguir editando') + '</button>' +
       '<div class="mc-mini"><span>IVA incluido · tarjeta, Bizum, Klarna o PayPal</span><button type="button" data-ir="vaciar">Vaciar</button></div>' +
