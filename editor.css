@@ -785,13 +785,22 @@ button,a,label,input,select,textarea,summary,[role=button],[data-quitar],[data-r
 .ed-save.busy{opacity:.55;pointer-events:none}
 @media(hover:hover){.ed-save:hover{background:var(--gray)}}
 @media(max-width:480px){.ed-save{padding:8px 10px;margin-left:6px}.ed-save span{display:none}.ed-save svg{width:17px;height:17px}}
-.cuenta-hoja{position:fixed;inset:0;z-index:5000;background:rgba(20,18,16,0);display:flex;align-items:flex-end;justify-content:center;transition:background .25s}
+.cuenta-hoja{position:fixed;inset:0;z-index:2147483001;background:rgba(20,18,16,0);display:flex;align-items:flex-end;justify-content:center;transition:background .25s}
 .cuenta-hoja.show{background:rgba(20,18,16,.38)}
 .cuenta-hoja-caja{width:100%;max-width:440px;margin:0 12px calc(12px + env(safe-area-inset-bottom));background:#fff;border-radius:18px;padding:22px 20px 18px;
   box-shadow:0 18px 50px rgba(0,0,0,.25);transform:translateY(24px);opacity:0;transition:transform .25s,opacity .25s}
 .cuenta-hoja.show .cuenta-hoja-caja{transform:none;opacity:1}
 .cuenta-hoja h3{font-family:var(--font-serif);font-size:21px;font-weight:500;margin:0 0 6px}
 .cuenta-hoja p{color:#5f584e;font-size:14px;line-height:1.5;margin:0 0 16px}
+.hoja-email{display:grid;gap:12px;margin:0 0 8px}
+.hoja-email input[type=email]{width:100%;box-sizing:border-box;padding:13px 14px;border:1.5px solid var(--gray2);border-radius:12px;font:16px var(--font-sans);background:#fff;color:var(--black)}
+.hoja-email label{display:flex;gap:10px;align-items:center;min-height:32px;font-size:14px;line-height:1.35;color:var(--black);cursor:pointer}
+.hoja-email label input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--black)}
+.hoja-email button{width:100%;padding:13px 16px;border-radius:999px;font:700 14.5px var(--font-sans);cursor:pointer;touch-action:manipulation}
+.hoja-email button:disabled{opacity:.6}
+.cuenta-hoja .hoja-email-msg{margin:0;color:#a4341f;font-size:13.5px}
+.hoja-email small{font-size:12px;line-height:1.4;color:#5f584e}
+.hoja-email small a{color:inherit}
 .cuenta-hoja-btns{display:grid;gap:8px}
 .cuenta-hoja-btns button{width:100%;padding:13px 16px;border-radius:999px;font:700 14.5px var(--font-sans);cursor:pointer;touch-action:manipulation}
 .cuenta-hoja-si{background:var(--black);color:#fff;border:0}

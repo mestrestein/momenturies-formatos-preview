@@ -5128,10 +5128,53 @@ document.getElementById('edClose').addEventListener('click', e => {
   if(h === _cuentaHuella || h === _salirPreguntado) return;
   _salirPreguntado = h;
   e.stopImmediatePropagation();
+  /* 28-dic (MOM-98): sin sesión en la cuenta se pide solo el email. Cambiando un pedido no: ya tiene su enlace */
+  let sesion = null; try{ sesion = localStorage.getItem('mc_tok'); }catch(_){}
+  if(!sesion && !CAMBIO){ hojaEmailDiseno(); return; }
   hojaCuenta(`<h3>¿Lo guardamos para otro día?</h3><p>En este navegador se queda unos días. En tu cuenta lo tienes siempre, con sus fotos, en cualquier dispositivo.</p>`,
     [['Guardar en mi cuenta', 'cuenta-hoja-si', async () => { if(await guardarEnCuenta()) closeEditor(); }],
      ['Salir', 'cuenta-hoja-no', () => closeEditor()]]);
 }, true);
+
+/* 28-dic (MOM-98) · «¿Te guardamos el diseño?»: deja su email y recibe el enlace que lo abre en cualquier dispositivo.
+   No depende de las cookies: el email lo da para esto. Solo con la casilla marcada se apunta a las ofertas (consent.js). */
+function hojaEmailDiseno(){
+  hojaCuenta(`<h3>¿Te guardamos el diseño?</h3><p>Déjanos tu email y te mandamos el enlace para seguir cuando quieras.</p>
+    <form class="hoja-email" novalidate><input type="email" name="email" autocomplete="email" inputmode="email" placeholder="tu@email.com" aria-label="Tu email" maxlength="160">
+    <label><input type="checkbox" name="ofertas"> <span>Quiero recibir también ofertas y mi 10 %</span></label>
+    <p class="hoja-email-msg" role="alert" hidden></p>
+    <button type="submit" class="cuenta-hoja-si">Enviarme el enlace</button>
+    <small>Usamos tu email para mandarte el enlace y ayudarte con tu diseño. <a href="privacidad.html" target="_blank" rel="noopener">Privacidad</a></small></form>`,
+    [['Salir sin guardar', 'cuenta-hoja-no', () => closeEditor()]]);
+  const f = document.querySelector('.hoja-email'), msg = f.querySelector('.hoja-email-msg'), btn = f.querySelector('button');
+  const di = t => { msg.textContent = t; msg.hidden = !t; };
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); e.stopPropagation();
+    if(btn.disabled) return;
+    const email = f.elements.email.value.trim(), ofertas = f.elements.ofertas.checked;
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ di('Revisa el email, parece que le falta algo'); f.elements.email.focus(); return; }
+    di(''); btn.disabled = true; btn.textContent = 'Guardando tu diseño…';
+    try{
+      const enlace = await mmEnlaceCarrito();
+      if(!enlace) throw new Error('sin enlace');
+      btn.textContent = 'Enviando el correo…';
+      const r = await fetch(DISENOS_BASE + '/subidas/cambio/carrito-email', { method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({ codigo:_carritoCod, email, ofertas }) });
+      if(!r.ok){ const x = await r.json().catch(() => ({})), err = new Error(x.error || 'respuesta ' + r.status); err.claro = x.error; throw err; }
+      if(ofertas && window.mmSuscribir) mmSuscribir(email, 'Web · guardar diseño');
+      mmEv('guardar_email', ofertas ? 'con ofertas' : 'sin ofertas');
+      const hoja = f.closest('.cuenta-hoja');
+      if(!hoja.isConnected) return;   // ya la cerró: no se le vuelve a poner delante
+      hojaCuenta(`<h3>Enlace enviado</h3><p>Míralo en tu correo. Si no lo ves en unos minutos, busca en spam. Funciona durante 30 días.</p>`,
+        [['Salir', 'cuenta-hoja-si', () => closeEditor()], ['Seguir con mi diseño', 'cuenta-hoja-no', null]]);
+    }catch(err){
+      console.warn('[Momenturies] Enviar el enlace del diseño:', err);
+      if(!err.claro) registra('diseno', 'enlace por email: ' + err.message);
+      di(err.claro || 'No hemos podido guardarlo. Prueba otra vez en un momento');
+      btn.disabled = false; btn.textContent = 'Enviarme el enlace';
+    }
+  });
+}
 
 /* cuadro.html?diseno=ID (desde «Diseños guardados» de cuenta.html): se baja el diseño y sus fotos y se abre tal cual */
 setTimeout(async function abrirDisenoCuenta(){   // en el siguiente turno: el resto del editor tiene que existir ya
@@ -5345,6 +5388,7 @@ setTimeout(async function abrirCambioPedido(){   // en el siguiente turno, como 
 setTimeout(async function abrirCarritoGuardado(){
   const codigo = new URLSearchParams(location.search).get('recuperar');
   if(!codigo) return;
+  const seguir = new URLSearchParams(location.search).get('seguir') === '1';   // MOM-98: enlace de «¿Te guardamos el diseño?», sigue en el editor
   const api = async (accion, cuerpo) => {
     const r = await fetch(DISENOS_BASE + '/subidas/cambio/' + accion, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(Object.assign({ codigo }, cuerpo)) });
     if(r.ok) return accion === 'carrito-foto' ? r.blob() : r.json();
@@ -5384,7 +5428,8 @@ setTimeout(async function abrirCarritoGuardado(){
     if(POSTERS.some(p => p.srcImg)){
       /* es el mismo carrito que ya se midió: no cuenta otra vez como «Added to Cart» (y no vuelve a entrar en los correos) */
       window.mmCarritoMedido = firmaCarrito(); try{ sessionStorage.setItem('mm_atc', window.mmCarritoMedido); }catch(e){}
-      openCheckout();
+      _salirPreguntado = huellaCuenta();   // ya lo tiene guardado: solo se pregunta al salir si cambia algo
+      if(!seguir) openCheckout();
     }
   }catch(e){
     console.warn('[Momenturies] Abrir el carrito guardado:', e);

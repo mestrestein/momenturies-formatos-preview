@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'"/>
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"/></noscript>
 <link rel="stylesheet" href="pdp.css?v=aa4d2099">
-<link rel="stylesheet" href="editor.css?v=ec84f05e">
+<link rel="stylesheet" href="editor.css?v=51ee1238">
 <meta name="theme-color" content="#1c1c1c"/>
 <!-- 30-oct · Esta página es SOLO el editor; la ficha del producto es ficha-cuadro.html (la ficha vieja que había aquí se borró).
      El editor se abre solo al entrar y, al salir, se vuelve atrás o a la ficha.
@@ -47,7 +47,7 @@
   #edPoster .nota{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center;font:500 12px/1.4 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8a8379}
   #edPoster.con-foto .nota{color:#1a1a1a;animation:ed-entrando 1.2s ease-in-out infinite alternate}
 </style>
-<script src="consent.js?v=62dda38a" defer fetchpriority="high"></script>
+<script src="consent.js?v=dca49eed" defer fetchpriority="high"></script>
 </head>
 <body>
 <div id="edPoster">
@@ -84,7 +84,7 @@ document.addEventListener('DOMContentLoaded', function(){
   /* si aún no hay Klaviyo (no ha aceptado publicidad) se sigue intentando: puede aceptar la barra más tarde */
   function abrir(){ if(hecho) return false; hecho = !!(window.mmPop10 && window.mmPop10()); return hecho; }
   ['pointerdown','pointermove','keydown','wheel','change'].forEach(function(t){ window.addEventListener(t, function(){ seg = 0; }, {capture:true, passive:true}); });
-  function ocupado(){ return !!document.querySelector('.mmodal.open,#edPanel.open,#coRoot.open'); }
+  function ocupado(){ return !!document.querySelector('.mmodal.open,#edPanel.open,#coRoot.open,.cuenta-hoja'); }
   function conFoto(){ try { return POSTERS.some(function(p){ return p.srcImg; }); } catch(e){ return false; } }
   var reloj = setInterval(function(){
     if(hecho){ clearInterval(reloj); return; }
@@ -94,6 +94,7 @@ document.addEventListener('DOMContentLoaded', function(){
   }, 1000);
   window.addEventListener('click', function(e){
     if(hecho || !e.target.closest || !e.target.closest('#edClose')) return;
+    if(conFoto()){ hecho = true; return; }   /* 28-dic (MOM-98): con foto sale «¿Te guardamos el diseño?», que ya lleva el 10 %; un solo aviso */
     if(abrir()){ e.preventDefault(); e.stopImmediatePropagation(); }
   }, true);
   document.addEventListener('mouseout', function(e){ if(!e.relatedTarget && e.clientY <= 0 && !ocupado()) abrir(); });
@@ -105,7 +106,7 @@ document.addEventListener('DOMContentLoaded', function(){
    2) se ARRANCA al primer gesto (tocar, mover el ratón, teclear, hacer scroll) o, si no toca nada, a los 3 s de cargar (el aviso de cookies ya lo suele arrancar: tocarlo cuenta).
    Al tocar el cuadro para elegir la foto, el 3D arranca mientras elige en la galería. Mismo orden de scripts de siempre. */
 (function(){
-  var S = ['vendor/three.min.js?v=51b15615', 'vendor/gsap.min.js?v=d7e52d48', 'paredes.js?v=bf579f62', 'pruebas-conjuntos.js?v=a18f6355', 'photo-handoff.js?v=e9f22db5', 'fotos/entornos/entornos.js?v=81bc8dcf', 'dibujos.js?v=99c14e09', 'editor.js?v=06bf01ad', 'editor-abrir.js?v=97bb3614', 'carrito.js?v=80ced0ba', 'app.js?v=c1eb62d9'], ya = false, EV = ['pointerdown','pointermove','touchstart','keydown','wheel','scroll'];
+  var S = ['vendor/three.min.js?v=51b15615', 'vendor/gsap.min.js?v=d7e52d48', 'paredes.js?v=bf579f62', 'pruebas-conjuntos.js?v=a18f6355', 'photo-handoff.js?v=e9f22db5', 'fotos/entornos/entornos.js?v=81bc8dcf', 'dibujos.js?v=99c14e09', 'editor.js?v=5a795bd3', 'editor-abrir.js?v=97bb3614', 'carrito.js?v=80ced0ba', 'app.js?v=c1eb62d9'], ya = false, EV = ['pointerdown','pointermove','touchstart','keydown','wheel','scroll'];
   function arrancar(){
     if(ya) return; ya = true;
     EV.forEach(function(e){ removeEventListener(e, arrancar, true); });
