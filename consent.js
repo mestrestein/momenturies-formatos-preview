@@ -339,6 +339,8 @@
     kl('identify', { $email: email });
   }
 
+  window.mmSuscribir = suscribir;   // 28-dic (MOM-98): casilla de ofertas de «¿Te guardamos el diseño?» (editor.js)
+
   /* correo del panel de pago (editor.js): con permiso de publicidad, Klaviyo sabe de quién es el carrito y puede
      mandar el recordatorio si no termina. No lo apunta a la lista (eso solo con el formulario o la casilla de Shopify). */
   window.mmIdentificar = function (email) {

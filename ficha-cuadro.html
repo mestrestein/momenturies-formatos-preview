@@ -139,7 +139,17 @@ body:not(.resenas-reales) :is(.info .rating,.mini-rev,#regalos,#motivos,.resena-
 .slides::-webkit-scrollbar{display:none}
 .slide{flex:0 0 100%;height:100%;scroll-snap-align:start;position:relative;background:#eee center/cover no-repeat}
 .slide0{width:100%;height:100%;object-fit:cover;display:block}
-.slide.vid{background:#1a1612}.slide.vid video{width:100%;height:100%;object-fit:cover;object-position:50% 70%;display:block}
+/* 28-dic (iPhone de Aitor): al arrancar, iPhone quita la portada antes de tener imagen y se veía el fondo negro. La portada va también de fondo de la
+   diapositiva, con el mismo encuadre, y sale un ▶ si el móvil no deja arrancar solo (ahorro de batería) o un aro si tarda en cargar */
+.slide.vid{background:#1a1612 50% 70%/cover no-repeat}.slide.vid.vid-ad{background-position:50% 50%}
+.slide.vid video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
+.vid-play{display:none;position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;border:0;padding:0;background:rgba(20,18,16,.7);color:#fff;cursor:pointer;z-index:3}
+.vid-play svg{display:block;margin:auto;transform:translateX(2px)}
+.parado .vid-play{display:block}
+.cargando .vid-play{display:block;pointer-events:none;background:none;border:4px solid rgba(255,255,255,.45);border-top-color:#fff;box-sizing:border-box;opacity:0;animation:vidgira 1s linear infinite,vidsale .2s .7s forwards}
+.cargando .vid-play svg{display:none}
+@keyframes vidgira{to{transform:rotate(1turn)}}@keyframes vidsale{to{opacity:1}}
+.slide.vid video{width:100%;height:100%;object-fit:cover;object-position:50% 70%;display:block}
 .vid-son{position:absolute;left:14px;top:14px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(20,18,16,.7);color:#fff;font-size:18px;cursor:pointer;z-index:3}
 .vid-pista{position:absolute;left:64px;top:20px;background:rgba(20,18,16,.7);color:#fff;font:700 13px/1 var(--sans);padding:9px 12px;border-radius:999px;pointer-events:none;z-index:3;animation:pista 1.6s ease-in-out infinite alternate}
 @keyframes pista{to{opacity:.55}}
@@ -653,7 +663,7 @@ footer a{color:rgba(255,255,255,.8);text-decoration:none;margin-right:16px}
 #subir .subir-pr{margin-bottom:0}#subir .cta-foto{margin-top:6px;padding:16px 16px}#subir .subir-nota{margin-top:6px}}
 .v3d.esc{background:radial-gradient(70% 60% at 72% 30%,rgba(255,247,232,.95) 0%,rgba(255,247,232,0) 70%),linear-gradient(115deg,#e9dfd1 0%,#f4eee5 45%,#e6dacb 100%)}
 </style>
-<script src="consent.js?v=62dda38a" defer></script>
+<script src="consent.js?v=dca49eed" defer></script>
 <!-- SEO:LD (generado por _seo.py) -->
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://momenturies.com/"},{"@type":"ListItem","position":2,"name":"Cuadro metálico","item":"https://momenturies.com/ficha-cuadro.html"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Cuadro metálico con tu foto","description":"Tu foto impresa en aluminio HD que se cuelga con imán, sin agujeros. Formatos cuadrado, clásico y retrato.","image":["https://momenturies.com/fotos/pdp/pack-W85-casa.jpg"],"url":"https://momenturies.com/ficha-cuadro.html","brand":{"@type":"Brand","name":"Momenturies"},"offers":{"@type":"AggregateOffer","priceCurrency":"EUR","lowPrice":"19.99","highPrice":"59.99","offerCount":11,"availability":"https://schema.org/InStock","url":"https://momenturies.com/ficha-cuadro.html","seller":{"@type":"Organization","name":"Momenturies"}}}</script>
@@ -682,8 +692,8 @@ footer a{color:rgba(255,255,255,.8);text-decoration:none;margin-right:16px}
         <div class="slides" id="slides"><div class="slide" role="img" aria-label="Por delante, vuestra foto; por detrás, tu dedicatoria. Un regalo que se entiende solo."><img class="slide0" sizes="(max-width:980px) 100vw, 560px" width="1200" height="1200" alt="" fetchpriority="high" decoding="async"><noscript><img class="slide0" src="fotos/pdp/gen-dedicatoria-delante-detras.webp" width="1200" height="1200" alt=""></noscript></div></div>
         <script>/* 22-dic: la primera foto o el vídeo del anuncio (MM_AD/MM_PRIMERA, arriba en <head>) */
         (function(){ var im = document.querySelector('.slide0'), ad = window.MM_AD;
-          if(ad && ad.video){ var s = im.parentNode; s.className = 'slide vid'; s.removeAttribute('role');
-            s.innerHTML = '<video class="ad-vid" src="' + ad.video + '" poster="' + ad.poster + '" autoplay muted loop playsinline preload="auto"></video><button type="button" class="vid-son" aria-label="Activar sonido">🔇</button><span class="vid-pista">🔊 Toca para oírlo</span>'; }
+          if(ad && ad.video){ var s = im.parentNode; s.className = 'slide vid vid-ad'; s.style.backgroundImage = 'url(' + ad.poster + ')'; s.removeAttribute('role');
+            s.innerHTML = '<video class="ad-vid" src="' + ad.video + '" poster="' + ad.poster + '" autoplay muted loop playsinline preload="auto"></video><button type="button" class="vid-son" aria-label="Activar sonido">🔇</button><button type="button" class="vid-play" aria-label="Reproducir el vídeo"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button><span class="vid-pista">🔊 Toca para oírlo</span>'; }
           else if(window.MM_PRIMERA){ im.srcset = MM_PRIMERA.srcset; im.src = MM_PRIMERA.src; } })();</script>
       </div>
       <p class="gcap" id="gcap" aria-live="polite"></p>
@@ -987,7 +997,7 @@ const slides = $('#slides'), thumbs = $('#thumbs');
 GAL.forEach((g,i) => {
   const s = i === 0 && slides.firstElementChild ? null : document.createElement('div');   // 8-dic: la 1.ª ya viene en el HTML
   if(s){
-  if(g.t === 'vid'){ s.className = 'slide vid'; s.innerHTML = `<video data-src="${g.src}" data-poster="${g.poster}" muted loop playsinline preload="none" aria-label="${g.cap}"></video><button type="button" class="vid-son" aria-label="Activar sonido">🔇</button>`; }
+  if(g.t === 'vid'){ s.className = 'slide vid'; s.innerHTML = `<video data-src="${g.src}" data-poster="${g.poster}" muted loop playsinline preload="none" aria-label="${g.cap}"></video><button type="button" class="vid-son" aria-label="Activar sonido">🔇</button><button type="button" class="vid-play" aria-label="Reproducir el vídeo"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button>`; }
   else if(g.t === 'esc'){ s.className = 'slide v3d esc'; s.innerHTML = `<iframe class="esc-f" data-src="${g.src}" title="${g.cap}"></iframe>`; }
   else if(g.t === '3d'){
     s.className = 'slide v3d'; s.id = 'v3d';
@@ -1017,7 +1027,7 @@ let cur = 0;
 const tallaFoto = f => { const w = (slides.clientWidth || 400) * Math.min(devicePixelRatio || 1, 2), t = [560, 760, 900].find(x => x >= w);
   return t && /^fotos\/(pdp\/gen-|anuncios\/)/.test(f) ? f.replace(/^fotos\/(pdp|anuncios)\//, 'fotos/$1/sz/').replace(/\.webp$/, '-' + t + '.webp') : f; };
 /* 23-dic: la portada de cada vídeo también espera a que esté cerca (antes se bajaban todas al entrar) */
-const ponFoto = j => { const s = slides.children[j], v = s && s.querySelector('video[data-poster]'); if(v){ v.poster = v.dataset.poster; v.removeAttribute('data-poster'); } if(s && s.dataset.foto){ s.style.backgroundImage = `url(${tallaFoto(s.dataset.foto)})`; delete s.dataset.foto; } };
+const ponFoto = j => { const s = slides.children[j], v = s && s.querySelector('video[data-poster]'); if(v){ v.poster = v.dataset.poster; s.style.backgroundImage = `url(${v.dataset.poster})`; v.removeAttribute('data-poster'); } if(s && s.dataset.foto){ s.style.backgroundImage = `url(${tallaFoto(s.dataset.foto)})`; delete s.dataset.foto; } };
 /* 6-dic: al terminar de cargar solo las 3 fotos siguientes (las demás, al pasar: markSlide/goSlide). Antes bajaban las 18 (~2,2 MB) aunque no se pasara ninguna */
 const ponTodas = () => { [1, 2, 3].forEach(ponFoto); [...thumbs.children].forEach(b => { if(b.dataset.mini){ b.style.backgroundImage = b.dataset.mini; delete b.dataset.mini; } }); };
 /* 8-dic (MOM-47): las 3 siguientes ya no compiten con la primera: 3 s después de cargar, en un rato libre (o antes, al tocar la galería) */
@@ -1027,10 +1037,18 @@ if(document.readyState === 'complete') ponTodasLuego(); else addEventListener('l
 ['pointerdown','scroll'].forEach(t => slides.addEventListener(t, ponTodasYa, { once:true, passive:true }));
 function goSlide(i){ ponFoto((i + GAL.length) % GAL.length); i = (i + GAL.length) % GAL.length; slides.scrollTo({left: i * slides.clientWidth}); }
 /* 15-dic (MOM-67): el vídeo solo se baja y se reproduce (sin sonido) cuando su diapositiva está a la vista; al salir, pausa */
+/* 28-dic: todo arranque de vídeo pasa por aquí. Bloqueado por el móvil → «parado» (▶); pedido y aún sin imagen → «cargando» (aro) */
+function arrancaVid(v){ const s = v.closest('.slide'); if(!v.src) v.src = v.dataset.src; if(!v.paused) return;
+  s.classList.remove('parado'); s.classList.add('cargando');
+  const p = v.play(); if(p) p.catch(e => { if(!v.paused) return; s.classList.remove('cargando'); if(e.name !== 'AbortError') s.classList.add('parado'); }); }
+slides.querySelectorAll('.slide.vid').forEach(s => { const v = s.querySelector('video');
+  v.addEventListener('playing', () => s.classList.remove('parado', 'cargando'));
+  v.addEventListener('pause', () => s.classList.remove('cargando'));
+  s.querySelector('.vid-play').onclick = e => { e.stopPropagation(); arrancaVid(v); }; });
 function vidGaleria(c){ slides.querySelectorAll('.slide.vid').forEach(sl => { const v = sl.querySelector('video'), on = slides.children[c] === sl;
-  if(on){ if(!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else if(v.src && !v.paused) v.pause(); }); }
+  if(on){ if(!sl.classList.contains('parado')) arrancaVid(v); } else if(v.src && !v.paused) v.pause(); }); }
 slides.querySelectorAll('.vid-son').forEach(b => b.onclick = e => { e.stopPropagation(); const v = b.previousElementSibling;
-  v.muted = !v.muted; b.textContent = v.muted ? '🔇' : '🔊'; b.setAttribute('aria-label', v.muted ? 'Activar sonido' : 'Quitar sonido'); if(!v.src) v.src = v.dataset.src; v.play().catch(() => {}); });
+  v.muted = !v.muted; b.textContent = v.muted ? '🔇' : '🔊'; b.setAttribute('aria-label', v.muted ? 'Activar sonido' : 'Quitar sonido'); arrancaVid(v); });
 function markSlide(){
   if(Math.round(slides.scrollLeft / slides.clientWidth) === GAL.findIndex(g => g.t === 'esc')){ const e = document.querySelector('.esc-f'); if(e && !e.src) e.src = e.dataset.src; }
   cur = Math.round(slides.scrollLeft / slides.clientWidth);
@@ -1054,7 +1072,7 @@ markSlide.last = 0; markSlide();
   const b = v.nextElementSibling, pista = v.parentNode.querySelector('.vid-pista');
   const quitaPista = () => pista && pista.remove(); setTimeout(quitaPista, 6000);
   b.addEventListener('click', () => { quitaPista(); if(!v.muted && !b.dataset.ya){ b.dataset.ya = 1; v.currentTime = 0; } });
-  v.addEventListener('click', () => { quitaPista(); if(v.muted){ v.muted = false; v.currentTime = 0; b.textContent = '🔊'; b.dataset.ya = 1; } else { v.muted = true; b.textContent = '🔇'; } v.play().catch(() => {}); });
+  v.addEventListener('click', () => { quitaPista(); if(v.muted){ v.muted = false; v.currentTime = 0; b.textContent = '🔊'; b.dataset.ya = 1; } else { v.muted = true; b.textContent = '🔇'; } arrancaVid(v); });
 })();
 
 const FLIP = 'Ver el dorso con dedicatoria';
